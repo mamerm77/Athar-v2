@@ -1985,7 +1985,7 @@ SCREENS.athar=el=>{ if(S.niyAsk&&!cur.p.niy){ cur.p.niy=1; S.niyNow=null; setTim
   const days=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return S.ist.day[dayKey(d)]||0; }), mx=Math.max(g,...days);
   el.innerHTML=`<div class="scr">${title(T('ist'),L('رحلة العمر','Your lifetime journey'),'',false)}
     <div class="chips">${PHRASES.map(p=>`<button class="chip ${phNow().phrase_id===p.phrase_id?'on':''}" data-ph="${p.phrase_id}">${esc(p.title_en&&S.lang!=='ar'?p.title_en:(p.title_ar||p.ar).slice(0,28))}</button>`).join('')}</div>
-    <div class="card" style="text-align:center">${niyChip()}<div class="ar" style="font-size:${phNow().long?20:30}px;line-height:1.9;color:var(--accent);text-align:center">${esc(phNow().ar)}</div>${S.lang!=='ar'?`<p class="note" style="font-style:italic;margin-top:4px">${esc(phNow().translit)}</p><p class="mut" style="font-size:13px;margin-top:2px">${esc(phNow().en)}</p>`:''}<p class="note" style="margin-top:4px">${esc(S.lang==='ar'?phNow().source_ar:phNow().source)}</p>${ring(td,g,T('ist'))}<p class="note">${T('tap')}</p></div>
+    <div class="card" style="text-align:center">${niyChip()}<div class="ar" style="font-size:${phNow().long?20:30}px;line-height:1.9;color:var(--accent);text-align:center">${esc(phNow().ar)}</div>${S.lang!=='ar'?`<p class="note" style="font-style:italic;margin-top:4px">${esc(phNow().translit)}</p><p class="mut" style="font-size:13px;margin-top:2px">${esc(phNow().en)}</p>`:''}<p class="note" style="margin-top:4px">${esc(S.lang==='ar'?phNow().source_ar:phNow().source)}</p>${ring(td,g,T('ist'))}<p class="note">${T('tap')}</p><button class="btn s2 sm" data-shtxt data-ar="${esc(phNow().ar)}" data-en="${esc(S.lang==='ar'?'':phNow().en)}" data-ref="${esc((S.lang==='ar'?phNow().source_ar:phNow().source)||L('الاستغفار','Istighfar'))}" style="margin-top:8px">${ic('share',16)} ${L('شارك كبطاقة','Share as a card')}</button></div>
     <button class="btn s2 w" data-goto="gift" style="margin-bottom:8px">${ic('gift',16)} ${TV('gf_t')}</button><div class="grid2" style="margin-bottom:12px"><button class="btn s2" data-goto="calm">${ic('moon',16)} ${TV('calm_t')}</button><button class="btn s2" data-goto="walk">${ic('compass',16)} ${TV('wk_t')}</button></div>
     <div class="grid2"><div class="card"><div class="eyebrow">${T('todayc')}</div><div class="disp" style="font-size:28px" data-td>${num(td)}</div></div><div class="card"><div class="eyebrow">${T('lifetime')}</div><div class="disp" style="font-size:28px" data-lt>${num(S.ist.total)}</div></div></div>
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">7 ${L('أيام','days')}</div><div style="display:flex;gap:8px;align-items:flex-end;height:90px">${days.map(n=>`<div style="flex:1;background:var(--accent);opacity:${n?1:.25};border-radius:8px;height:${Math.max(6,n/mx*90)}px"></div>`).join('')}</div></div>
@@ -2005,7 +2005,7 @@ SCREENS.tasbih=el=>{ const RS=allRout(); if(S.tas.chain>=RS.length) S.tas.chain=
   el.innerHTML=`<div class="scr" style="padding-top:calc(env(safe-area-inset-top) + 10px)">${title(T('tasbih'),'','<button class="ib" data-rs aria-label="'+T('reset')+'">'+ic('undo',20)+'</button>',true)}
     <div class="chips"><button class="chip allfirst" data-allx>${ic('list',14)} ${L('كل الأذكار','All dhikr')} · ${num(msbList().length)}</button>${RS.map((r,i)=>`<button class="chip ${S.tas.chain===i?'on':''}" data-ch="${i}">${esc(r.n)}</button>`).join('')}<button class="chip" data-new>＋ ${T('tb_new')}</button></div>
     <div class="card" style="text-align:center"><div class="row" style="justify-content:center;gap:6px;margin-bottom:6px">${R.steps.map((x,i)=>`<span style="width:${i===S.tas.step?22:8}px;height:8px;border-radius:9px;background:var(--accent);opacity:${i<=S.tas.step?1:.3};transition:.2s"></span>`).join('')}</div>
-    <div class="ar" style="font-size:34px;color:var(--accent);margin-top:6px">${esc(ar)}</div><div class="mut">${esc(en)}</div>${fsWindows(S.tas.n,goal)}${ring(S.tas.n,goal,en||ar)}<p class="note">${T('tap')}</p>
+    <div class="ar" style="font-size:34px;color:var(--accent);margin-top:6px">${esc(ar)}</div><div class="mut">${esc(en)}</div>${fsWindows(S.tas.n,goal)}${ring(S.tas.n,goal,en||ar)}<p class="note">${T('tap')}</p><button class="btn s2 sm" data-shtxt data-ar="${esc(ar)}" data-en="${esc(S.lang==='ar'?'':en)}" data-ref="${esc(L('التسبيح','Dhikr'))}" style="margin-top:8px">${ic('share',16)} ${L('شارك كبطاقة','Share as a card')}</button>
     ${S.tas.chain>=ROUT.length&&S.tas.chain<ROUT.length+(S.tas.custom||[]).length?`<div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="btn s2 sm" data-ed>${ic('type',16)} ${T('tb_edit')}</button><button class="btn s2 sm" data-delr>${ic('close',16)} ${T('au_del')}</button></div>`:''}</div>
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">${T('tb_hist')}</div><div style="display:flex;gap:6px;align-items:flex-end;height:70px">${days.map(([d,n])=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,n/mx*56)}px;background:var(--accent);opacity:${n?1:.25};border-radius:6px"></div><div class="note">${d.toLocaleDateString(LOC(),{weekday:'narrow'})}</div></div>`).join('')}</div>
       <div class="list" style="margin-top:8px">${H.slice(0,5).map(h=>`<div class="li" style="min-height:44px"><div class="grow">${esc(h.n)}</div><span class="note">${num(h.total)} · ${new Date(h.at).toLocaleString(LOC(),{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||`<p class="note">${T('tb_nohist')}</p>`}</div></div>
@@ -2154,20 +2154,22 @@ SCREENS.audio=el=>{ const dl=S.audioDl[S.reciter]||{}, tot=Object.values(dl).red
     if(x){ await audioDelete(+x.dataset.del); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; } }; };
 
 /* ───────── SHARE CARDS ───────── */
-async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:S.art,ratio:'4:5',tr:true};
+async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonNow()||S.art,ratio:'4:5',tr:true,greet:!!(o.tpl||seasonNow())};
   const w=sheet(T('sc_title'),`<canvas data-cv style="width:100%;border-radius:16px;background:var(--soft)"></canvas>
     <div class="seg" style="margin:12px 0">${['1:1','4:5','9:16'].map(r=>`<button data-ra="${r}" class="${st.ratio===r?'on':''}">${r}</button>`).join('')}</div>
-    <div class="chips" data-arts>${['svg',...(window.ART||[]).map(a=>a.id)].map(id=>{ const a=artOf(id); return `<button data-ca="${id}" style="flex:none;width:54px;height:70px;border-radius:12px;overflow:hidden;border:2px solid ${st.art===id?'var(--accent)':'transparent'};background:var(--soft)">${a?`<img src="${a.src}" alt="${esc(artName(a.name))}" style="width:100%;height:100%;object-fit:cover">`:'✦'}</button>`; }).join('')}</div>
+    <div class="eyebrow" style="margin:4px 2px 6px">${L('قوالب المناسبات','Season templates')}</div><div class="chips" data-arts style="flex-wrap:nowrap;overflow-x:auto">${SEASONS.map(z=>`<button data-ca="${z[0]}" title="${esc(L(z[1],z[2]))}" style="flex:none;width:54px;height:70px;border-radius:12px;overflow:hidden;border:2px solid ${st.art===z[0]?'var(--accent)':'transparent'};background:var(--soft)"><img src="${tplThumb(z[0])}" alt="${esc(L(z[1],z[2]))}" style="width:100%;height:100%;object-fit:cover"></button>`).join('')}</div>
+    <div class="eyebrow" style="margin:8px 2px 6px">${L('المساجد','Mosques')}</div><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['svg',...(window.ART||[]).map(a=>a.id)].map(id=>{ const a=artOf(id); return `<button data-ca="${id}" style="flex:none;width:54px;height:70px;border-radius:12px;overflow:hidden;border:2px solid ${st.art===id?'var(--accent)':'transparent'};background:var(--soft)">${a?`<img src="${a.src}" alt="${esc(artName(a.name))}" style="width:100%;height:100%;object-fit:cover">`:'✦'}</button>`; }).join('')}</div>
+    <label class="between" style="min-height:44px"><span>${L('اكتب تهنئة المناسبة أعلى البطاقة','Add the season greeting at the top')}</span><input type="checkbox" data-gr ${st.greet?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
     ${o.en?`<label class="between" style="min-height:44px"><span>${T('tr')}</span><input type="checkbox" data-tr checked style="width:22px;height:22px;accent-color:var(--accent)"></label>`:''}
     <div class="grid2" style="margin-top:8px"><button class="btn s2" data-sv>${ic('download',18)} ${T('sc_save')}</button><button class="btn" data-sh>${ic('share',18)} ${T('sc_share')}</button></div>`);
   const cv=$('[data-cv]',w), X=cv.getContext('2d');
   const wrap=(t,maxW,font,dir)=>{ X.font=font; X.direction=dir; const words=t.split(/\s+/), L=[]; let line=''; for(const wd of words){ const tt=line?line+' '+wd:wd; if(X.measureText(tt).width>maxW&&line){ L.push(line); line=wd; } else line=tt; } if(line) L.push(line); return L; };
-  const draw=async()=>{ const [a,b]=st.ratio.split(':').map(Number), W=1080, Hh=Math.round(W*b/a); cv.width=W; cv.height=Hh; const t=th(), art=artOf(st.art);
+  const draw=async()=>{ const [a,b]=st.ratio.split(':').map(Number), W=1080, Hh=Math.round(W*b/a); cv.width=W; cv.height=Hh; const t=th(), art=SEASONS.some(z=>z[0]===st.art)?null:artOf(st.art);
     await document.fonts.load("60px 'Amiri Quran'").catch(()=>{}); await document.fonts.load("40px 'Manrope'").catch(()=>{});
     if(art){ const im=new Image(); im.src=art.src; await im.decode().catch(()=>{}); const sc=Math.max(W/im.width,Hh/im.height); X.drawImage(im,(W-im.width*sc)/2,(Hh-im.height*sc)/2,im.width*sc,im.height*sc); }
-    else { const g=X.createLinearGradient(0,0,0,Hh); g.addColorStop(0,t.sky1); g.addColorStop(1,t.sky2); X.fillStyle=g; X.fillRect(0,0,W,Hh); }
+    else if(!tplDraw(X,st.art,W,Hh)){ const g=X.createLinearGradient(0,0,0,Hh); g.addColorStop(0,t.sky1); g.addColorStop(1,t.sky2); X.fillStyle=g; X.fillRect(0,0,W,Hh); }
     const g2=X.createLinearGradient(0,Hh*.25,0,Hh); g2.addColorStop(0,'rgba(0,0,0,.05)'); g2.addColorStop(1,'rgba(0,0,0,.72)'); X.fillStyle=g2; X.fillRect(0,0,W,Hh);
-    X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,.45)'; X.shadowBlur=18;
+    X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,.45)'; X.shadowBlur=18; const SZ=SEASONS.find(z=>z[0]===(SEASONS.some(q=>q[0]===st.art)?st.art:seasonNow())); if(st.greet&&SZ){ X.direction='rtl'; X.font="76px Amiri, 'Amiri Quran', serif"; X.fillStyle='#f6dfa0'; X.fillText(SZ[1],W/2,150); X.direction='ltr'; X.font="600 30px Manrope, sans-serif"; X.fillStyle='rgba(255,255,255,.85)'; X.fillText(SZ[2],W/2,200); X.fillStyle='#fff'; }
     let fs=64, fe=34, La, Le; const fit=()=>{ La=wrap(o.ar,W-140,`${fs}px 'Amiri Quran', Amiri, serif`,'rtl'); const ur=/[\u0600-\u06FF]/.test(o.en||''), ef=ur?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; Le=st.tr&&o.en?wrap(o.en,W-160,ef,ur?'rtl':'ltr'):[]; return La.length*fs*1.9+Le.length*fe*1.4+(Le.length?40:0); };
     while(fit()>Hh-260&&(fs>28||fe>18)){ if(fs>28) fs-=4; if(fe>18) fe-=2; }
     const hA=La.length*fs*1.9, hE=Le.length*fe*1.4, y0=Math.max(60,Hh-130-hE-hA-(Le.length?40:0));
@@ -2178,10 +2180,10 @@ async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:S.art,ratio:'4
   const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
   w.addEventListener('click',async e=>{ const r=e.target.closest('[data-ra]'), a=e.target.closest('[data-ca]');
     if(r){ st.ratio=r.dataset.ra; $$('[data-ra]',w).forEach(b=>b.classList.toggle('on',b===r)); draw(); }
-    if(a){ st.art=a.dataset.ca; $$('[data-ca]',w).forEach(b=>b.style.borderColor=b===a?'var(--accent)':'transparent'); draw(); }
+    if(a){ st.art=a.dataset.ca; if(SEASONS.some(z=>z[0]===st.art)){ st.greet=true; const g=$('[data-gr]',w); if(g) g.checked=true; } $$('[data-ca]',w).forEach(b=>b.style.borderColor=b===a?'var(--accent)':'transparent'); draw(); }
     if(e.target.closest('[data-sv]')){ const b=await blob(), u=URL.createObjectURL(b), l=document.createElement('a'); l.href=u; l.download='athar-'+o.ref.replace(/[^\w]+/g,'-')+'.png'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
     if(e.target.closest('[data-sh]')){ const b=await blob(), f=new File([b],'athar.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f],text:o.ref}).catch(()=>{}); else { toast(T('sc_noshare')); } } });
-  const tr=$('[data-tr]',w); tr&&(tr.onchange=e=>{ st.tr=e.target.checked; draw(); }); draw(); }
+  const tr=$('[data-tr]',w); tr&&(tr.onchange=e=>{ st.tr=e.target.checked; draw(); }); const gr=$('[data-gr]',w); gr&&(gr.onchange=e=>{ st.greet=e.target.checked; draw(); }); draw(); }
 
 /* ───────── PRAYERS ───────── */
 SCREENS.prayers=el=>{ const st=pstate(), k=dayKey(), tk=S.trk[k]||{};
@@ -2265,7 +2267,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.73.0';
+  const APP_VER='2.74.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -2583,17 +2585,16 @@ SCREENS.playlist=el=>{ const P=S.pls=S.pls||[]; const st=el._st=el._st||{s:1,a:1
     if('save' in b.dataset){ P.push({...st}); save(); render(); } if(b.dataset.lp) play(P[+b.dataset.lp]); if(b.dataset.dl){ P.splice(+b.dataset.dl,1); save(); render(); } }; };
 
 /* ───────── Greeting cards ───────── */
-SCREENS.greet=(el,p)=>{ const O=[['fitr',L('عيد الفطر','Eid al-Fitr'),'عيد مبارك','تقبّل الله منّا ومنكم'],['adha',L('عيد الأضحى','Eid al-Adha'),'عيد أضحى مبارك','تقبّل الله منّا ومنكم'],['ramadan',L('رمضان','Ramadan'),'رمضان مبارك','أعاده الله علينا وعليكم بالخير'],['jumuah',L('الجمعة','Jumuʿah'),'جمعة مباركة','نسأل الله أن يتقبّل منا ومنكم']];
-  const k=p.k||'fitr', o=O.find(x=>x[0]===k), name=p.n||'';
+SCREENS.greet=(el,p)=>{ const O0=[['fitr',L('عيد الفطر','Eid al-Fitr'),'عيد مبارك','تقبّل الله منّا ومنكم'],['adha',L('عيد الأضحى','Eid al-Adha'),'عيد أضحى مبارك','تقبّل الله منّا ومنكم'],['ramadan',L('رمضان','Ramadan'),'رمضان مبارك','أعاده الله علينا وعليكم بالخير'],['jumuah',L('الجمعة','Jumuʿah'),'جمعة مباركة','نسأل الله أن يتقبّل منا ومنكم']]; const O=SEASONS.map(z=>{ const o=O0.find(x=>x[0]===z[0]); return [z[0],L(z[1],z[2]),z[1],o?o[3]:'']; });
+  const k=p.k||seasonNow()||'fitr', o=O.find(x=>x[0]===k), name=p.n||'';
   el.innerHTML=`<div class="scr">${title(L('بطاقات التهنئة','Greeting cards'))}<div class="chips" style="flex-wrap:wrap">${O.map(x=>`<button class="chip ${x[0]===k?'on':''}" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>
    <canvas data-cv width="1080" height="1080" style="width:100%;border-radius:16px;margin:8px 0"></canvas><input class="field" data-to placeholder="${L('إلى: اسمه (اختياري)','To: their name (optional)')}" value="${esc(p.to||'')}" maxlength="30" style="margin-bottom:8px"><input class="field" data-n placeholder="${L('من: اسمك (اختياري)','From: your name (optional)')}" value="${esc(name)}" maxlength="30">
    <div class="grid2" style="margin-top:10px"><button class="btn" data-sh>${ic('image',16)} ${T('share')}</button><button class="btn s2" data-dl>${L('تنزيل','Download')}</button></div></div>`;
-  const cv=$('[data-cv]',el), x=cv.getContext('2d'), draw=()=>{ const g=x.createLinearGradient(0,0,0,1080); g.addColorStop(0,'#13243f'); g.addColorStop(1,'#0b1527'); x.fillStyle=g; x.fillRect(0,0,1080,1080);
+  const cv=$('[data-cv]',el), x=cv.getContext('2d'), draw=()=>{ tplDraw(x,k,1080,1080); const sh=x.createLinearGradient(0,0,0,1080); sh.addColorStop(0,'rgba(5,8,20,.55)'); sh.addColorStop(.6,'rgba(5,8,20,.25)'); sh.addColorStop(1,'rgba(5,8,20,.5)'); x.fillStyle=sh; x.fillRect(0,0,1080,1080);
     x.strokeStyle='#c9a54a'; x.lineWidth=10; x.strokeRect(50,50,980,980); x.lineWidth=3; x.strokeRect(78,78,924,924);
-    for(let i=0;i<40;i++){ x.fillStyle='#c9a54a'+(i%2?'66':'aa'); x.beginPath(); x.arc(140+((i*197)%800),150+((i*131)%260),2+(i%3),0,7); x.fill(); }
-    x.beginPath(); x.arc(760,250,70,0,7); x.fillStyle='#e9cf86'; x.fill(); x.beginPath(); x.arc(790,230,62,0,7); x.fillStyle='#13243f'; x.fill();
-    x.textAlign='center'; x.direction='rtl'; x.fillStyle='#e9cf86'; x.font='bold 120px Amiri, "Noto Naskh Arabic", serif'; x.fillText(o[2],540,560); x.font='56px Amiri, "Noto Naskh Arabic", serif'; x.fillStyle='#f3e6c4'; x.fillText(o[3],540,680);
-    const n=$('[data-n]',el).value.trim(), to=$('[data-to]',el).value.trim(); if(to){ x.font='44px Amiri, serif'; x.fillStyle='#f3e6c4'; x.fillText(to,540,400); } if(n){ x.font='40px Amiri, serif'; x.fillStyle='#e9cf86aa'; x.fillText(n,540,880); } x.font='26px sans-serif'; x.fillStyle='#e9cf8666'; x.fillText('ATHAR · أثر',540,980); };
+    
+    x.textAlign='center'; x.direction='rtl'; x.fillStyle='#e9cf86'; x.font='bold 120px Amiri, "Noto Naskh Arabic", serif'; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=16; let fz=120; while(fz>56){ x.font='bold '+fz+'px Amiri, "Noto Naskh Arabic", serif'; if(x.measureText(o[2]).width<900) break; fz-=8; } x.fillText(o[2],540,330); x.font='56px Amiri, "Noto Naskh Arabic", serif'; x.fillStyle='#f3e6c4'; if(o[3]) x.fillText(o[3],540,440);
+    const n=$('[data-n]',el).value.trim(), to=$('[data-to]',el).value.trim(); if(to){ x.font='46px Amiri, serif'; x.fillStyle='#f3e6c4'; x.fillText(to,540,190); } if(n){ x.font='40px Amiri, serif'; x.fillStyle='#e9cf86aa'; x.fillText(n,540,880); } x.font='26px sans-serif'; x.fillStyle='#e9cf8666'; x.fillText('ATHAR · أثر',540,980); };
   (document.fonts?document.fonts.ready:Promise.resolve()).then(draw); el.oninput=draw;
   el.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.k){ cur.p={k:b.dataset.k,n:$('[data-n]',el).value,to:$('[data-to]',el).value}; return render(); }
     if('dl' in b.dataset){ const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='athar-'+k+'.png'; a.click(); }
@@ -3318,7 +3319,7 @@ const GB_PH=[['سُبْحَانَ اللَّهِ','Subhan Allah',33],['الْح�
 SCREENS.gbeads=el=>{ const B=S.gb=S.gb||{i:0,n:0,rounds:0,total:0}; const ph=GB_PH[B.i]||GB_PH[0], size=ph[2];
   const ring=()=>{ const N=33, done=B.n%N||(B.n&&B.n%N===0?N:0), R=118; let h=''; for(let j=0;j<N;j++){ const a=(j/N)*Math.PI*2-Math.PI/2, x=150+R*Math.cos(a), y=150+R*Math.sin(a); h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${j<done?11:9.5}" class="${j<done?'bd on':'bd'}"/>`; } return `<svg viewBox="0 0 300 300" class="gbring" aria-hidden="true"><circle cx="150" cy="150" r="${R}" fill="none" stroke="#d8c8a4" stroke-width="2"/>${h}</svg>`; };
   el.innerHTML=`${gqStyle}<div class="gq gapp" data-root><div class="gscr">${gHead(L('المسبحة','Prayer beads'))}
-   <h2 class="gph">${ph[0]}</h2><div class="gsub" style="text-align:center">${esc(ph[1])}</div>
+   <h2 class="gph">${ph[0]}</h2><div class="gsub" style="text-align:center">${esc(ph[1])}</div><div style="text-align:center"><button class="btn s2 sm" data-shtxt data-ar="${esc(ph[0])}" data-en="${esc(S.lang==='ar'?'':ph[1])}" data-ref="${esc(L('المسبحة','Prayer beads'))}" style="margin-top:8px">${ic('share',16)} ${L('شارك كبطاقة','Share as a card')}</button></div>
    <div class="gchips">${[[L('عدد الدورات','Rounds'),B.rounds],[L('العدد الكلي','Total'),B.total]].map(([l,v])=>`<span class="gpill sm">${l} ${num(v)}</span>`).join('')}</div>
    <div class="gchips scroll">${GB_PH.map((p,i)=>`<button class="gpill sm ${i===B.i?'on':''}" data-gi="${i}">${p[0]}</button>`).join('')}</div>
    <button class="gbtap" data-gtap aria-label="${L('اضغط للتسبيح','Tap to count')}">${ring()}<span class="gbn"><b data-gbn>${num(B.n)}</b><i>${L('من','of')} ${num(size)}</i></span></button>
@@ -3414,3 +3415,55 @@ function qbSettingsHTML(){ const m=S.qbar||'auto', o=[['auto',L('إخفاء تل
    ${m!=='fixed'?`<div class="chips" style="margin-top:6px">${[3,4,6,10].map(n=>`<button class="chip ${(+S.qbarSec||4)===n?'on':''}" data-qbs="${n}">${L(`بعد ${num(n)} ث`,`after ${num(n)} s`)}</button>`).join('')}</div>`:''}
    <p class="note" style="margin-top:4px">${L('المس الصفحة أو مرّر للأعلى لإظهار الأشرطة.','Tap the page or scroll up to bring the bars back.')}</p>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-qbar],[data-qbs]'); if(!b) return; if(b.dataset.qbar) S.qbar=b.dataset.qbar; if(b.dataset.qbs) S.qbarSec=+b.dataset.qbs; save(); qbApply(); render(); });
+
+/* ───────── Card templates (v2.74): every mosque picture + original seasonal illustrations, drawn on canvas ───────── */
+const SEASONS=[
+ ['ramadan','رمضان مبارك','Ramadan Mubarak',['#1a1040','#3d2466','#c98a4b']],
+ ['qadr','ليلة القدر','Laylat al-Qadr',['#050818','#16224a','#3b4f8f']],
+ ['fitr','عيد فطر مبارك','Eid al-Fitr Mubarak',['#f6d38a','#f2a65a','#7d4e8a']],
+ ['arafah','يوم عرفة','Day of Arafah',['#7fc4e8','#f4e2b8','#e8b56a']],
+ ['adha','عيد أضحى مبارك','Eid al-Adha Mubarak',['#2b1b3d','#b8573a','#f0b264']],
+ ['hijri','عام هجري جديد','Happy Hijri New Year',['#0e2235','#2d5560','#d9a55c']],
+ ['ashura','يوم عاشوراء','Day of Ashura',['#0b2b40','#1f6a8a','#f1c27d']],
+ ['mawlid','المولد النبوي','Mawlid an-Nabi',['#0d3326','#1e6b4f','#e8d28a']],
+ ['isra','الإسراء والمعراج','Al-Isra wal-Miraj',['#07051a','#241a55','#6a4aa8']],
+ ['shaban','ليلة النصف من شعبان','Mid-Shaban night',['#0a1630','#22355f','#7d8fbf']],
+ ['jumuah','جمعة مباركة','Jumuah Mubarak',['#8fd0f0','#d9eef7','#f7e7c3']]];
+function tplDraw(X,id,W,H){ const s=SEASONS.find(x=>x[0]===id); if(!s) return false; const P=s[3], k=id, rnd=(i=>{ let a=i*9301+49297; return ()=>(a=(a*9301+49297)%233280)/233280; })(id.length*17);
+  const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,P[0]); g.addColorStop(.62,P[1]); g.addColorStop(1,P[2]); X.fillStyle=g; X.fillRect(0,0,W,H);
+  const night=['ramadan','qadr','hijri','isra','shaban','ashura','mawlid'].includes(k);
+  if(night){ for(let i=0;i<160;i++){ X.globalAlpha=.25+rnd()*.7; X.fillStyle='#fff'; X.beginPath(); X.arc(rnd()*W,rnd()*H*.6,rnd()*2.2+.4,0,7); X.fill(); } X.globalAlpha=1; }
+  const glow=(x,y,r,c)=>{ const gg=X.createRadialGradient(x,y,0,x,y,r); gg.addColorStop(0,c); gg.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=gg; X.fillRect(x-r,y-r,r*2,r*2); };
+  const cres=(x,y,r,c)=>{ glow(x,y,r*3,'rgba(255,230,170,.25)'); const o=document.createElement('canvas'); o.width=o.height=Math.ceil(r*2+4); const q=o.getContext('2d'); q.fillStyle=c; q.beginPath(); q.arc(r+2,r+2,r,0,7); q.fill(); q.globalCompositeOperation='destination-out'; q.beginPath(); q.arc(r+2+r*.42,r+2-r*.18,r*.9,0,7); q.fill(); X.drawImage(o,x-r-2,y-r-2); };
+  const full=(x,y,r)=>{ glow(x,y,r*3.4,'rgba(230,236,255,.3)'); X.fillStyle='#f4f1e4'; X.beginPath(); X.arc(x,y,r,0,7); X.fill(); };
+  const sun=(x,y,r,c)=>{ glow(x,y,r*4,'rgba(255,214,140,.45)'); X.fillStyle=c; X.beginPath(); X.arc(x,y,r,0,7); X.fill(); };
+  const sil=night?'rgba(8,10,24,.92)':'rgba(40,30,50,.85)', base=H*.8;
+  const dome=(cx,r,y,c)=>{ X.fillStyle=c; X.beginPath(); X.moveTo(cx-r,y); X.bezierCurveTo(cx-r,y-r*1.25,cx-r*.2,y-r*1.15,cx,y-r*1.6); X.bezierCurveTo(cx+r*.2,y-r*1.15,cx+r,y-r*1.25,cx+r,y); X.closePath(); X.fill(); X.fillRect(cx-2,y-r*1.6-26,4,26); };
+  const minaret=(x,w,h,c)=>{ X.fillStyle=c; X.fillRect(x-w/2,base-h,w,h); X.fillRect(x-w*.8,base-h*.72,w*1.6,10); X.beginPath(); X.moveTo(x-w/2,base-h); X.lineTo(x,base-h-w*2.2); X.lineTo(x+w/2,base-h); X.fill(); };
+  const mosque=(c,win)=>{ X.fillStyle=c; X.fillRect(W*.18,base-H*.12,W*.64,H*.12); dome(W*.5,W*.15,base-H*.12,c); dome(W*.3,W*.065,base-H*.12,c); dome(W*.7,W*.065,base-H*.12,c); minaret(W*.13,W*.04,H*.36,c); minaret(W*.87,W*.04,H*.36,c);
+    if(win){ X.fillStyle=win; for(let i=0;i<9;i++){ const x=W*.24+i*W*.06; X.beginPath(); X.moveTo(x,base-H*.02); X.lineTo(x,base-H*.07); X.arc(x+W*.015,base-H*.07,W*.015,Math.PI,0); X.lineTo(x+W*.03,base-H*.02); X.fill(); } }
+    X.fillStyle=c; X.fillRect(0,base,W,H-base); };
+  const lantern=(x,len,s,c)=>{ X.strokeStyle='rgba(240,200,120,.7)'; X.lineWidth=2; X.beginPath(); X.moveTo(x,0); X.lineTo(x,len); X.stroke(); glow(x,len+s*.9,s*2.2,'rgba(255,190,90,.45)');
+    X.fillStyle=c; X.beginPath(); X.moveTo(x-s*.35,len); X.lineTo(x+s*.35,len); X.lineTo(x+s*.6,len+s*.5); X.lineTo(x+s*.45,len+s*1.5); X.lineTo(x-s*.45,len+s*1.5); X.lineTo(x-s*.6,len+s*.5); X.closePath(); X.fill();
+    X.fillStyle='#ffd88a'; X.fillRect(x-s*.25,len+s*.55,s*.5,s*.75); X.fillStyle=c; X.beginPath(); X.moveTo(x-s*.45,len+s*1.5); X.lineTo(x,len+s*1.9); X.lineTo(x+s*.45,len+s*1.5); X.fill(); };
+  const dunes=(c,y)=>{ X.fillStyle=c; X.beginPath(); X.moveTo(0,H); X.lineTo(0,y); X.bezierCurveTo(W*.3,y-H*.06,W*.5,y+H*.04,W,y-H*.03); X.lineTo(W,H); X.fill(); };
+  const palm=(x,y,h,c)=>{ X.strokeStyle=c; X.lineWidth=12; X.beginPath(); X.moveTo(x,y); X.quadraticCurveTo(x+20,y-h*.5,x+8,y-h); X.stroke(); X.fillStyle=c; for(let i=0;i<7;i++){ const a=-Math.PI*.95+i*Math.PI*.16; X.beginPath(); X.ellipse(x+8+Math.cos(a)*h*.22,y-h+Math.sin(a)*h*.12,h*.24,h*.05,a,0,7); X.fill(); } };
+  const kaaba=(cx,y,w,c)=>{ X.fillStyle=c; X.fillRect(cx-w/2,y-w*.95,w,w*.95); X.fillStyle='#d4af37'; X.fillRect(cx-w/2,y-w*.72,w,w*.08); X.fillStyle='#b8902a'; X.fillRect(cx+w*.12,y-w*.42,w*.18,w*.42); };
+  const rays=(x,y,c,n)=>{ X.save(); X.globalAlpha=.16; X.fillStyle=c; for(let i=0;i<n;i++){ const a=-Math.PI/2+(i-(n-1)/2)*.16; X.beginPath(); X.moveTo(x,y); X.lineTo(x+Math.cos(a-.035)*H,y+Math.sin(a-.035)*H*-1*-1); X.lineTo(x+Math.cos(a+.035)*H,y+Math.sin(a+.035)*H); X.fill(); } X.restore(); };
+  if(k==='ramadan'){ cres(W*.84,H*.3,W*.07,'#f6dc9b'); [[.1,.2,46],[.24,.12,38],[.9,.08,34],[.7,.05,28]].forEach(([x,l,s])=>lantern(W*x,H*l,s*1.6,'#8a5a2b')); mosque(sil,'#ffcf73'); }
+  else if(k==='qadr'){ X.save(); X.globalAlpha=.18; const bg=X.createLinearGradient(W*.5,0,W*.5,base); bg.addColorStop(0,'#fff6d8'); bg.addColorStop(1,'rgba(255,246,216,0)'); X.fillStyle=bg; X.beginPath(); X.moveTo(W*.42,0); X.lineTo(W*.58,0); X.lineTo(W*.72,base); X.lineTo(W*.28,base); X.fill(); X.restore(); mosque(sil,'#ffe2a0'); }
+  else if(k==='fitr'){ sun(W*.5,H*.5,W*.12,'#fff1c9'); cres(W*.14,H*.3,W*.045,'#fff6dc'); for(let i=0;i<22;i++){ const x=W*i/21, y=H*.08+Math.sin(i/21*Math.PI)*H*.07; X.fillStyle=['#ffe08a','#ffffff','#ffc06b'][i%3]; glow(x,y,18,'rgba(255,230,150,.5)'); X.beginPath(); X.arc(x,y,6,0,7); X.fill(); } mosque('rgba(70,40,80,.88)','#ffe6a8'); }
+  else if(k==='arafah'){ sun(W*.72,H*.18,W*.07,'#fff7df'); X.fillStyle='rgba(150,110,70,.9)'; X.beginPath(); X.moveTo(0,base); X.quadraticCurveTo(W*.5,H*.4,W,base); X.lineTo(W,H); X.lineTo(0,H); X.fill(); X.fillStyle='#f4f0e6'; X.fillRect(W*.49,H*.47,W*.02,H*.11); X.fillStyle='rgba(255,255,255,.8)'; for(let i=0;i<260;i++){ X.fillRect(rnd()*W,base+rnd()*(H-base),3,3); } }
+  else if(k==='adha'){ sun(W*.5,H*.58,W*.16,'#ffd28a'); dunes('rgba(60,30,40,.85)',H*.74); kaaba(W*.5,H*.86,W*.2,'#141014'); }
+  else if(k==='hijri'){ cres(W*.5,H*.42,W*.08,'#f3d9a0'); dunes('#1d3a44',H*.7); dunes('#122a33',H*.8); palm(W*.18,H*.82,H*.24,'#0b1d24'); palm(W*.84,H*.84,H*.2,'#0b1d24'); }
+  else if(k==='ashura'){ sun(W*.5,H*.46,W*.1,'#ffe3a8'); for(let i=0;i<7;i++){ X.fillStyle=`rgba(10,60,90,${.5+i*.07})`; X.beginPath(); X.moveTo(0,H*(.62+i*.055)); for(let x=0;x<=W;x+=40) X.lineTo(x,H*(.62+i*.055)+Math.sin(x/90+i)*12); X.lineTo(W,H); X.lineTo(0,H); X.fill(); } }
+  else if(k==='mawlid'){ rays(W*.5,base-H*.2,'#fff3c4',13); X.fillStyle='#163d2e'; X.fillRect(0,base,W,H-base); X.fillStyle='#0f2c22'; X.fillRect(W*.25,base-H*.1,W*.5,H*.1); dome(W*.5,W*.14,base-H*.1,'#2f8f5b'); minaret(W*.2,W*.04,H*.33,'#0f2c22'); minaret(W*.8,W*.04,H*.33,'#0f2c22'); }
+  else if(k==='isra'){ X.strokeStyle='rgba(220,200,255,.5)'; X.lineWidth=3; X.beginPath(); X.moveTo(W*.1,H*.12); X.quadraticCurveTo(W*.6,H*.05,W*.5,H*.55); X.stroke(); X.fillStyle=sil; X.fillRect(W*.3,base-H*.1,W*.4,H*.1); X.beginPath(); X.moveTo(W*.3,base-H*.1); X.lineTo(W*.36,base-H*.15); X.lineTo(W*.64,base-H*.15); X.lineTo(W*.7,base-H*.1); X.fill(); X.fillStyle='#d9a93a'; X.beginPath(); X.arc(W*.5,base-H*.15,W*.11,Math.PI,0); X.fill(); X.fillStyle=sil; X.fillRect(0,base,W,H-base); }
+  else if(k==='shaban'){ full(W*.5,H*.2,W*.1); mosque(sil,'#ffe2a0'); }
+  else if(k==='jumuah'){ sun(W*.8,H*.14,W*.06,'#fffbe8'); X.fillStyle='rgba(255,255,255,.7)'; [[.2,.18],[.55,.12]].forEach(([x,y])=>{ X.beginPath(); X.ellipse(W*x,H*y,W*.12,H*.025,0,0,7); X.fill(); }); mosque('rgba(52,72,96,.85)',null); }
+  return true; }
+function tplThumb(id){ const c=document.createElement('canvas'); c.width=108; c.height=140; tplDraw(c.getContext('2d'),id,108,140); return c.toDataURL(); }
+function seasonNow(){ let m=0,d=0; try{ const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}).formatToParts(new Date(Date.now()+(S.hijriOff||0)*864e5)); m=+f.find(x=>x.type==='month').value; d=+f.find(x=>x.type==='day').value; }catch(e){}
+  if(m===9) return d>=21?'qadr':'ramadan'; if(m===10&&d<=3) return 'fitr'; if(m===12&&d===9) return 'arafah'; if(m===12&&d>=10&&d<=13) return 'adha'; if(m===1&&d<=2) return 'hijri'; if(m===1&&d>=9&&d<=10) return 'ashura'; if(m===3&&d===12) return 'mawlid'; if(m===7&&d===27) return 'isra'; if(m===8&&d>=14&&d<=15) return 'shaban'; if(new Date().getDay()===5) return 'jumuah'; return null; }
+
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-shtxt]'); if(!b) return; e.stopPropagation(); shareCard({ar:b.dataset.ar||'',en:b.dataset.en||'',ref:b.dataset.ref||'ATHAR'}); },true);
