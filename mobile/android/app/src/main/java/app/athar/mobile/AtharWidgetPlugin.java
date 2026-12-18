@@ -3,6 +3,12 @@ package app.athar.mobile;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.os.Build;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -39,5 +45,29 @@ public class AtharWidgetPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("widgets", ids.length);
         call.resolve(ret);
+    }
+
+    /** Pinned next-prayer countdown in the notification shade and on the lock screen (opt-in from Settings). */
+    @PluginMethod
+    public void countdown(PluginCall call) {
+        Context ctx = getContext();
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (!Boolean.TRUE.equals(call.getBoolean("on", false))) { nm.cancel(4711); call.resolve(); return; }
+        long at = call.getLong("at", 0L);
+        if (at <= System.currentTimeMillis()) { nm.cancel(4711); call.resolve(); return; }
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("athar_countdown", "Next prayer countdown", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false); ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); nm.createNotificationChannel(ch);
+        }
+        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, "athar_countdown") : new Notification.Builder(ctx);
+        b.setSmallIcon(ctx.getApplicationInfo().icon).setContentTitle(call.getString("title", "ATHAR"))
+         .setContentText(call.getString("text", "")).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(true)
+         .setWhen(at).setUsesChronometer(true).setContentIntent(pi).setVisibility(Notification.VISIBILITY_PUBLIC);
+        if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(at - System.currentTimeMillis() + 60000);
+        nm.notify(4711, b.build());
+        call.resolve();
     }
 }

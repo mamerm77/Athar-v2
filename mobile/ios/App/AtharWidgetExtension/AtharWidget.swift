@@ -113,5 +113,8 @@ struct AtharAyahWidget: Widget {
 
 @main
 struct AtharWidgets: WidgetBundle {
-    var body: some Widget { AtharPrayerWidget(); AtharAyahWidget() }
+    var body: some Widget {
+        AtharPrayerWidget(); AtharAyahWidget()
+        if #available(iOS 16.1, *) { AtharCountdownLiveActivity() }
+    }
 }
