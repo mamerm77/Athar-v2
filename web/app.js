@@ -2183,7 +2183,7 @@ async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonN
   w.addEventListener('click',async e=>{ const r=e.target.closest('[data-ra]'), a=e.target.closest('[data-ca]');
     if(r){ st.ratio=r.dataset.ra; $$('[data-ra]',w).forEach(b=>b.classList.toggle('on',b===r)); draw(); }
     if(a){ st.art=a.dataset.ca; if(SEASONS.some(z=>z[0]===st.art)){ st.greet=true; const g=$('[data-gr]',w); if(g) g.checked=true; } $$('[data-ca]',w).forEach(b=>b.style.borderColor=b===a?'var(--accent)':'transparent'); draw(); }
-    if(e.target.closest('[data-sv]')&&(ONCLAUDE||window.Capacitor)){ holdToSave(cv); return; } if(e.target.closest('[data-sv]')){ const b=await blob(), u=URL.createObjectURL(b), l=document.createElement('a'); l.href=u; l.download='athar-'+o.ref.replace(/[^\w]+/g,'-')+'.png'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+    if(e.target.closest('[data-sv]')&&(ONCLAUDE||window.Capacitor)){ if(ONCLAUDE&&await claudeSave(await blob(),'athar-'+Date.now()+'.png')) return; holdToSave(cv); return; } if(e.target.closest('[data-sv]')){ const b=await blob(), u=URL.createObjectURL(b), l=document.createElement('a'); l.href=u; l.download='athar-'+o.ref.replace(/[^\w]+/g,'-')+'.png'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
     if(e.target.closest('[data-sh]')) shareImage(await blob(),o.ref,cv); const so=e.target.closest('[data-soc]'); if(so) shareText(so.dataset.soc,[o.ar,second(),o.ref,'ATHAR · أثر'].filter(Boolean).join('\n\n')); });
   const tr=$('[data-tr]',w); tr&&(tr.onchange=e=>{ st.tr=e.target.checked; draw(); }); const gr=$('[data-gr]',w); gr&&(gr.onchange=e=>{ st.greet=e.target.checked; draw(); }); const tx=$('[data-tfx]',w); tx&&(tx.onchange=e=>{ st.tf=e.target.checked; if(st.tf&&st.ratio==='1:1'){ st.ratio='9:16'; $$('[data-ra]',w).forEach(b=>b.classList.toggle('on',b.dataset.ra==='9:16')); } draw(); }); draw(); }
 
@@ -2269,7 +2269,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.76.1';
+  const APP_VER='2.76.2';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -3475,11 +3475,15 @@ async function shareImage(b,ref,cv){ const name='athar-'+Date.now()+'.png', CP=w
   try{ if(CP&&CP.Share&&CP.Filesystem){ const data=cv.toDataURL('image/png').split(',')[1]; const w=await CP.Filesystem.writeFile({path:name,data,directory:'CACHE'}); await CP.Share.share({title:'ATHAR',text:ref,files:[w.uri],dialogTitle:L('مشاركة','Share')}); return; } }catch(e){ if(/cancel/i.test(String(e))) return; }
   const f=new File([b],name,{type:'image/png'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:ref}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
-  if(ONCLAUDE||/iPhone|iPad|Android/.test(navigator.userAgent)){ holdToSave(cv); return; }
+  if(ONCLAUDE&&await claudeSave(b,name)) return; if(ONCLAUDE||/iPhone|iPad|Android/.test(navigator.userAgent)){ holdToSave(cv); return; }
   const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000);
   let copied=false; try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); copied=true; } }catch(e){}
   toast(copied?L('حُفظت الصورة ونُسخت؛ الصقها في أي تطبيق.','Picture saved and copied: paste it into any app.'):L('حُفظت الصورة في التنزيلات.','Picture saved to Downloads.')); }
 /* where the page may not download or open the share menu (claude.ai, some phone browsers): show the picture full screen; press and hold it to save or share */
+/* claude.ai: save through the page's downloads permission (the viewer confirms) */
+async function claudeSave(b,name){ try{ const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null; if(!d) return false;
+  try{ await d.save({filename:name,data:b}); }catch(e){ if(/data|type|blob/i.test(String(e&&e.message||e))) await d.save({filename:name,data:new Uint8Array(await b.arrayBuffer())}); else throw e; }
+  toast(L('حُفظت الصورة. افتحها من «الملفات» ثم شاركها أو احفظها في الصور.','Picture saved. Open it from Files to share it or save it to Photos.')); return true; }catch(e){ return false; } }
 function holdToSave(cv){ document.querySelectorAll('.holdsave').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='holdsave'; d.setAttribute('role','dialog');
   d.innerHTML=`<p>${L('اضغط مطوّلًا على الصورة، ثم اختر «حفظ في الصور» أو «مشاركة».','Press and hold the picture, then choose “Save to Photos” or “Share”.')}</p><img alt="ATHAR card" src="${cv.toDataURL('image/png')}"><button type="button" class="btn">${L('تم','Done')}</button>`;
   d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); }
