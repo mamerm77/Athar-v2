@@ -1,20 +1,9 @@
 {
  "name": "athar",
  "productName": "ATHAR",
- "version": "2.68.0",
+ "version": "2.69.0",
  "description": "ATHAR | أثر v2 — Mushaf-first Islamic companion",
  "main": "main.js",
  "author": "Moh Amer",
- "license": "UNLICENSED",
- "dependencies": {
-  "adm-zip": "0.5.16"
- },
- "devDependencies": {
-  "electron": "45.6.1",
-  "@electron/asar": "^3.2.0"
- },
- "scripts": {
-  "start": "node ../tools/link-web.js && electron .",
-  "pack": "node ../tools/link-web.js && asar pack . ../dist/app.asar"
- }
+ "license": "UNLICENSED"
 }
