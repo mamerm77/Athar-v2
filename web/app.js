@@ -2170,11 +2170,11 @@ async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonN
     await document.fonts.load("60px 'Amiri Quran'").catch(()=>{}); await document.fonts.load("40px 'Manrope'").catch(()=>{});
     if(art){ const im=new Image(); im.src=art.src; await im.decode().catch(()=>{}); const sc=Math.max(W/im.width,Hh/im.height); X.drawImage(im,(W-im.width*sc)/2,(Hh-im.height*sc)/2,im.width*sc,im.height*sc); }
     else if(!tplDraw(X,st.art,W,Hh)){ const g=X.createLinearGradient(0,0,0,Hh); g.addColorStop(0,t.sky1); g.addColorStop(1,t.sky2); X.fillStyle=g; X.fillRect(0,0,W,Hh); }
-    const g2=X.createLinearGradient(0,Hh*.25,0,Hh); g2.addColorStop(0,'rgba(0,0,0,.05)'); g2.addColorStop(1,'rgba(0,0,0,.72)'); X.fillStyle=g2; X.fillRect(0,0,W,Hh);
+    const g2=X.createLinearGradient(0,0,0,Hh); g2.addColorStop(0,'rgba(0,0,0,.25)'); g2.addColorStop(.3,'rgba(0,0,0,.5)'); g2.addColorStop(.5,'rgba(0,0,0,.58)'); g2.addColorStop(.7,'rgba(0,0,0,.5)'); g2.addColorStop(1,'rgba(0,0,0,.7)'); X.fillStyle=g2; X.fillRect(0,0,W,Hh);
     X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,.45)'; X.shadowBlur=18; const SZ=SEASONS.find(z=>z[0]===(SEASONS.some(q=>q[0]===st.art)?st.art:seasonNow())); if(st.greet&&SZ){ X.direction='rtl'; X.font="76px Amiri, 'Amiri Quran', serif"; X.fillStyle='#f6dfa0'; X.fillText(SZ[1],W/2,150); X.direction='ltr'; X.font="600 30px Manrope, sans-serif"; X.fillStyle='rgba(255,255,255,.85)'; X.fillText(SZ[2],W/2,200); X.fillStyle='#fff'; }
     let fs=64, fe=34, La, Le; const fit=()=>{ La=wrap(o.ar,W-140,`${fs}px 'Amiri Quran', Amiri, serif`,'rtl'); const E2=second(), ur=/[\u0600-\u06FF]/.test(E2), ef=ur?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; Le=E2?wrap(E2,W-160,ef,ur?'rtl':'ltr'):[]; return La.length*fs*1.9+Le.length*fe*1.4+(Le.length?40:0); };
-    while(fit()>Hh-260&&(fs>28||fe>18)){ if(fs>28) fs-=4; if(fe>18) fe-=2; }
-    const hA=La.length*fs*1.9, hE=Le.length*fe*1.4, y0=Math.max(60,Hh-130-hE-hA-(Le.length?40:0));
+    while(fit()>Hh-(st.greet?380:220)&&(fs>28||fe>18)){ if(fs>28) fs-=4; if(fe>18) fe-=2; }
+    const hA=La.length*fs*1.9, hE=Le.length*fe*1.4, tot=hA+hE+(Le.length?40:0), top=st.greet?230:70, bot=Hh-120, y0=Math.max(top,Math.min(bot-tot,(Hh-tot)/2-fs*.3));
     X.direction='rtl'; X.font=`${fs}px 'Amiri Quran', Amiri, serif`; La.forEach((l,i)=>X.fillText(l,W/2,y0+i*fs*1.9+fs));
     const ur2=/[\u0600-\u06FF]/.test(second()); X.direction=ur2?'rtl':'ltr'; X.font=ur2?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; X.fillStyle='rgba(255,255,255,.88)'; Le.forEach((l,i)=>X.fillText(l,W/2,y0+hA+40+i*fe*1.4+fe));
     X.shadowBlur=0; X.fillStyle=t.accent; X.font="700 30px Manrope, sans-serif"; X.fillText(o.ref,W/2,Hh-70);
@@ -2269,7 +2269,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.76.2';
+  const APP_VER='2.76.3';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
