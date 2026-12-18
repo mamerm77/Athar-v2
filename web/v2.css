@@ -536,3 +536,6 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 .gq.qhid .gqrf,body.qov .gqrf{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 #app.chrome-off .mp-top{transform:translateY(-110%);opacity:0;pointer-events:none}
 .mp-top,.mp-bot{transition:transform .22s,opacity .22s}
+/* v2.72 tiny weather mark above the mosque name on Today */
+.wxmini{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;min-height:22px;border-radius:999px;font-size:11px;line-height:1;color:#fff;background:rgba(0,0,0,.22);backdrop-filter:blur(6px);opacity:.9}
+.wxmini span{font-variant-numeric:tabular-nums}
