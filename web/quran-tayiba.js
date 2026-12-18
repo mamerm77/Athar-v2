@@ -385,7 +385,7 @@ function open(ctx,at){
     Promise.resolve(ctx.loadTafsir(k)).then(tf=>{ if(!st.tf||st.tf[0]!==s||st.tf[1]!==v) return; const t=tf&&tf[s-1]&&tf[s-1][v-1]; tfBox.querySelector('p').textContent=t||T('tfNone'); tfBox.querySelector('p').dir=k==='muyassar'?'rtl':'ltr'; })
       .catch(()=>{ if(st.tf) tfBox.querySelector('p').textContent=T('tfErr'); }); }
   function linkFor(s,v){ return location.origin+location.pathname+'#qt='+s+':'+v; }
-  function share(s,v){ const d=st.D[s-1][4][v-1], text=`${d[0]}\n${T('shareT',{s:sname(s),r:ref(s,v)})}`, url=linkFor(s,v);
+  function share(s,v){ if(window.ATHAR_SHARE){ window.ATHAR_SHARE.ayah(s,v,false); return; } const d=st.D[s-1][4][v-1], text=`${d[0]}\n${T('shareT',{s:sname(s),r:ref(s,v)})}`, url=linkFor(s,v);
     if(navigator.share) navigator.share({title:T('title'),text,url}).catch(()=>{});
     else if(navigator.clipboard) navigator.clipboard.writeText(text+'\n'+url).then(()=>toast(T('copied')),()=>toast(url)); else toast(url); }
   function memDialog(){ const s0=(st.sel||A.cur||[st.verses[0]?st.verses[0].s:1,1]), D=st.D;

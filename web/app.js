@@ -1967,7 +1967,7 @@ const tfLang=k=>TF_OLD[k]?TF_OLD[k][2]:(window.LIB_INDEX&&LIB_INDEX.tf[k]?LIB_IN
 function ayahSheet(s,v){ const a=D[s-1][4][v-1];
   trLoad().then(()=>libIdx()).catch(()=>null).then(L=>{ const books=[...Object.entries(TF_OLD).map(([k,x])=>[k,rtl()?x[0]:x[1]]),...(L?Object.entries(L.tf).map(([k,b])=>[k,rtl()?b.ar:b.en]):[])];
     const w=sheet(`${D[s-1][1]} ${s}:${v}`,`<p class="ayah" style="font-size:24px">${esc(a[0])} <span class="mark">${arN(v)}</span></p><p class="mut" style="margin:6px 0 12px;line-height:1.6" ${trAttr()}>${esc(trT(s,v))}</p>
-      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="chip" data-c>${ic('copy',16)} ${T('copy')}</button><button class="chip ${S.bm.some(b=>b[0]===s&&b[1]===v)?'on':''}" data-k>${ic('bookmark',16)} ${T('bm')}</button><button class="chip" data-pl>${ic('play',16)} ${T('listen')}</button><button class="chip" data-rc>${ic('mic',14)} ${T('rc_title')}</button><button class="chip" data-scard>${ic('image',16)} ${T('share')}</button></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="chip" data-c>${ic('copy',16)} ${T('copy')}</button><button class="chip ${S.bm.some(b=>b[0]===s&&b[1]===v)?'on':''}" data-k>${ic('bookmark',16)} ${T('bm')}</button><button class="chip" data-pl>${ic('play',16)} ${T('listen')}</button><button class="chip" data-rc>${ic('mic',14)} ${T('rc_title')}</button><button class="chip" data-scard>${ic('image',16)} ${T('share')}</button><button class="btn s2 sm" data-scard data-tfx="1">${ic('image',16)} ${L('الآية مع التفسير','Ayah + tafsir')}</button></div>
       <div class="eyebrow" style="margin-bottom:6px">${T('tafsir')}</div><select class="field" data-tf style="margin-bottom:10px">${books.map(([k,n])=>`<option value="${k}" ${S.tf===k?'selected':''}>${esc(n)}</option>`).join('')}</select><div data-tt class="note">${T('loading')}</div>
       <p class="note" style="margin-top:12px">${T('draft')}</p>`);
     const load=()=>{ const k=S.tf, box=$('[data-tt]',w); box.textContent=T('loading'); tfText(k,s,v).then(t=>{ const l=tfLang(k); box.className=''; box.setAttribute('dir',l==='ar'||l==='ur'?'rtl':'ltr'); box.style.cssText=`white-space:pre-line;line-height:${l==='ar'?2:1.65};font-size:${l==='ar'?18:14.5}px;${l==='ar'?"font-family:Amiri,'Noto Naskh Arabic',serif":''}`; box.innerHTML=esc(t||'—').replace(/\[\[([\s\S]*?)\]\]/g,'<span class="mut" style="font-size:.8em">[$1]</span>'); }).catch(()=>{ box.innerHTML=`${T('err')} <button class="chip" data-rt>${T('retry')}</button>`; }); };
@@ -1976,7 +1976,7 @@ function ayahSheet(s,v){ const a=D[s-1][4][v-1];
       if(e.target.closest('[data-pl]')){ AU=AU||new Audio(); audioSrc(s,v).then(u=>{ AU.src=u; AU.play().catch(()=>toast(T('err'))); }); (0||Promise.resolve()).catch(()=>toast(T('err'))); }
       if(e.target.closest('[data-rt]')) load();
       if(e.target.closest('[data-rc]')){ w.close(); reciteSheet(s,v); }
-      if(e.target.closest('[data-scard]')){ w.close(); shareCard({ar:a[0],en:trT(s,v),ref:`${D[s-1][1]} ${s}:${v}`}); } });
+      if(e.target.closest('[data-scard]')){ w.close(); shareAyah(s,v,!!e.target.closest('[data-scard]').dataset.tfx); } });
     $('[data-tf]',w).onchange=e=>{ S.tf=e.target.value; save(); load(); }; load(); }); }
 
 /* ───────── ATHAR (istighfar) ───────── */
@@ -2154,14 +2154,16 @@ SCREENS.audio=el=>{ const dl=S.audioDl[S.reciter]||{}, tot=Object.values(dl).red
     if(x){ await audioDelete(+x.dataset.del); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; } }; };
 
 /* ───────── SHARE CARDS ───────── */
-async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonNow()||S.art,ratio:'4:5',tr:true,greet:!!(o.tpl||seasonNow())};
+async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonNow()||S.art,ratio:'4:5',tr:true,greet:!!(o.tpl||seasonNow()),tf:!!o.tfOn}; const cut=(t,n)=>{ t=String(t||'').replace(/\s+/g,' ').trim(); if(t.length<=n) return t; const c=t.slice(0,n), k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('۔'),c.lastIndexOf('. '),c.lastIndexOf('،'),c.lastIndexOf('؛')); return (k>n*.5?c.slice(0,k+1):c)+' …'; }; const second=()=>st.tf&&o.tf?((o.tfName?o.tfName+': ':'')+cut(o.tf,st.ratio==='9:16'?900:600)):(st.tr?cut(o.en,500):'');
   const w=sheet(T('sc_title'),`<canvas data-cv style="width:100%;border-radius:16px;background:var(--soft)"></canvas>
     <div class="seg" style="margin:12px 0">${['1:1','4:5','9:16'].map(r=>`<button data-ra="${r}" class="${st.ratio===r?'on':''}">${r}</button>`).join('')}</div>
     <div class="eyebrow" style="margin:4px 2px 6px">${L('قوالب المناسبات','Season templates')}</div><div class="chips" data-arts style="flex-wrap:nowrap;overflow-x:auto">${SEASONS.map(z=>`<button data-ca="${z[0]}" title="${esc(L(z[1],z[2]))}" style="flex:none;width:54px;height:70px;border-radius:12px;overflow:hidden;border:2px solid ${st.art===z[0]?'var(--accent)':'transparent'};background:var(--soft)"><img src="${tplThumb(z[0])}" alt="${esc(L(z[1],z[2]))}" style="width:100%;height:100%;object-fit:cover"></button>`).join('')}</div>
     <div class="eyebrow" style="margin:8px 2px 6px">${L('المساجد','Mosques')}</div><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${['svg',...(window.ART||[]).map(a=>a.id)].map(id=>{ const a=artOf(id); return `<button data-ca="${id}" style="flex:none;width:54px;height:70px;border-radius:12px;overflow:hidden;border:2px solid ${st.art===id?'var(--accent)':'transparent'};background:var(--soft)">${a?`<img src="${a.src}" alt="${esc(artName(a.name))}" style="width:100%;height:100%;object-fit:cover">`:'✦'}</button>`; }).join('')}</div>
     <label class="between" style="min-height:44px"><span>${L('اكتب تهنئة المناسبة أعلى البطاقة','Add the season greeting at the top')}</span><input type="checkbox" data-gr ${st.greet?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
-    ${o.en?`<label class="between" style="min-height:44px"><span>${T('tr')}</span><input type="checkbox" data-tr checked style="width:22px;height:22px;accent-color:var(--accent)"></label>`:''}
-    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-sv>${ic('download',18)} ${T('sc_save')}</button><button class="btn" data-sh>${ic('share',18)} ${T('sc_share')}</button></div>`);
+    ${o.en?`<label class="between" style="min-height:44px"><span>${T('tr')}</span><input type="checkbox" data-tr checked style="width:22px;height:22px;accent-color:var(--accent)"></label>`:''}${o.tf?`<label class="between" style="min-height:44px"><span>${L('أضف التفسير','Include the tafsir')}${o.tfName?' · '+esc(o.tfName):''}</span><input type="checkbox" data-tfx ${st.tf?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>`:''}
+    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-sv>${ic('download',18)} ${T('sc_save')}</button><button class="btn" data-sh>${ic('share',18)} ${T('sc_share')}</button></div>
+    <div class="eyebrow" style="margin:12px 2px 6px">${L('شارك نصًا','Share as text')}</div><div class="chips" style="flex-wrap:wrap">${[['wa','WhatsApp'],['tg','Telegram'],['x','X'],['fb','Facebook'],['cp',L('نسخ النص','Copy text')]].map(([k,n])=>`<button class="chip" data-soc="${k}">${n}</button>`).join('')}</div>
+    <p class="note" style="margin-top:6px">${L('«مشاركة» ترسل الصورة إلى أي تطبيق: واتساب، إنستغرام، سناب، تيليجرام وغيرها.','"Share" sends the picture to any app: WhatsApp, Instagram, Snapchat, Telegram and more.')}</p>`);
   const cv=$('[data-cv]',w), X=cv.getContext('2d');
   const wrap=(t,maxW,font,dir)=>{ X.font=font; X.direction=dir; const words=t.split(/\s+/), L=[]; let line=''; for(const wd of words){ const tt=line?line+' '+wd:wd; if(X.measureText(tt).width>maxW&&line){ L.push(line); line=wd; } else line=tt; } if(line) L.push(line); return L; };
   const draw=async()=>{ const [a,b]=st.ratio.split(':').map(Number), W=1080, Hh=Math.round(W*b/a); cv.width=W; cv.height=Hh; const t=th(), art=SEASONS.some(z=>z[0]===st.art)?null:artOf(st.art);
@@ -2170,11 +2172,11 @@ async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonN
     else if(!tplDraw(X,st.art,W,Hh)){ const g=X.createLinearGradient(0,0,0,Hh); g.addColorStop(0,t.sky1); g.addColorStop(1,t.sky2); X.fillStyle=g; X.fillRect(0,0,W,Hh); }
     const g2=X.createLinearGradient(0,Hh*.25,0,Hh); g2.addColorStop(0,'rgba(0,0,0,.05)'); g2.addColorStop(1,'rgba(0,0,0,.72)'); X.fillStyle=g2; X.fillRect(0,0,W,Hh);
     X.textAlign='center'; X.fillStyle='#fff'; X.shadowColor='rgba(0,0,0,.45)'; X.shadowBlur=18; const SZ=SEASONS.find(z=>z[0]===(SEASONS.some(q=>q[0]===st.art)?st.art:seasonNow())); if(st.greet&&SZ){ X.direction='rtl'; X.font="76px Amiri, 'Amiri Quran', serif"; X.fillStyle='#f6dfa0'; X.fillText(SZ[1],W/2,150); X.direction='ltr'; X.font="600 30px Manrope, sans-serif"; X.fillStyle='rgba(255,255,255,.85)'; X.fillText(SZ[2],W/2,200); X.fillStyle='#fff'; }
-    let fs=64, fe=34, La, Le; const fit=()=>{ La=wrap(o.ar,W-140,`${fs}px 'Amiri Quran', Amiri, serif`,'rtl'); const ur=/[\u0600-\u06FF]/.test(o.en||''), ef=ur?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; Le=st.tr&&o.en?wrap(o.en,W-160,ef,ur?'rtl':'ltr'):[]; return La.length*fs*1.9+Le.length*fe*1.4+(Le.length?40:0); };
+    let fs=64, fe=34, La, Le; const fit=()=>{ La=wrap(o.ar,W-140,`${fs}px 'Amiri Quran', Amiri, serif`,'rtl'); const E2=second(), ur=/[\u0600-\u06FF]/.test(E2), ef=ur?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; Le=E2?wrap(E2,W-160,ef,ur?'rtl':'ltr'):[]; return La.length*fs*1.9+Le.length*fe*1.4+(Le.length?40:0); };
     while(fit()>Hh-260&&(fs>28||fe>18)){ if(fs>28) fs-=4; if(fe>18) fe-=2; }
     const hA=La.length*fs*1.9, hE=Le.length*fe*1.4, y0=Math.max(60,Hh-130-hE-hA-(Le.length?40:0));
     X.direction='rtl'; X.font=`${fs}px 'Amiri Quran', Amiri, serif`; La.forEach((l,i)=>X.fillText(l,W/2,y0+i*fs*1.9+fs));
-    const ur2=/[\u0600-\u06FF]/.test(o.en||''); X.direction=ur2?'rtl':'ltr'; X.font=ur2?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; X.fillStyle='rgba(255,255,255,.88)'; Le.forEach((l,i)=>X.fillText(l,W/2,y0+hA+40+i*fe*1.4+fe));
+    const ur2=/[\u0600-\u06FF]/.test(second()); X.direction=ur2?'rtl':'ltr'; X.font=ur2?`${fe}px 'Noto Nastaliq Urdu','Noto Naskh Arabic', serif`:`500 ${fe}px Manrope, sans-serif`; X.fillStyle='rgba(255,255,255,.88)'; Le.forEach((l,i)=>X.fillText(l,W/2,y0+hA+40+i*fe*1.4+fe));
     X.shadowBlur=0; X.fillStyle=t.accent; X.font="700 30px Manrope, sans-serif"; X.fillText(o.ref,W/2,Hh-70);
     X.fillStyle='rgba(255,255,255,.75)'; X.font="600 24px Manrope, sans-serif"; X.fillText('ATHAR · أثر',W/2,Hh-32); };
   const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
@@ -2182,8 +2184,8 @@ async function shareCard(o){ /* o: {ar, en, ref} */ const st={art:o.tpl||seasonN
     if(r){ st.ratio=r.dataset.ra; $$('[data-ra]',w).forEach(b=>b.classList.toggle('on',b===r)); draw(); }
     if(a){ st.art=a.dataset.ca; if(SEASONS.some(z=>z[0]===st.art)){ st.greet=true; const g=$('[data-gr]',w); if(g) g.checked=true; } $$('[data-ca]',w).forEach(b=>b.style.borderColor=b===a?'var(--accent)':'transparent'); draw(); }
     if(e.target.closest('[data-sv]')){ const b=await blob(), u=URL.createObjectURL(b), l=document.createElement('a'); l.href=u; l.download='athar-'+o.ref.replace(/[^\w]+/g,'-')+'.png'; l.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
-    if(e.target.closest('[data-sh]')){ const b=await blob(), f=new File([b],'athar.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})) navigator.share({files:[f],text:o.ref}).catch(()=>{}); else { toast(T('sc_noshare')); } } });
-  const tr=$('[data-tr]',w); tr&&(tr.onchange=e=>{ st.tr=e.target.checked; draw(); }); const gr=$('[data-gr]',w); gr&&(gr.onchange=e=>{ st.greet=e.target.checked; draw(); }); draw(); }
+    if(e.target.closest('[data-sh]')) shareImage(await blob(),o.ref,cv); const so=e.target.closest('[data-soc]'); if(so) shareText(so.dataset.soc,[o.ar,second(),o.ref,'ATHAR · أثر'].filter(Boolean).join('\n\n')); });
+  const tr=$('[data-tr]',w); tr&&(tr.onchange=e=>{ st.tr=e.target.checked; draw(); }); const gr=$('[data-gr]',w); gr&&(gr.onchange=e=>{ st.greet=e.target.checked; draw(); }); const tx=$('[data-tfx]',w); tx&&(tx.onchange=e=>{ st.tf=e.target.checked; if(st.tf&&st.ratio==='1:1'){ st.ratio='9:16'; $$('[data-ra]',w).forEach(b=>b.classList.toggle('on',b.dataset.ra==='9:16')); } draw(); }); draw(); }
 
 /* ───────── PRAYERS ───────── */
 SCREENS.prayers=el=>{ const st=pstate(), k=dayKey(), tk=S.trk[k]||{};
@@ -2267,7 +2269,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.74.0';
+  const APP_VER='2.75.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -3467,3 +3469,42 @@ function seasonNow(){ let m=0,d=0; try{ const f=new Intl.DateTimeFormat('en-u-ca
   if(m===9) return d>=21?'qadr':'ramadan'; if(m===10&&d<=3) return 'fitr'; if(m===12&&d===9) return 'arafah'; if(m===12&&d>=10&&d<=13) return 'adha'; if(m===1&&d<=2) return 'hijri'; if(m===1&&d>=9&&d<=10) return 'ashura'; if(m===3&&d===12) return 'mawlid'; if(m===7&&d===27) return 'isra'; if(m===8&&d>=14&&d<=15) return 'shaban'; if(new Date().getDay()===5) return 'jumuah'; return null; }
 
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-shtxt]'); if(!b) return; e.stopPropagation(); shareCard({ar:b.dataset.ar||'',en:b.dataset.en||'',ref:b.dataset.ref||'ATHAR'}); },true);
+
+/* ───────── Sharing out (v2.75): native share sheet on phones, Web Share on Windows/web, save-and-copy fallback; text to social apps ───────── */
+async function shareImage(b,ref,cv){ const name='athar-'+Date.now()+'.png', CP=window.Capacitor&&window.Capacitor.Plugins;
+  try{ if(CP&&CP.Share&&CP.Filesystem){ const data=cv.toDataURL('image/png').split(',')[1]; const w=await CP.Filesystem.writeFile({path:name,data,directory:'CACHE'}); await CP.Share.share({title:'ATHAR',text:ref,files:[w.uri],dialogTitle:L('مشاركة','Share')}); return; } }catch(e){ if(/cancel/i.test(String(e))) return; }
+  const f=new File([b],name,{type:'image/png'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],text:ref}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+  try{ if(navigator.clipboard&&window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); }catch(e){}
+  toast(L('حُفظت الصورة ونُسخت؛ الصقها في أي تطبيق.','Picture saved and copied: paste it into any app.')); }
+function shareText(k,t){ const e=encodeURIComponent(t), U={wa:'https://wa.me/?text='+e,tg:'https://t.me/share/url?url='+encodeURIComponent('https://athar.app')+'&text='+e,x:'https://twitter.com/intent/tweet?text='+encodeURIComponent(t.slice(0,270)),fb:'https://www.facebook.com/sharer/sharer.php?quote='+e+'&u='+encodeURIComponent('https://athar.app')};
+  if(k==='cp'){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(L('نُسخ النص','Text copied')),()=>toast(L('تعذّر النسخ','Could not copy'))); return; }
+  const CP=window.Capacitor&&window.Capacitor.Plugins; if(k==='sys'&&CP&&CP.Share){ CP.Share.share({text:t}).catch(()=>{}); return; } if(k==='sys'&&navigator.share){ navigator.share({text:t}).catch(()=>{}); return; }
+  if(U[k]) window.open(U[k],'_blank','noopener'); }
+/* an ayah with its tafsir, from anywhere */
+async function shareAyah(s,v,withTf){ const D=window.QURAN_DATA, a=D&&D[s-1]&&D[s-1][4][v-1]; if(!a) return; const o={ar:a[0],en:typeof trT==='function'?trT(s,v):(a[1]||''),ref:`${D[s-1][1]} ${s}:${v}`};
+  try{ const k=S.tf; if(k&&typeof tfText==='function'){ o.tf=await tfText(k,s,v); const b=(typeof TF_OLD!=='undefined'&&TF_OLD[k])||(window.LIB_INDEX&&LIB_INDEX.tf&&LIB_INDEX.tf[k]&&[LIB_INDEX.tf[k].ar,LIB_INDEX.tf[k].en]); o.tfName=b?(rtl()?b[0]:b[1]):L('التفسير','Tafsir'); o.tfOn=!!withTf; } }catch(e){}
+  shareCard(o); }
+window.ATHAR_SHARE={card:o=>shareCard(o),ayah:shareAyah,text:shareText};
+/* select text, or long-press / right-click any block of text, to share it */
+const SH_PRIVATE=new Set(['journal','reflect','letter','legacy','account','privacy','planner']);
+function shCtx(el){ const scr=document.querySelector('#app h1, #app .ttl, #app h2'); let s=null,v=null; for(let x=el;x&&x!==document.body;x=x.parentElement){ const d=x.dataset||{}; if(d.s&&d.v){ s=+d.s; v=+d.v; break; } if(d.qver){ const m=String(d.qver).match(/(\d+)\D+(\d+)/); if(m){ s=+m[1]; v=+m[2]; break; } } if(/^a\d+$/.test(x.id||'')&&cur.r==='reader'&&cur.p&&cur.p.s){ s=+cur.p.s; v=+x.id.slice(1); break; } }
+  return {s,v,ref:(scr&&scr.textContent.trim().slice(0,60))||'ATHAR'}; }
+function shText(el){ const t=(el.innerText||'').trim(); return t.length>1600?t.slice(0,1600)+' …':t; }
+function shMenu(x,y,text,ctx){ document.querySelectorAll('.shmenu').forEach(m=>m.remove()); if(!text) return; const m=document.createElement('div'); m.className='shmenu'; m.setAttribute('role','menu');
+  const it=[['card',L('شارك كبطاقة','Share as a card')]]; if(ctx.s) it.push(['ayah',L('شارك الآية مع تفسيرها','Share ayah with its tafsir')]); it.push(['sys',L('شارك كنص','Share as text')],['cp',L('نسخ','Copy')]);
+  m.innerHTML=it.map(([k,n])=>`<button role="menuitem" data-shm="${k}">${n}</button>`).join(''); document.body.appendChild(m);
+  const r=m.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-r.height-8,y-r.height-12))+'px';
+  m.onclick=e=>{ const k=e.target.closest('[data-shm]')?.dataset.shm; if(!k) return; m.remove(); const ar=/[\u0600-\u06FF]/.test(text);
+    if(k==='card') ctx.s&&!window.getSelection().toString()?shareAyah(ctx.s,ctx.v,false):shareCard({ar:ar?text:'',en:ar?'':text,ref:ctx.s&&window.QURAN_DATA?`${QURAN_DATA[ctx.s-1][1]} ${ctx.s}:${ctx.v}`:ctx.ref});
+    else if(k==='ayah') shareAyah(ctx.s,ctx.v,true); else shareText(k,text+'\n\n— '+ctx.ref+' · ATHAR'); };
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',f,true); } },true),0); }
+const shOK=el=>{ if(!el||SH_PRIVATE.has(cur&&cur.r)) return null; if(el.closest('input,textarea,select,button,a,.sheet .chips,nav,#nav,canvas,svg,.shmenu')) return null; const av=el.closest('[data-s][data-v],[data-qver],.gqrf-a'); if(av&&shText(av)) return av; const ra=cur&&cur.r==='reader'&&el.closest('[id^="a"]'); if(ra&&/^a\d+$/.test(ra.id)) return ra; const b=el.closest('p,.ar,.ayah,blockquote,li,.card,[data-qver],[data-s][data-v],.gqrf-a,.qv,.qt-v,h2,h3'); return b&&shText(b)?b:null; };
+let shT=0, shXY=null;
+document.addEventListener('pointerdown',e=>{ clearTimeout(shT); if(e.pointerType==='mouse') return; const b=shOK(e.target); if(!b) return; shXY=[e.clientX,e.clientY]; shT=setTimeout(()=>{ if(window.getSelection().toString()) return; hapt&&hapt(12); shMenu(shXY[0],shXY[1],shText(b),shCtx(b)); },650); },true);
+['pointerup','pointercancel','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{ if(ev==='pointermove'&&shXY&&Math.hypot(e.clientX-shXY[0],e.clientY-shXY[1])<10) return; clearTimeout(shT); },true));
+document.addEventListener('contextmenu',e=>{ const b=shOK(e.target); if(!b) return; e.preventDefault(); const sel=window.getSelection().toString().trim(); shMenu(e.clientX,e.clientY,sel||shText(b),shCtx(b)); });
+let shSelT=0; document.addEventListener('selectionchange',()=>{ clearTimeout(shSelT); shSelT=setTimeout(()=>{ const sel=window.getSelection(), t=sel.toString().trim(); document.querySelectorAll('.shsel').forEach(x=>x.remove()); if(t.length<3||SH_PRIVATE.has(cur&&cur.r)||!sel.rangeCount) return; const node=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement); if(node&&node.closest('input,textarea')) return;
+  const r=sel.getRangeAt(0).getBoundingClientRect(), b=document.createElement('button'); b.className='shsel'; b.innerHTML=ic('share',14)+' '+L('شارك','Share'); document.body.appendChild(b); b.style.left=Math.max(8,Math.min(innerWidth-120,r.left+r.width/2-50))+'px'; b.style.top=Math.max(8,r.top-48)+'px';
+  b.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const rr=b.getBoundingClientRect(); b.remove(); shMenu(rr.left+50,rr.top+40,t.length>1600?t.slice(0,1600)+' …':t,shCtx(node||document.body)); }; },350); });
