@@ -518,3 +518,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .fs-strip i{position:absolute;left:50%;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:4px;background:var(--accent);transition:transform .2s}
 .fs-lock{margin-top:8px;font-weight:700;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.fs-mosq.bloom .fs-st circle{animation:none}}
+/* v2.71 Qur'an bars: auto-hide, page fills, overlay */
+#qtsheet header,#qtsheet footer.qtplayer{transition:transform .22s,opacity .22s}
+#qtsheet.qt-hide header,#qtsheet.qt-hide footer.qtplayer{display:none}
+#qtsheet.qt-hide main{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body.qov #qtsheet header{position:absolute;top:0;left:0;right:0;z-index:6;background:color-mix(in srgb,var(--t-chrome) 82%,transparent);backdrop-filter:blur(10px)}
+body.qov #qtsheet footer.qtplayer{position:absolute;bottom:0;left:0;right:0;z-index:6;background:color-mix(in srgb,var(--t-chrome) 82%,transparent);backdrop-filter:blur(10px)}
+body.qov #qtsheet.qt-hide header,body.qov #qtsheet.qt-hide footer.qtplayer{display:flex;transform:translateY(-110%);opacity:0;pointer-events:none}
+body.qov #qtsheet.qt-hide footer.qtplayer{display:block;transform:translateY(110%)}
+#qmjsheet .qmain{transition:padding .22s}
+#qmjsheet.qhide .qmain,body.qov #qmjsheet .qmain{padding-top:calc(env(safe-area-inset-top) + 10px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+body.qov [data-root]:not(.chrome-off) .mp-page{top:calc(env(safe-area-inset-top) + 2px)!important;bottom:calc(env(safe-area-inset-bottom) + 2px)!important}
+body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
+.gq>[data-rt],.gq>[data-bb],.gq .gtabs{transition:opacity .22s,transform .22s}
+.gq.qhid>[data-rt],.gq.qhid>[data-bb],.gq.qhid .gtabs{opacity:0;pointer-events:none}
+.gq.qhid>[data-rt]{transform:translateY(-120%)}.gq.qhid .gtabs{transform:translateY(120%)}
+.gq.qhid .gqrf,body.qov .gqrf{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#app.chrome-off .mp-top{transform:translateY(-110%);opacity:0;pointer-events:none}
+.mp-top,.mp-bot{transition:transform .22s,opacity .22s}

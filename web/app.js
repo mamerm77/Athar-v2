@@ -1910,7 +1910,7 @@ const recName=k=>{ const r=RECITERS.find(x=>x[0]===k); return r?(rtl()?r[2]:r[1]
 /* ayah audio: EveryAyah first; if it fails, the same reciter from cdn.islamic.network (global ayah number) */
 const AYOFF=(()=>{ const o=[0]; for(let i=0;i<114;i++) o.push(o[i]+((D[i]&&D[i][4])||[]).length); return o; })();
 const ayahURL2=(rec,s,v)=>{ const r=RECITERS.find(x=>x[0]===rec), ed=r&&r[3]; return ed?`https://cdn.islamic.network/quran/audio/128/${ed}/${AYOFF[s-1]+v}.mp3`:''; };
-const ONCLAUDE=/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
+const ONCLAUDE=/claude\.(ai|site)|claudeusercontent/.test(location.hostname); window.__ATHAR_ONCLAUDE=ONCLAUDE;
 function audioFallback(au,rec,s,v){ au.onerror=()=>{ au.onerror=null; const u2=ayahURL2(rec,s,v); if(u2&&au.src!==u2){ au.src=u2; au.play().catch(()=>{}); } else if(ONCLAUDE) toast(L('التلاوة تعمل في تطبيق أثر المثبّت (الجوال وWindows)، ولا يسمح claude.ai بتشغيل صوت من مواقع خارجية.','Recitation plays in the installed ATHAR app (mobile and Windows); claude.ai does not allow audio from outside sites.')); else toast(L('تعذّر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.','Recitation could not play. Check your internet connection.')); }; }
 let AU=null, AUQ=[], AUBtn=null, AUon=null;
 const ayahURL=(s,v)=>`https://everyayah.com/data/${S.reciter}/${String(s).padStart(3,'0')}${String(v).padStart(3,'0')}.mp3`;
@@ -2260,7 +2260,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.70.0';
+  const APP_VER='2.71.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -2906,7 +2906,7 @@ function gqReader(el,p){ const G=GQ(), c=G.copies[G.cur]; c.bm=c.bm||[]; c.notes
       stage.onscroll=()=>{ const vp=$$('[data-vp]',stage).find(x=>x.getBoundingClientRect().bottom>innerHeight/2); if(vp&&+vp.dataset.vp!==pg){ pg=+vp.dataset.vp; paint(); } }; }
     fillImgs(stage); paint(); };
   let peekT=0; const peek=ms=>{ clearTimeout(peekT); const rt=$$q('[data-rt]'), rp=$$q('[data-rpg]'); if(!rt) return; rt.style.opacity=1; rt.style.pointerEvents=''; rp.style.opacity=1; peekT=setTimeout(()=>{ rt.style.opacity=0; rt.style.pointerEvents='none'; rp.style.opacity=0; },ms||2600); };
-  const chrome=()=>{ let tb=el.querySelector('.gtabs'); if(!tb){ el.querySelector('[data-root]').insertAdjacentHTML('beforeend',gTabBar('goldenr')); tb=el.querySelector('.gtabs'); } tb.style.display=browse?'flex':'none'; const bb=$$q('[data-bb]'); if(bb) bb.style.bottom=browse?'calc(env(safe-area-inset-bottom) + 84px)':''; $$q('[data-rt]').style.display=browse?'none':'flex'; $$q('[data-bt]').style.display=browse?'block':'none'; $$q('[data-bro]').style.display=browse?'flex':'none'; $$q('[data-mp]').style.display=browse||el._playing?'flex':'none'; $$q('[data-rpg]').style.display=browse?'none':'flex'; $$q('[data-th]').style.display=browse&&!TXT?'block':'none'; $$q('[data-zm]').style.display=browse&&G.mode==='pages'?'block':'none'; stage.style.opacity=browse?.55:1;
+  const chrome=()=>{ let tb=el.querySelector('.gtabs'); if(!tb){ const rt=el.querySelector('[data-root]'); if(!rt) return; rt.insertAdjacentHTML('beforeend',gTabBar('goldenr')); tb=el.querySelector('.gtabs'); } tb.style.display=browse?'flex':'none'; const bb=$$q('[data-bb]'); if(bb) bb.style.bottom=browse?'calc(env(safe-area-inset-bottom) + 84px)':''; $$q('[data-rt]').style.display=browse?'none':'flex'; $$q('[data-bt]').style.display=browse?'block':'none'; $$q('[data-bro]').style.display=browse?'flex':'none'; $$q('[data-mp]').style.display=browse||el._playing?'flex':'none'; $$q('[data-rpg]').style.display=browse?'none':'flex'; $$q('[data-th]').style.display=browse&&!TXT?'block':'none'; $$q('[data-zm]').style.display=browse&&G.mode==='pages'?'block':'none'; stage.style.opacity=browse?.55:1;
     const sl=sinceLast(); $$q('[data-since]').textContent=sl||''; $$q('[data-clk]').textContent=new Date().toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'}); };
   const setZoom=z=>{ zoom=Math.max(1,Math.min(4,z)); if(pr.kind==='pdf'&&zoom>=1.4&&!stage._hi){ stage._hi=pg; pdfImg(pr.pid,pg,true).then(u=>{ const im=$('[data-pi]',stage); if(im&&stage._hi===pg) im.src=u; }).catch(()=>{}); } if(zoom<1.4) stage._hi=0; const cu=$('[data-cur]',stage); if(zoom>=1.6&&G.mode==='pages'){ if(cu) cu.style.transform=''; reflow(); } else { rfOff(); if(cu){ cu.style.transition='transform .15s'; cu.style.transform=zoom>1?`scale(${zoom})`:''; } } $$q('[data-zp]').textContent=gqAr(Math.round(zoom*100))+'%'; $$q('[data-zr]').value=zoom*100; };
   const turn=dir=>{ const n=pg+dir; if(n<1||n>MAXP) return; const cu=$('[data-cur]',stage); if(!cu){ pg=n; return draw(); } cu.style.transition='transform .28s ease-out, opacity .28s'; cu.style.transform=`translateX(${dir>0?100:-100}%)`; cu.style.opacity=.2; hapt(8); setTimeout(()=>{ pg=n; draw(); const rp=$$q('[data-rpg]'); if(rp&&!browse){ rp.style.opacity=1; clearTimeout(rp._t); rp._t=setTimeout(()=>{ rp.style.opacity=0; },1200); } },260); };
@@ -3104,6 +3104,7 @@ function fontsCard(){ const F=FD||(FD={...S.fonts,fs:S.fs}), ch=(k,list)=>`<div 
    ${rng('fs',L('حجم خط القرآن','Qur’an text size'),20,44,1,v=>num(v)+'px')}
    ${rng('qs',L('سُمك خط القرآن','Qur’an text weight'),0,6,1,v=>num(v))}
    <div class="grid2" style="margin-top:10px"><button class="btn" data-fapply ${changed?'':'disabled style="opacity:.5"'}>${L('تطبيق','Apply')}</button><button class="btn s2" data-fcancel>${changed?L('تراجع','Undo'):L('الافتراضي','Defaults')}</button></div>
+   ${qbSettingsHTML()}
    <p class="note" style="margin-top:8px">${L('خطوط القرآن KFGQPC Hafs وDigitalKhatt وme_quran من حزمة QUL.','Qur’an fonts KFGQPC Hafs, DigitalKhatt and me_quran come from the QUL bundle.')}</p></div>`; }
 function fontPreview(){ const F=FD, c=document.querySelector('[data-fpv]'); if(!F||!c) return; const u=c.querySelector('[data-pv-ui]'), r=c.querySelector('[data-pv-ar]'), q=c.querySelector('[data-pv-q]');
   u.style.fontFamily=F.ui?`'${F.ui}',system-ui`:''; u.style.fontWeight=F.w; u.style.fontSize=(15*F.z/100)+'px';
@@ -3378,3 +3379,31 @@ let fsLocked=false;
 function fsQ(el,h,q){ const d=((q-h+540)%360)-180, s=el.querySelector('[data-strip] i'), lk=el.querySelector('[data-lock]'); if(s) s.style.transform=`translateX(${Math.max(-50,Math.min(50,d/1.8))}%)`;
   const on=Math.abs(d)<=2; if(lk) lk.hidden=!on; if(on&&!fsLocked) hapt([15,30,15]); fsLocked=on; }
 function fsChime(){ try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; const c=new A(); [660,880,990].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=f; o.type='sine'; g.gain.setValueAtTime(0,c.currentTime+i*.18); g.gain.linearRampToValueAtTime(.18,c.currentTime+i*.18+.02); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.18+1.2); o.connect(g).connect(c.destination); o.start(c.currentTime+i*.18); o.stop(c.currentTime+i*.18+1.3); }); }catch(e){} }
+
+/* ───────── Qur'an bars (v2.71): auto-hide in every mushaf; page fills the screen when bars hide; optional overlay mode ─────────
+   S.qbar: 'auto' (default: bars hide after a few idle seconds, page expands) · 'overlay' (page always full screen, bars float over it) · 'fixed' (bars stay) */
+const QB_ROUTES=new Set(['printed','goldenr','reader','majeed','tayiba']);
+let qbLast=Date.now(), qbLastY=0;
+function qbTarget(){ const r=cur&&cur.r; if(!QB_ROUTES.has(r)) return null;
+  if(r==='tayiba'){ const x=document.getElementById('qtsheet'); return x&&{kind:'qt',el:x}; }
+  if(r==='majeed'){ const x=document.getElementById('qmjsheet'); return x&&{kind:'qmj',el:x}; }
+  if(r==='goldenr'){ const x=document.querySelector('#app .gq'); return x&&{kind:'gq',el:x}; }
+  if(r==='printed'){ const x=document.querySelector('#app [data-root]'); return x&&{kind:'mp',el:x}; }
+  return {kind:'rd',el:document.getElementById('app')}; }
+const qbHidden=t=>t.kind==='qt'?t.el.classList.contains('qt-hide'):t.kind==='qmj'?t.el.classList.contains('qhide'):t.kind==='gq'?t.el.classList.contains('qhid'):t.el.classList.contains('chrome-off');
+function qbSet(t,hide){ if(!t||qbHidden(t)===hide) return; const c={qt:'qt-hide',qmj:'qhide',gq:'qhid',mp:'chrome-off',rd:'chrome-off'}[t.kind]; t.el.classList.toggle(c,hide);
+  const nv=document.getElementById('nav'); if(nv&&t.kind!=='qt'&&t.kind!=='qmj') nv.style.opacity=hide?'0':'';
+  if(t.kind==='qt') setTimeout(()=>window.dispatchEvent(new Event('resize')),240); }
+function qbApply(){ const m=S.qbar||'auto'; document.body.classList.toggle('qov',m==='overlay'); document.body.classList.toggle('qbfix',m==='fixed'); }
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{ qbLast=Date.now(); const t=qbTarget(); if(!t||!qbHidden(t)) return;
+  if(ev==='pointerdown'&&(t.kind==='qt'||t.kind==='gq')){ qbSet(t,false); e.stopPropagation(); e.preventDefault(); const sw=x=>{ x.stopPropagation(); x.preventDefault(); document.removeEventListener('click',sw,true); }; document.addEventListener('click',sw,true); }
+  if(ev==='keydown'&&e.key==='Escape') qbSet(t,false); },{capture:true,passive:false}));
+document.addEventListener('scroll',e=>{ const t=qbTarget(); if(!t||(S.qbar||'auto')==='fixed') return; const sc=e.target===document?document.scrollingElement:e.target; const y=sc&&sc.scrollTop||0;
+  if(y>qbLastY+24&&y>120){ qbSet(t,true); qbLastY=y; } else if(y<qbLastY-24){ qbSet(t,false); qbLast=Date.now(); qbLastY=y; } },true);
+setInterval(()=>{ qbApply(); const t=qbTarget(); if(!t||(S.qbar||'auto')==='fixed') return; if(document.querySelector('.sheet[open],dialog[open],.qmenu.open')) return;
+  if(!qbHidden(t)&&Date.now()-qbLast>(+S.qbarSec||4)*1000) qbSet(t,true); },500);
+function qbSettingsHTML(){ const m=S.qbar||'auto', o=[['auto',L('إخفاء تلقائي، والصفحة تملأ الشاشة','Auto-hide; page fills the screen')],['overlay',L('الصفحة بملء الشاشة دائمًا، والأشرطة فوقها','Page always full screen, bars float over it')],['fixed',L('الأشرطة ظاهرة دائمًا','Bars always shown')]];
+  return `<div class="eyebrow" style="margin:14px 0 6px">${L('أشرطة المصحف (الأعلى والأسفل)','Mushaf bars (header and footer)')}</div><div class="chips" style="flex-wrap:wrap">${o.map(([v,t])=>`<button class="chip ${m===v?'on':''}" data-qbar="${v}">${t}</button>`).join('')}</div>
+   ${m!=='fixed'?`<div class="chips" style="margin-top:6px">${[3,4,6,10].map(n=>`<button class="chip ${(+S.qbarSec||4)===n?'on':''}" data-qbs="${n}">${L(`بعد ${num(n)} ث`,`after ${num(n)} s`)}</button>`).join('')}</div>`:''}
+   <p class="note" style="margin-top:4px">${L('المس الصفحة أو مرّر للأعلى لإظهار الأشرطة.','Tap the page or scroll up to bring the bars back.')}</p>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-qbar],[data-qbs]'); if(!b) return; if(b.dataset.qbar) S.qbar=b.dataset.qbar; if(b.dataset.qbs) S.qbarSec=+b.dataset.qbs; save(); qbApply(); render(); });

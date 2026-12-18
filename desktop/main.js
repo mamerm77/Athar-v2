@@ -35,7 +35,7 @@ function createWindow() {
     width: 412, height: Math.min(892, wa.height - 24), minWidth: 360, minHeight: 640, center: true,
     title: 'ATHAR | أثر', backgroundColor: '#0B2A22', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false, backgroundThrottling: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   // closing the window keeps ATHAR in the tray so prayer reminders still arrive
   win.on('close', e => { if (quitting) return;

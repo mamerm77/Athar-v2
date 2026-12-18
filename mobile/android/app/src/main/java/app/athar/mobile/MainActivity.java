@@ -10,5 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AtharWidgetPlugin.class);
         registerPlugin(AtharJournalPlugin.class);
         super.onCreate(savedInstanceState);
+        // Recitation moves from ayah to ayah on its own; let the WebView start each file without a new tap.
+        try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Exception ignored) {}
     }
 }
