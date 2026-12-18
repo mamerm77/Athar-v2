@@ -2269,7 +2269,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER='2.75.0';
+  const APP_VER='2.76.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -3497,7 +3497,7 @@ function shMenu(x,y,text,ctx){ document.querySelectorAll('.shmenu').forEach(m=>m
   m.innerHTML=it.map(([k,n])=>`<button role="menuitem" data-shm="${k}">${n}</button>`).join(''); document.body.appendChild(m);
   const r=m.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-r.height-8,y-r.height-12))+'px';
   m.onclick=e=>{ const k=e.target.closest('[data-shm]')?.dataset.shm; if(!k) return; m.remove(); const ar=/[\u0600-\u06FF]/.test(text);
-    if(k==='card') ctx.s&&!window.getSelection().toString()?shareAyah(ctx.s,ctx.v,false):shareCard({ar:ar?text:'',en:ar?'':text,ref:ctx.s&&window.QURAN_DATA?`${QURAN_DATA[ctx.s-1][1]} ${ctx.s}:${ctx.v}`:ctx.ref});
+    if(k==='card') ctx.s&&!window.getSelection().toString()?shareAyah(ctx.s,ctx.v,false):ctx.parts?shareCard({ar:ctx.parts.ar,en:ctx.parts.en,ref:ctx.parts.ref}):shareCard({ar:ar?text:'',en:ar?'':text,ref:ctx.s&&window.QURAN_DATA?`${QURAN_DATA[ctx.s-1][1]} ${ctx.s}:${ctx.v}`:ctx.ref});
     else if(k==='ayah') shareAyah(ctx.s,ctx.v,true); else shareText(k,text+'\n\n— '+ctx.ref+' · ATHAR'); };
   setTimeout(()=>document.addEventListener('pointerdown',function f(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',f,true); } },true),0); }
 const shOK=el=>{ if(!el||SH_PRIVATE.has(cur&&cur.r)) return null; if(el.closest('input,textarea,select,button,a,.sheet .chips,nav,#nav,canvas,svg,.shmenu')) return null; const av=el.closest('[data-s][data-v],[data-qver],.gqrf-a'); if(av&&shText(av)) return av; const ra=cur&&cur.r==='reader'&&el.closest('[id^="a"]'); if(ra&&/^a\d+$/.test(ra.id)) return ra; const b=el.closest('p,.ar,.ayah,blockquote,li,.card,[data-qver],[data-s][data-v],.gqrf-a,.qv,.qt-v,h2,h3'); return b&&shText(b)?b:null; };
@@ -3508,3 +3508,21 @@ document.addEventListener('contextmenu',e=>{ const b=shOK(e.target); if(!b) retu
 let shSelT=0; document.addEventListener('selectionchange',()=>{ clearTimeout(shSelT); shSelT=setTimeout(()=>{ const sel=window.getSelection(), t=sel.toString().trim(); document.querySelectorAll('.shsel').forEach(x=>x.remove()); if(t.length<3||SH_PRIVATE.has(cur&&cur.r)||!sel.rangeCount) return; const node=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement); if(node&&node.closest('input,textarea')) return;
   const r=sel.getRangeAt(0).getBoundingClientRect(), b=document.createElement('button'); b.className='shsel'; b.innerHTML=ic('share',14)+' '+L('شارك','Share'); document.body.appendChild(b); b.style.left=Math.max(8,Math.min(innerWidth-120,r.left+r.width/2-50))+'px'; b.style.top=Math.max(8,r.top-48)+'px';
   b.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); const rr=b.getBoundingClientRect(); b.remove(); shMenu(rr.left+50,rr.top+40,t.length>1600?t.slice(0,1600)+' …':t,shCtx(node||document.body)); }; },350); });
+
+/* ───────── Share icon on every text card (v2.76): each card that holds words gets its own share button ───────── */
+const SHX_SKIP='.skycard,.heroDock,.fs-heat,.trk-row,.tdock,[data-cv],.sheet .card form';
+function shxParts(card){ const c=card.cloneNode(true); c.querySelectorAll('button,select,input,textarea,svg,canvas,img,.chips,.shx,.tag,.pill,.gpill,.eyebrow,.seg,style,script').forEach(x=>x.remove());
+  const lines=c.innerText.split(/\n+/).map(x=>x.trim()).filter(Boolean); const isAr=t=>(t.match(/[\u0600-\u06FF]/g)||[]).length>t.replace(/\s/g,'').length*.5;
+  const ar=lines.filter(isAr).join(' '), en=lines.filter(t=>!isAr(t)).join(' ');
+  const tg=card.querySelector('.tag,.pill,.gpill,.eyebrow'), ref=(tg&&tg.textContent.trim())||((document.querySelector('#app h1, #app .ttl')||{}).textContent||'ATHAR').trim();
+  return {ar,en,ref:ref.slice(0,70)}; }
+function shxScan(root){ if(SH_PRIVATE.has(cur&&cur.r)) return; (root||document).querySelectorAll('#app .card, .sheet .card, #app .gcard, dialog .card').forEach(card=>{ if(card.dataset.shx) return; card.dataset.shx='1';
+  if(card.matches('button,a,.tap,.list')||card.closest(SHX_SKIP)||card.matches(SHX_SKIP)) return; if(card.querySelector('input,textarea,select,[data-trk],[data-ring],[data-shtxt],[data-scard],[data-shz],[data-hcard],canvas,.set-row,.li,.card')) return;
+  const p=shxParts(card); if((p.ar+p.en).replace(/\s/g,'').length<24) return;
+  const b=document.createElement('button'); b.type='button'; b.className='shx'; b.setAttribute('aria-label',L('مشاركة','Share')); b.innerHTML=ic('share',16);
+  const grp=[...card.querySelectorAll('.ib')].map(x=>x.parentElement).find(x=>x&&x!==card&&x.querySelectorAll('.ib').length>=1);
+  if(grp){ b.classList.add('ib'); grp.appendChild(b); } else { const f=document.createElement('div'); f.className='shxrow'; f.appendChild(b); card.appendChild(f); } }); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.shx'); if(!b) return; e.stopPropagation(); e.preventDefault(); const card=b.closest('.card,.gcard'), p=shxParts(card), m=p.ref.match(/(\d{1,3})\s*[:：]\s*(\d{1,3})/), r=b.getBoundingClientRect();
+  const ctx={s:m?+m[1]:null,v:m?+m[2]:null,ref:p.ref}; if(ctx.s&&!(window.QURAN_DATA&&QURAN_DATA[ctx.s-1]&&QURAN_DATA[ctx.s-1][4][ctx.v-1])) ctx.s=ctx.v=null;
+  shMenu(r.left+r.width/2,r.top,[p.ar,p.en].filter(Boolean).join('\n\n'),Object.assign(ctx,{parts:p})); },true);
+let shxT=0; new MutationObserver(()=>{ clearTimeout(shxT); shxT=setTimeout(()=>shxScan(),250); }).observe(document.body,{childList:true,subtree:true});

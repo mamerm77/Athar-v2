@@ -544,3 +544,7 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 .shmenu button{min-height:44px;text-align:start;padding:0 14px;border-radius:10px;color:var(--ink);font-weight:600}
 .shmenu button:hover,.shmenu button:focus-visible{background:var(--soft)}
 .shsel{position:fixed;z-index:9998;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;background:var(--accent);color:#1b1408;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+/* v2.76 share icon on every text card */
+.shxrow{display:flex;justify-content:flex-end;margin-top:6px}
+.shx:not(.ib){width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.shx:not(.ib):active{transform:scale(.94)}
