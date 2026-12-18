@@ -1,0 +1,64 @@
+name: Build ATHAR mobile apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Add Firebase config for Google sign-in (optional secret)
+        env: { GS: '${{ secrets.GOOGLE_SERVICES_JSON }}' }
+        run: if [ -n "$GS" ]; then echo "$GS" > android/app/google-services.json; fi
+      - run: npx cap sync android
+      - name: Build debug APK (installable for testing)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Build signed release AAB (Play Store) when signing secrets exist
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo 'No signing secrets yet - skipping release build'; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > release.jks
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=$PWD/release.jks \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATHAR-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Add Firebase config for Google/Apple sign-in (optional secret)
+        env: { GSP: '${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}' }
+        run: if [ -n "$GSP" ]; then echo "$GSP" > ios/App/App/GoogleService-Info.plist; fi
+      - run: npx cap sync ios
+      - name: Build for iOS Simulator (no Apple account needed)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator && zip -qry ../../../../ATHAR-ios-simulator.zip App.app
+      - uses: actions/upload-artifact@v4
+        with: { name: ATHAR-ios-simulator, path: ATHAR-ios-simulator.zip }

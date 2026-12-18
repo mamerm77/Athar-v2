@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // each person's private backup: only they can read or write it
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /chunks/{chunk} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // family circles: invite-only; a code is needed to find one
+    match /circles/{code} {
+      function isMember() { return signedIn() && request.auth.uid in resource.data.members; }
+      allow get: if signedIn();                       // look up by code to join
+      allow list: if false;                           // circles can't be browsed
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+                    && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+      // members may update; anyone signed in may add or remove only themselves
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+                    && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+                    && request.resource.data.members.size() <= 12;
+      match /members/{uid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(db)/documents/circles/$(code)).data.members;
+        allow write: if signedIn() && request.auth.uid == uid
+                     && request.auth.uid in get(/databases/$(db)/documents/circles/$(code)).data.members;
+      }
+      match /notes/{id} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(db)/documents/circles/$(code)).data.members;
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                      && request.auth.uid in get(/databases/$(db)/documents/circles/$(code)).data.members
+                      && request.resource.data.key in ['enc_accept','enc_together','enc_dua','enc_proud'];
+      }
+    }
+  }
+}

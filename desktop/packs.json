@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "packs": [
+  {
+   "id": "warsh",
+   "ar": "مصحف ورش",
+   "en": "Warsh mushaf",
+   "version": 1,
+   "file": "athar-pack-warsh-1.zip",
+   "size": 58360609,
+   "unpacked": 77497865,
+   "sha256": "074ddc36168ee149f85adf900da33e0221d3d75c8fa21b864facbf918ace5343",
+   "probe": "mushaf-warsh/LICENSE-open-mushaf-native.txt",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "warsh2",
+   "ar": "مصحف ورش الملوّن",
+   "en": "Warsh mushaf (coloured)",
+   "version": 1,
+   "file": "athar-pack-warsh2-1.zip",
+   "size": 53245983,
+   "unpacked": 70811140,
+   "sha256": "8a11ea6d132ce1ff6a28e318295afbc70653c2b7546852ccc7c339f219ce1a37",
+   "probe": "mushaf-x/warsh2/c00.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "shubah",
+   "ar": "مصحف شعبة عن عاصم",
+   "en": "Shuʿbah ʿan ʿAsim mushaf",
+   "version": 1,
+   "file": "athar-pack-shubah-1.zip",
+   "size": 55865009,
+   "unpacked": 74324720,
+   "sha256": "0d6d02b888ee89be3223fa739d1aa554efc97eab057b4c370fd9c3df6df8406c",
+   "probe": "mushaf-x/shubah/c00.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "tajweed",
+   "ar": "مصحف التجويد",
+   "en": "Tajweed mushaf",
+   "version": 1,
+   "file": "athar-pack-tajweed-1.zip",
+   "size": 50834065,
+   "unpacked": 67485080,
+   "sha256": "d212ff86478e1b0b2b4575f6e8b2b17686fc50e97ffef803654229f6aa67aaf7",
+   "probe": "mushaf-x/tajweed/c00.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "tafsir",
+   "ar": "مكتبة التفاسير",
+   "en": "Tafsir library",
+   "version": 1,
+   "file": "athar-pack-tafsir-1.zip",
+   "size": 28193494,
+   "unpacked": 37431217,
+   "sha256": "e34114104230a12f54ed0c1ff864c58ef9a23f4ca15bf7f943201b79c2bc3498",
+   "probe": "lib/tf/baghawi/0.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "hadith",
+   "ar": "مكتبة الحديث",
+   "en": "Hadith library",
+   "version": 1,
+   "file": "athar-pack-hadith-1.zip",
+   "size": 11967016,
+   "unpacked": 15886824,
+   "sha256": "e15249453c04c1b72020211cf295e74268f9c255ab40a54117862345dfb1c68a",
+   "probe": "lib/hd/abudawud/0.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "lang-ur",
+   "ar": "الأردية: ترجمة وتفسير",
+   "en": "Urdu translation & tafsir",
+   "version": 1,
+   "file": "athar-pack-lang-ur-1.zip",
+   "size": 7779563,
+   "unpacked": 10366421,
+   "sha256": "4bc3eb47f71680827522d066a2abbb89972b970600a8ba5aa33cb6f3ff2e6fcd",
+   "probe": "lib/tf/ibnkathir_ur/0.json",
+   "minApp": "2.65.0"
+  },
+  {
+   "id": "lang-id",
+   "ar": "الإندونيسية: ترجمة وتفسير",
+   "en": "Indonesian translation & tafsir",
+   "version": 1,
+   "file": "athar-pack-lang-id-1.zip",
+   "size": 3372440,
+   "unpacked": 4477392,
+   "sha256": "230cb7d244acf47b1ef0cd858b7b26d5883a83c57ecc37c709c6132181da1f7b",
+   "probe": "lib/tf/mukhtasar_id/0.json",
+   "minApp": "2.65.0"
+  }
+ ]
+}

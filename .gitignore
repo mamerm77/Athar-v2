@@ -1,0 +1,10 @@
+node_modules/
+desktop/app/
+dist/
+*.zip
+*.exe
+mobile/www/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/ios/App/Pods/
+.DS_Store

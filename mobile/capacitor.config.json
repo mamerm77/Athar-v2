@@ -1,0 +1,33 @@
+{
+  "appId": "app.athar.mobile",
+  "appName": "ATHAR",
+  "webDir": "www",
+  "backgroundColor": "#0B2A22",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0B2A22"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0B2A22",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0B2A22",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_athar",
+      "iconColor": "#A8772A"
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com",
+        "apple.com"
+      ]
+    }
+  }
+}
