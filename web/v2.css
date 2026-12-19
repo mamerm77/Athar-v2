@@ -581,3 +581,7 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 body.two-up .scr .ayahs,body.two-up .scr [data-ayahs]{column-count:2;column-gap:48px;column-rule:1px solid var(--line)}
 .wbwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .wbw{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0}
+.qtx{line-height:1.9;font-size:16px}.qtx h2,.qtx h3{font-size:17px;margin:10px 0 4px}.qtx p{margin:6px 0}
+.wbw.wnow{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.tj-ham_wasl,.tj-laam_shamsiyah,.tj-slnt{color:#9aa0a6}.tj-madda_normal{color:#537fff}.tj-madda_permissible{color:#4050ff}.tj-madda_necessary{color:#000eff}.tj-madda_obligatory{color:#2144c1}
+.tj-qalaqah{color:#dd0008}.tj-ikhafa,.tj-ikhafa_shafawi{color:#9400a8}.tj-idgham_ghunnah,.tj-idgham_shafawi{color:#169777}.tj-idgham_wo_ghunnah,.tj-idgham_mutajanisayn,.tj-idgham_mutaqaribayn{color:#169200}.tj-iqlab{color:#26bffd}.tj-ghunnah{color:#ff7e1e}
