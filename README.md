@@ -11,7 +11,7 @@ Religious content is marked as a draft pending review by a qualified scholar; Qu
 | `desktop/` | Windows shell (Electron 45.6.1): `main.js` (window, tray, prayer notifications, `athar://` protocol), `preload.js`, `packs.js` (optional content packs: download, resume, SHA-256 check, install), `speech.ps1` (offline speech on Windows). |
 | `desktop/installer/athar.nsi` | NSIS script for `ATHAR-Setup-x.y.z.exe` (per-user install, start menu, uninstaller). |
 | `mobile/` | Capacitor project (Android + iOS) incl. the home-screen widgets. `www/` is not stored: copy `web/` into `mobile/www/` before `npx cap sync`. See `mobile/README-v2.md`. |
-| `tools/` | Checks: `t1.py` (opens every screen, fails on page errors), `smoke-today.py` (Today must scroll and its buttons must click), `check-fonts.py` (every font used is bundled), `ux.py` (scripted journeys), `srv.sh` (local server on :8811). |
+| `tools/` | Checks: `t1.py` (opens every screen, fails on page errors), `smoke-today.py` (Today must scroll and its buttons must click), `check-fonts.py` (every font used is bundled), `ux.py` (scripted journeys), `srv.sh` (local server on :8811), `fiveskies-check.py` (Five Skies sky preview, Share & Support, Show on Today, Sanctuary tabs, $1 picture unlocks). |
 
 ## Run locally
 
@@ -37,4 +37,5 @@ Optional content (Warsh, coloured Warsh, Shuʿbah, Tajweed, tafsir & hadith libr
 
 - Code-signing of the Windows exe (needs a certificate in the owner's name).
 - Native-speaker review of Urdu and Indonesian; scholar review of religious content.
+- $1 mosque pictures: the app side is built, but no money can be taken yet. Create one non-consumable product per picture (`athar.art.<picture id>`, $1) in App Store Connect and Google Play, add an in-app purchase plugin to the phone apps, and set `window.ATHAR_STORE` (see the comment above `ART_PRICE_USD` in `web/app.js`). Until a store is set, every picture stays free. Try the flow with `?store=test` (no money is taken).
 - Firebase is not configured (`web/firebase-config.js` is empty by design).
