@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.88.0';
+  const APP_VER=window.ATHAR_VER='2.89.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.88.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.89.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3923,3 +3923,20 @@ SUNNAHS.push(
  ['fitra',L('ألا يُترك ذلك أكثر من أربعين ليلة','Not leaving these more than forty nights'),L('حديث أنس — مسلم (258)','Hadith of Anas — Muslim (258)'),DH+'142324'],
  ['fitra',L('غسل البراجم (عُقَد الأصابع)','Washing the finger joints'),L('حديث عائشة — مسلم (261)','Hadith of ‘A’isha — Muslim (261)'),DF+'205']);
 Object.assign(SCAT,{jumua:L('يوم الجمعة','Friday'),drink:L('الشرب','Drinking'),gather:L('المجالس','Gatherings'),fitra:L('سنن الفطرة','The fitra')});
+
+/* ═════════ v2.89 — Dorar sunnahs batch 5: adhan, du'a, asking permission, neighbours ═════════ */
+SUNNAHS.push(
+ ['adhan',L('الترديد مع المؤذن، وقول «لا حول ولا قوة إلا بالله» عند الحيعلتين','Repeating after the muezzin, saying “la hawla wa la quwwata illa billah” at the two “hayya ‘ala”'),L('عبد الله بن عمرو — مسلم (384)','‘Abdullah ibn ‘Amr — Muslim (384)'),DA+'588'],
+ ['adhan',L('الصلاة على النبي ﷺ بعد الأذان سرًّا ثم الدعاء المأثور','Salawat on the Prophet ﷺ quietly after the adhan, then the narrated du‘a'),L('الموسوعة الفقهية — باتفاق المذاهب الأربعة','Fiqh Encyclopedia — agreed by the four schools'),DF+'765'],
+ ['adhan',L('قول «رضيت بالله ربًّا وبمحمد رسولًا وبالإسلام دينًا» بعد الأذان','Saying “raditu billahi rabba, wa bi-Muhammadin rasula, wa bil-islami dina” after the adhan'),L('الموسوعة الفقهية: الأدعية بعد الأذان','Fiqh Encyclopedia: du‘as after the adhan'),DF+'765'],
+ ['adhan',L('الدعاء بين الأذان والإقامة','Making du‘a between the adhan and iqama'),L('أنس — صحّحه الألباني، صحيح أبي داود (521)','Anas — graded sahih by al-Albani, Sahih Abi Dawud (521)'),DA+'592'],
+ ['dua',L('رفع اليدين في الدعاء','Raising the hands in du‘a'),L('موسوعة الآداب: آداب الدعاء','Encyclopedia of Etiquette: du‘a'),DA+'1065'],
+ ['dua',L('الإلحاح في الدعاء وتكريره ثلاثًا','Persisting in du‘a and repeating it three times'),L('حديث ابن مسعود','Hadith of Ibn Mas‘ud'),DA+'1071'],
+ ['ask',L('السلام ثم الاستئذان: «السلام عليكم، أأدخل؟»','Salam, then asking: “as-salamu ‘alaykum, may I come in?”'),L('موسوعة الآداب: آداب الاستئذان','Encyclopedia of Etiquette: asking permission'),DA+'1269'],
+ ['ask',L('الاستئذان ثلاثًا، فإن لم يُؤذن له رجع','Asking three times, and leaving if not admitted'),L('حديث أبي سعيد وأبي موسى','Hadith of Abu Sa‘id and Abu Musa'),DA+'1355'],
+ ['ask',L('ألا يقف قبالة الباب بل عن يمينه أو يساره','Standing to the side of the door, not facing it'),L('حديث عبد الله بن بسر','Hadith of ‘Abdullah ibn Busr'),DA+'1269'],
+ ['ask',L('الاستئذان قبل الدخول وعند الانصراف','Asking permission before entering and on leaving'),L('موسوعة الآداب: آداب الزيارة','Encyclopedia of Etiquette: visiting'),DA+'1298'],
+ ['neigh',L('الإحسان إلى الجار وإكرامه','Being good and generous to your neighbour'),L('موسوعة الآداب: الأدب مع الجيران','Encyclopedia of Etiquette: neighbours'),DA+'334'],
+ ['neigh',L('أن يأمن الجار جارَه','Your neighbour being safe from you'),L('أبو هريرة — مسلم (46)','Abu Hurayra — Muslim (46)'),DA+'342'],
+ ['neigh',L('الإهداء إلى الجار ولو شيئًا يسيرًا','Giving your neighbour gifts, however small'),L('حديث أبي هريرة؛ وأبي ذر — مسلم (2625)','Hadiths of Abu Hurayra; Abu Dharr — Muslim (2625)'),'https://dorar.net/hadith-category/cat/1b822b3b603161df579a2a0d95fbbcb1?page=2']);
+Object.assign(SCAT,{adhan:L('الأذان','The adhan'),dua:L('آداب الدعاء','Etiquette of du‘a'),ask:L('الاستئذان','Asking permission'),neigh:L('الجيران','Neighbours')});
