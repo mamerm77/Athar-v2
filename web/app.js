@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.90.0';
+  const APP_VER=window.ATHAR_VER='2.91.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.90.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.91.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3955,3 +3955,49 @@ SUNNAHS.push(
  ['road',L('إماطة الأذى عن الطريق','Removing harm from the road'),L('أبو برزة — مسلم (2618)','Abu Barza — Muslim (2618)'),DA+'2147'],
  ['road',L('إعطاء الطريق حقه: غض البصر وكف الأذى ورد السلام','Giving the road its right: lowering the gaze, causing no harm, returning salam'),L('أبو سعيد — البخاري (2465)، مسلم (2121)','Abu Sa‘id — al-Bukhari (2465), Muslim (2121)'),DA+'2141']);
 Object.assign(SCAT,{parents:L('الوالدان','Parents'),guest:L('الضيافة','Hospitality'),rain:L('المطر','Rain'),road:L('الطريق','The road')});
+
+/* ═════════ v2.91 — Dorar sunnahs batch 7 (final 41): home, rawatib, Eid, tongue, animals, funerals, + parents/neighbours/guests ═════════ */
+const DAI='https://dorar.net/aadab';
+SUNNAHS.push(
+ ['home',L('ذكر الله عند دخول البيت','Remembering Allah on entering the house'),L('جابر — مسلم (2018)','Jabir — Muslim (2018)'),DA+'2084'],
+ ['home',L('السلام إذا دخل بيته','Saying salam on entering one’s home'),L('موسوعة الآداب: آداب دخول المنزل','Encyclopedia of Etiquette: entering the home'),DA+'2084'],
+ ['home',L('تنظيف الفم بالسواك عند دخول البيت','Using siwak on coming home'),L('موسوعة الآداب: آداب دخول المنزل','Encyclopedia of Etiquette: entering the home'),DA+'2084'],
+ ['home',L('دعاء الخروج من البيت: «بسم الله، ربِّ أعوذ بك أن أزلّ أو أضلّ…»','Leaving home: “Bismillah, my Lord, I seek refuge in You lest I slip or stray…”'),L('أم سلمة — صحّحه الألباني، صحيح الجامع','Umm Salama — graded sahih by al-Albani, Sahih al-Jami‘'),DH+'145498'],
+ ['home',L('الخروج من المنزل لطاعة الله لا لمعصيته','Going out for what pleases Allah, not to disobey Him'),L('موسوعة الآداب: آداب الخروج من المنزل','Encyclopedia of Etiquette: leaving home'),DA+'2084'],
+ ['home',L('قول «أعوذ بكلمات الله التامات من شر ما خلق» إذا نزل منزلًا','Saying “a‘udhu bi-kalimatillahit-tammati min sharri ma khalaq” on stopping somewhere'),L('خولة بنت حكيم — مسلم','Khawla bint Hakim — Muslim'),DA+'2458'],
+ ['rawatib',L('المحافظة على اثنتي عشرة ركعة في اليوم والليلة','Keeping the twelve rak‘ahs each day and night'),L('أم حبيبة — مسلم (728)','Umm Habiba — Muslim (728)'),DH+'25508'],
+ ['rawatib',L('ركعتا الفجر، آكد الرواتب','The two rak‘ahs before Fajr, the most stressed sunnah prayer'),L('عائشة — البخاري (1169)، مسلم (724)','‘A’isha — al-Bukhari (1169), Muslim (724)'),DF+'1217'],
+ ['rawatib',L('أربع ركعات قبل الظهر وركعتان بعدها','Four rak‘ahs before Dhuhr, two after'),L('عائشة — البخاري (1182)، مسلم (730)','‘A’isha — al-Bukhari (1182), Muslim (730)'),DF+'1219'],
+ ['rawatib',L('ركعتان بعد المغرب','Two rak‘ahs after Maghrib'),L('الموسوعة الفقهية: السنن الرواتب','Fiqh Encyclopedia: the rawatib'),DF+'1223'],
+ ['rawatib',L('ركعتان بعد العشاء','Two rak‘ahs after ‘Isha'),L('أم حبيبة — مسلم (728)','Umm Habiba — Muslim (728)'),DH+'25508'],
+ ['rawatib',L('السنة بعد الجمعة: ركعتان أو أربع','The sunnah after Jumu‘ah: two or four rak‘ahs'),L('الموسوعة الفقهية: سنة الجمعة','Fiqh Encyclopedia: the Jumu‘ah sunnah'),DF+'1227'],
+ ['eid',L('الأكل قبل صلاة عيد الفطر، وبعد صلاة الأضحى','Eating before the Fitr prayer, and after the Adha prayer'),L('الموسوعة الفقهية — نُقل الإجماع','Fiqh Encyclopedia — consensus reported'),DF+'1757'],
+ ['eid',L('الغسل والطيب ولبس أحسن الثياب يوم العيد','Ghusl, perfume and best clothes on Eid'),L('الموسوعة الفقهية: آداب يوم العيد','Fiqh Encyclopedia: Eid etiquette'),DF+'1756'],
+ ['eid',L('إخراج زكاة الفطر قبل صلاة العيد','Giving zakat al-fitr before the Eid prayer'),L('موسوعة الآداب: آداب العيدين','Encyclopedia of Etiquette: the two Eids'),DA+'826'],
+ ['eid',L('التبكير إلى صلاة العيد','Going early to the Eid prayer'),L('موسوعة الآداب: آداب العيدين','Encyclopedia of Etiquette: the two Eids'),DA+'826'],
+ ['eid',L('الخروج إلى العيد ماشيًا','Walking to the Eid prayer'),L('علي — أورده الألباني في صحيح الترمذي','‘Ali — al-Albani, Sahih al-Tirmidhi'),DH+'62689'],
+ ['eid',L('الذهاب من طريق والرجوع من آخر','Going by one route and returning by another'),L('موسوعة الآداب: آداب العيدين','Encyclopedia of Etiquette: the two Eids'),DA+'826'],
+ ['eid',L('التكبير في العيدين','Saying takbir for both Eids'),L('الموسوعة الفقهية: التكبير في العيد','Fiqh Encyclopedia: Eid takbir'),DF+'1773'],
+ ['eid',L('التسمية والتكبير عند ذبح الأضحية','Bismillah and takbir when slaughtering the sacrifice'),L('أنس — البخاري (5565)، مسلم (1966)','Anas — al-Bukhari (5565), Muslim (1966)'),DA+'1232'],
+ ['tongue',L('حفظ اللسان','Guarding the tongue'),L('معاذ — الألباني، السلسلة الصحيحة (1122)','Mu‘adh — al-Albani, al-Silsila al-Sahiha (1122)'),'https://dorar.net/h/IKfihT8I/osoul'],
+ ['tongue',L('التكلم بالكلمة الطيبة من رضوان الله','Speaking words that please Allah'),L('أبو هريرة — البخاري (6478)','Abu Hurayra — al-Bukhari (6478)'),'https://dorar.net/h/1hDyVms8?sims=1'],
+ ['tongue',L('عفة اللسان ومباينة الفحش والبذاء','A clean tongue, free of obscenity and abuse'),L('موسوعة الآداب: آداب الكلام','Encyclopedia of Etiquette: speech'),DA+'1619'],
+ ['tongue',L('القول الحسن للناس','Speaking kindly to people'),L('موسوعة الآداب — البقرة: 83','Encyclopedia of Etiquette — al-Baqara 83'),DA+'1802'],
+ ['animal',L('الرفق بالحيوان','Gentleness with animals'),L('موسوعة الآداب: التعامل مع الحيوان','Encyclopedia of Etiquette: animals'),DA+'470'],
+ ['animal',L('رحمة الحيوان والإشفاق عليه','Mercy and compassion for animals'),L('موسوعة الآداب: التعامل مع الحيوان','Encyclopedia of Etiquette: animals'),DA+'470'],
+ ['animal',L('إطعام الحيوان وسقيه','Feeding animals and giving them water'),L('موسوعة الآداب: التعامل مع الحيوان','Encyclopedia of Etiquette: animals'),DA+'470'],
+ ['animal',L('الإحسان في الذبح وإحداد الشفرة بعيدًا عن البهيمة','Slaughtering well, sharpening the blade out of the animal’s sight'),L('موسوعة الآداب: التعامل مع الحيوان','Encyclopedia of Etiquette: animals'),DA+'486'],
+ ['animal',L('ألا يُتّخذ ذو الروح هدفًا','Never using a living creature as a target'),L('ابن عباس — مسلم (1957)','Ibn ‘Abbas — Muslim (1957)'),DH+'140337'],
+ ['funeral',L('اتباع الجنازة للرجال','Men following the funeral'),L('البراء — الموسوعة الفقهية، باتفاق المذاهب الأربعة','al-Bara’ — Fiqh Encyclopedia, agreed by the four schools'),DF+'1984'],
+ ['funeral',L('الصلاة على الجنازة وحضور الدفن','Praying the funeral prayer and attending the burial'),L('أبو هريرة — صحّحه الألباني، صحيح النسائي','Abu Hurayra — graded sahih by al-Albani, Sahih al-Nasa’i'),DH+'287'],
+ ['funeral',L('تعزية أهل الميت','Consoling the family of the deceased'),L('الموسوعة الفقهية — باتفاق المذاهب الأربعة','Fiqh Encyclopedia — agreed by the four schools'),DF+'2066'],
+ ['funeral',L('إغماض عين الميت','Closing the eyes of the deceased'),L('موسوعة الآداب: الآداب المتعلقة بالميت','Encyclopedia of Etiquette: the deceased'),DA+'1579'],
+ ['funeral',L('اجتناب النياحة وشق الثياب','Avoiding wailing and tearing clothes'),L('موسوعة الآداب: الآداب المتعلقة بالميت','Encyclopedia of Etiquette: the deceased'),DA+'1579'],
+ ['parents',L('إدخال السرور عليهما وعدم التسبب في بكائهما','Bringing them joy and never making them weep'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DAI],
+ ['parents',L('التأدب عند مخاطبتهما وإلانة القول لهما','Speaking to them respectfully and gently'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DAI],
+ ['parents',L('التواضع لهما','Humility before them'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DAI],
+ ['neigh',L('البدء في الإحسان والهدية بالأقرب بابًا','Starting kindness and gifts with the nearest door'),L('موسوعة الآداب: الأدب مع الجيران','Encyclopedia of Etiquette: neighbours'),DAI],
+ ['neigh',L('قبول هدية الجار وعدم ردّها','Accepting a neighbour’s gift'),L('موسوعة الآداب: الأدب مع الجيران','Encyclopedia of Etiquette: neighbours'),DAI],
+ ['neigh',L('تعاهد الجيران بالسؤال عنهم','Checking on your neighbours'),L('موسوعة الآداب: الأدب مع الجيران','Encyclopedia of Etiquette: neighbours'),DAI],
+ ['guest',L('إيثار الضيف','Putting the guest before yourself'),L('موسوعة الآداب — الحشر: 9','Encyclopedia of Etiquette — al-Hashr 9'),DA+'1329']);
+Object.assign(SCAT,{home:L('البيت','The home'),rawatib:L('السنن الرواتب','The regular sunnah prayers'),eid:L('العيدان','The two Eids'),tongue:L('اللسان','The tongue'),animal:L('الحيوان','Animals'),funeral:L('الجنائز','Funerals')});
