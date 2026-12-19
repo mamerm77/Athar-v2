@@ -393,6 +393,8 @@ body{font-family:var(--uifont,var(--body,'Manrope')),system-ui,sans-serif;font-w
 /* U3: light themes over the mosque scene — headings read light-on-scene, cards become solid paper */
 body.lighttheme.scenebg .title h1,body.lighttheme.scenebg .title .sub,body.lighttheme.scenebg .title p,body.lighttheme.scenebg .scr>.eyebrow,body.lighttheme.scenebg .scr>p.note{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 body.lighttheme.scenebg .card,body.lighttheme.scenebg .li,body.lighttheme.scenebg .tile,body.lighttheme.scenebg .seg,body.lighttheme.scenebg .chip,body.lighttheme.scenebg .field{background:var(--cardSolid,#fffaf0)!important;opacity:1}
+/* 2.94.1: a selected chip keeps its accent colour over a picture background (it was cream text on cream) */
+body.lighttheme.scenebg .chip.on{background:var(--accent)!important;color:var(--accentInk)!important}
 body.lighttheme.scenebg .card .note,body.lighttheme.scenebg .card .mut,body.lighttheme.scenebg .li .mut{color:color-mix(in srgb,var(--ink) 72%,transparent)!important}
 [dir=rtl] .scene .moonw{left:14%!important;right:auto!important}
 .hero.living.full .in{padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))!important}
