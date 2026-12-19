@@ -585,3 +585,9 @@ body.two-up .scr .ayahs,body.two-up .scr [data-ayahs]{column-count:2;column-gap:
 .wbw.wnow{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .tj-ham_wasl,.tj-laam_shamsiyah,.tj-slnt{color:#9aa0a6}.tj-madda_normal{color:#537fff}.tj-madda_permissible{color:#4050ff}.tj-madda_necessary{color:#000eff}.tj-madda_obligatory{color:#2144c1}
 .tj-qalaqah{color:#dd0008}.tj-ikhafa,.tj-ikhafa_shafawi{color:#9400a8}.tj-idgham_ghunnah,.tj-idgham_shafawi{color:#169777}.tj-idgham_wo_ghunnah,.tj-idgham_mutajanisayn,.tj-idgham_mutaqaribayn{color:#169200}.tj-iqlab{color:#26bffd}.tj-ghunnah{color:#ff7e1e}
+.qpage{background:#fffdf5;color:#1a1a1a;border-radius:14px;padding:14px 10px;direction:rtl;box-shadow:0 2px 12px rgba(0,0,0,.15);min-height:60vh}
+.qline{overflow:hidden;display:flex;justify-content:space-between;align-items:center;line-height:1.75;white-space:nowrap}
+.qline.qcen{justify-content:center;gap:.15em}
+.qline span[data-qw]{cursor:pointer;border-radius:4px}.qline .qhl{background:rgba(201,162,39,.35)}
+.qsur{justify-content:center;border:2px solid #b8963e;border-radius:10px;margin:6px 0;padding:4px;font-weight:700;font-size:18px;color:#7a5c12;background:#f6ecd0}
+.qbas{justify-content:center;display:flex;font-size:22px}
