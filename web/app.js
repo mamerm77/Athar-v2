@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.89.0';
+  const APP_VER=window.ATHAR_VER='2.90.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.89.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.90.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3940,3 +3940,18 @@ SUNNAHS.push(
  ['neigh',L('أن يأمن الجار جارَه','Your neighbour being safe from you'),L('أبو هريرة — مسلم (46)','Abu Hurayra — Muslim (46)'),DA+'342'],
  ['neigh',L('الإهداء إلى الجار ولو شيئًا يسيرًا','Giving your neighbour gifts, however small'),L('حديث أبي هريرة؛ وأبي ذر — مسلم (2625)','Hadiths of Abu Hurayra; Abu Dharr — Muslim (2625)'),'https://dorar.net/hadith-category/cat/1b822b3b603161df579a2a0d95fbbcb1?page=2']);
 Object.assign(SCAT,{adhan:L('الأذان','The adhan'),dua:L('آداب الدعاء','Etiquette of du‘a'),ask:L('الاستئذان','Asking permission'),neigh:L('الجيران','Neighbours')});
+
+/* ═════════ v2.90 — Dorar sunnahs batch 6: parents, guests, rain, the road ═════════ */
+SUNNAHS.push(
+ ['parents',L('الإحسان إلى الوالدين وحسن صحبتهما','Kindness to parents and good company with them'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DA+'182'],
+ ['parents',L('الدعاء لهما في حياتهما وبعد مماتهما','Praying for them in life and after death'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DA+'194'],
+ ['parents',L('الشكر لهما','Thanking them'),L('موسوعة الآداب: الأدب مع الوالدين','Encyclopedia of Etiquette: parents'),DA+'196'],
+ ['guest',L('إكرام الضيف','Honouring the guest'),L('أبو هريرة — البخاري (6138)، مسلم (47)','Abu Hurayra — al-Bukhari (6138), Muslim (47)'),DH+'4362'],
+ ['guest',L('البشاشة والترحيب وحسن الاستقبال','A cheerful welcome'),L('أبو ذر — مسلم (2626)','Abu Dharr — Muslim (2626)'),DA+'1323'],
+ ['guest',L('عدم المنّ على الضيف واستقلال ما قُدّم','Not reminding the guest of what you served, and counting it little'),L('موسوعة الآداب: آداب الضيافة','Encyclopedia of Etiquette: hospitality'),DA+'1331'],
+ ['rain',L('قول «اللهم صيّبًا نافعًا» عند نزول المطر','Saying “Allahumma sayyiban nafi‘a” when it rains'),L('عائشة — البخاري (1032)','‘A’isha — al-Bukhari (1032)'),DA+'2718'],
+ ['rain',L('قول «مُطرنا بفضل الله ورحمته» بعد المطر','Saying “mutirna bi-fadlillahi wa rahmatih” after rain'),L('حديث زيد بن خالد الجهني','Hadith of Zayd ibn Khalid al-Juhani'),DA+'2718'],
+ ['rain',L('الدعاء برفع المطر إذا كثر وضرّ: «اللهم حوالينا ولا علينا»','When heavy rain harms: “Allahumma hawalayna wa la ‘alayna”'),L('أنس — الموسوعة الفقهية، باتفاق المذاهب الأربعة','Anas — Fiqh Encyclopedia, agreed by the four schools'),DF+'1884'],
+ ['road',L('إماطة الأذى عن الطريق','Removing harm from the road'),L('أبو برزة — مسلم (2618)','Abu Barza — Muslim (2618)'),DA+'2147'],
+ ['road',L('إعطاء الطريق حقه: غض البصر وكف الأذى ورد السلام','Giving the road its right: lowering the gaze, causing no harm, returning salam'),L('أبو سعيد — البخاري (2465)، مسلم (2121)','Abu Sa‘id — al-Bukhari (2465), Muslim (2121)'),DA+'2141']);
+Object.assign(SCAT,{parents:L('الوالدان','Parents'),guest:L('الضيافة','Hospitality'),rain:L('المطر','Rain'),road:L('الطريق','The road')});
