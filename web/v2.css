@@ -558,3 +558,7 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 .ttab td small{display:block;font-size:10px;opacity:.6}
 .ttab tr.on td{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}
 .padj .ib{width:36px;height:36px;font-size:18px}
+/* v2.79 search */
+.findb{margin-inline-start:auto}
+.flash{animation:flashBg 1.8s ease}
+@keyframes flashBg{0%,60%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
