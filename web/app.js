@@ -13,7 +13,7 @@ const H_ORDER=()=>{ const o=H.map((_,i)=>i).filter(i=>i!==KHATM_I); o.splice(2,0
 
 /* ───────── state ───────── */
 const KEY='athar.v2';
-const DEF={preset:'noor_emerald',theme:'noor_emerald',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'cream',frame:'minimal',
+const DEF={preset:'fiveskies',theme:'fiveskies',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'cream',frame:'minimal',
   lang:'en',loc:{lat:25.2048,lng:55.2708,city:'Dubai'},method:'Dubai',asrHanafi:false,reciter:'Alafasy_128kbps',page:1,last:null,fs:26,mode:'mushaf',tf:'muyassar',
   ist:{total:0,day:{},goal:100},tas:{chain:0,step:0,n:0,log:{}},trk:{},bm:[],pbm:[],seenWelcome:false,riw:'H',pageW:1,hz:{mem:{},rev:{},mist:{},lvl:0},alerts:{},alertMin:0,audioDl:{}};
 let S; try{ S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S=structuredClone(DEF); }
@@ -180,7 +180,7 @@ const PLAT_NOTE=k=>{ const p=PLAT(); if(k==='al') return p==='desk'?L('يبقى 
   return p==='desk'?L('لا توجد بوصلة في هذا الحاسوب. اتجه إلى الزاوية المعروضة مقيسةً من الشمال باتجاه عقارب الساعة.','This computer has no compass. Face the angle shown, measured clockwise from north.'):T('calib'); };
 const ART_AR={'Al-Aqsa Mosque · Jerusalem':'المسجد الأقصى · القدس','Al-Masjid an-Nabawi · Madinah':'المسجد النبوي · المدينة المنورة','Badshahi Mosque · Lahore':'مسجد بادشاهي · لاهور','Crescent Night':'ليلة الهلال','Faisal Mosque · Islamabad':'مسجد فيصل · إسلام آباد','Full Moon Domes':'قباب البدر','Hassan II Mosque · Casablanca':'مسجد الحسن الثاني · الدار البيضاء','Jama Masjid · Delhi':'المسجد الجامع · دلهي','Lantern Mosque':'مسجد الفوانيس','Masjid al-Haram · Makkah':'المسجد الحرام · مكة المكرمة','Night of Rajab':'ليلة من رجب','Sultan Ahmed Mosque · Istanbul':'جامع السلطان أحمد · إسطنبول'};
 const artName=n=>{ if(!rtl()) return n; if(ART_AR[n]) return ART_AR[n]; const m=/^Mosque study (\d+)$/.exec(n||''); return m?'مسجد '+num(+m[1]):n; };
-const PRESET_AR={"Andalus": "الأندلس", "Desert Dune": "كثبان الصحراء", "Emerald Royale": "الزمرد الملكي", "Folio Editorial": "الصحيفة", "Glass Aurora": "الشفق الزجاجي", "High Contrast": "تباين عالٍ", "Little Bloom": "زهرة صغيرة", "Living Sky": "السماء الحية", "Midnight Qiyam": "قيام منتصف الليل", "Mihrab": "المحراب", "Mushaf Classic": "المصحف الكلاسيكي", "Noor Minimal": "نور بسيط", "Qalam & Ink": "القلم والحبر", "Ramadan Nights": "ليالي رمضان", "Soft Clay": "الطين الناعم", "Square Kufic": "الكوفي المربع", "Athar أثر": "أثر", "Aurora Glass": "الشفق الزجاجي", "Five Skies": "السماوات الخمس", "Golden Quran": "المصحف الذهبي", "Illuminated": "المُذهَّب", "Quran Tayiba": "قرآن طيبة", "Atlas": "الأطلس", "Breathe": "تنفّس", "Breathe Night": "تنفّس ليلًا", "Drift": "انسياب", "Lantern": "الفانوس", "Lineage": "السلسلة", "Roastery": "المحمصة", "Salt & Slow": "ملح وهدوء", "Sidereal": "النجمي", "Spark": "شرارة", "Swell": "الموج", "Vault": "القبو"};
+const PRESET_AR={"Andalus": "الأندلس", "Desert Dune": "كثبان الصحراء", "Emerald Royale": "الزمرد الملكي", "Folio Editorial": "الصحيفة", "Glass Aurora": "الشفق الزجاجي", "High Contrast": "تباين عالٍ", "Little Bloom": "زهرة صغيرة", "Living Sky": "السماء الحية", "Midnight Qiyam": "قيام منتصف الليل", "Mihrab": "المحراب", "Mushaf Classic": "المصحف الكلاسيكي", "Noor Minimal": "نور بسيط", "Qalam & Ink": "القلم والحبر", "Ramadan Nights": "ليالي رمضان", "Soft Clay": "الطين الناعم", "Square Kufic": "الكوفي المربع", "Athar أثر": "أثر", "Aurora Glass": "الشفق الزجاجي", "Skies": "السماوات", "Golden Quran": "المصحف الذهبي", "Illuminated": "المُذهَّب", "Quran Tayiba": "قرآن طيبة", "Atlas": "الأطلس", "Breathe": "تنفّس", "Breathe Night": "تنفّس ليلًا", "Drift": "انسياب", "Lantern": "الفانوس", "Lineage": "السلسلة", "Roastery": "المحمصة", "Salt & Slow": "ملح وهدوء", "Sidereal": "النجمي", "Spark": "شرارة", "Swell": "الموج", "Vault": "القبو"};
 Object.assign(PRESET_AR,{"Athar Oasis": "واحة أثر", "Cream": "كريمي", "Dusk": "الغسق", "Emerald Glass": "الزمرد الزجاجي", "Fajr Glow": "نور الفجر", "Golden Mushaf": "المصحف الذهبي", "Mint": "نعناعي", "Night Sky": "سماء الليل", "Night": "ليلي", "Rose Dusk Glass": "غسق وردي زجاجي", "Sapphire Glass": "الياقوت الزجاجي", "Sepia": "بنّي عتيق", "Tayiba Refined": "طيبة المنقّح", "White": "أبيض", "Auto": "تلقائي"});
 const pLabel=l=>rtl()&&PRESET_AR[l]?PRESET_AR[l]:l;
 const TABROOTS=['today','quran','prayers','dhikr','athar','more','library'];
@@ -1588,7 +1588,7 @@ function quickSetup(){ let step=0; const w=sheet(T('qs_title'),'<div data-q></di
     if(t.hasAttribute('data-qloc')) navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{ wxFetch&&setTimeout(()=>wxFetch(true),300); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:nearCity(p.coords.latitude,p.coords.longitude)}; save(); draw(); },()=>toast(T('locerr',{c:S.loc.city})),{timeout:10000});
     if(t.dataset.qa){ S.alerts[t.dataset.qa]=!S.alerts[t.dataset.qa]; save(); }
     if(t.dataset.qg){ S.plan={goal:+t.dataset.qg}; save(); }
-    if(t.dataset.qp){ setPreset(t.dataset.qp); }
+    if(t.dataset.qp){ (S.presetPicked=true,setPreset(t.dataset.qp)); }
     if(t.hasAttribute('data-qb')) step--;
     if(t.hasAttribute('data-qn')){ if(step<3) step++; else { S.setupDone=true; save(); if(Object.values(S.alerts).some(Boolean)) askNotify(); w.close(); hist.length=0; cur={r:'today',p:{}}; render(); return; } }
     $('h2',w).textContent=T('qs_title'); draw(); }); draw(); }
@@ -2274,7 +2274,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.77.0';
+  const APP_VER=window.ATHAR_VER='2.78.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="chips" style="flex-wrap:wrap">${Object.entries(PRESETS).map(([k,p])=>`<button class="chip ${S.preset===k?'on':''}" data-pre="${k}">${esc(pLabel(p.label))}</button>`).join('')}</div></div>
@@ -2327,7 +2327,7 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
   el.onclick=e=>{ const fb=e.target.closest('[data-sfx]'),sb=e.target.closest('[data-ssnd]'); if(fb||sb){ fb?fxToggle(fb.dataset.sfx):sndToggle(sb.dataset.ssnd); hapt(8); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; return; } const so=e.target.closest('[data-son]'); if(so){ let on=[...(S.sceneOn||['today'])]; const r=so.dataset.son; if(r==='all') on=on.includes('all')?['today']:['all']; else { on=on.filter(x=>x!=='all'); on=on.includes(r)?on.filter(x=>x!==r):[...on,r]; } S.sceneOn=on; save(); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; return; } const sc=e.target.closest('[data-sec]'); if(sc){ el._sec=sc.dataset.sec; render(); $('#app').scrollTop=0; return; }
     const hj=e.target.closest('[data-hj]'); if(hj){ S.hijriOff=+hj.dataset.hj; save(); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; return; } if(e.target.closest('[data-qset]')) return quickSetup();
     const p=e.target.closest('[data-pre]'), t=e.target.closest('[data-th]'), s=e.target.closest('[data-set]');
-    if(p){ setPreset(p.dataset.pre); hapt(10); render(); } if(t){ S.theme=t.dataset.th; S.preset='custom'; save(); hapt(10); render(); }
+    if(p){ (S.presetPicked=true,setPreset(p.dataset.pre)); hapt(10); render(); } if(t){ S.theme=t.dataset.th; S.preset='custom'; save(); hapt(10); render(); }
     if(s){ S[s.dataset.set]=s.dataset.set==='arDigits'?s.dataset.v==='true':s.dataset.v; if(['scene','cardStyle','motion'].includes(s.dataset.set)){ if(s.dataset.set==='motion'){ S.motion=s.dataset.v; applyMotion(); } if(s.dataset.set==='cardStyle'){ S.cardOp=undefined; S.cardChosen=1; } } else if(s.dataset.set==='arDigits'){} else if(s.dataset.set!=='lang') S.preset='custom'; else { S.trl=null; S.tf={ur:'ibnkathir_ur',id:'saadi_id',ar:'muyassar',en:'mukhtasar_en'}[S.lang]; trLoad().then(render); } save(); hapt(8); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; } }; };
 SCREENS.zakat=el=>{ const f=['cash','gold','inv','debt']; S.zk=S.zk||{};
   const fld=(k,lab,hint='')=>`<label style="display:block;margin-bottom:12px" for="zk_${k}"><span class="eyebrow">${lab}</span><input class="field" id="zk_${k}" inputmode="decimal" data-z="${k}" value="${esc(S.zk[k]??'')}" style="margin-top:6px" aria-label="${esc(lab)}">${hint?`<span class="note" style="display:block;margin-top:4px">${hint}</span>`:''}</label>`;
@@ -2351,8 +2351,9 @@ SCREENS.zakat=el=>{ const f=['cash','gold','inv','debt']; S.zk=S.zk||{};
   const ap=applyTheme; applyTheme=function(){ ap(); sb(); }; })();
 /* ───────── boot ───────── */
 trLoad().then(()=>{ if(cur.r==='today') render(); });
-if(!localStorage.getItem(KEY)) setPreset('noor_emerald');
+if(!localStorage.getItem(KEY)) setPreset('fiveskies');
 if(!S.v204){ S.v204=true; S.frame='minimal'; save(); }
+if(!S.v278){ S.v278=true; if(!S.presetPicked) setPreset('fiveskies'); save(); }
 if(!S.v203){ S.v203=true; if(S.nav==='drawer'||S.preset==='golden') setPreset('noor_emerald'); save(); cur={r:'today',p:{}}; }
 queueMicrotask(()=>render()); /* after the whole module (incl. live sky and packs) is defined */
 if(!S.seenWelcome){ S.seenWelcome=true; save(); setTimeout(()=>{ const w=sheet(T('welcome'),`<p class="mut" style="line-height:1.6;margin-bottom:14px">${T('welcome_b')}</p><button class="btn w" data-qs>${T('qs_title')}</button><button class="btn s2 w" data-x style="margin-top:8px">${T('qs_skip')}</button>`); w.addEventListener('click',e=>{ if(e.target.closest('[data-qs]')){ w.close(); quickSetup(); } }); },400); }
@@ -3573,7 +3574,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.77.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.78.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
