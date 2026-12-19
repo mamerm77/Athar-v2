@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.86.0';
+  const APP_VER=window.ATHAR_VER='2.87.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.86.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.87.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3885,3 +3885,23 @@ SCREENS.moods=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">
    ${MOODS.map(([id,n,arr])=>`<div class="eyebrow" style="margin:16px 4px 6px">${n}</div>`+arr.map(([t,src,u])=>`<div class="card"><p class="ar" style="font-size:21px;line-height:2;text-align:center">${t}</p><div class="note" style="text-align:center">${src} · <a href="${u}" target="_blank" rel="noopener">${L('المصدر','Source')}</a></div></div>`).join('')).join('')}
    <p class="note">${L('النصوص منقولة كما تظهر في الصفحة المرتبطة على الدرر السنية. مسودة بانتظار مراجعة عالم.','Texts copied as they appear on the linked Dorar page. Draft pending scholar review.')}</p></div>`; };
 P280.unshift(['moods','heart',L('أدعية حسب الحال (الدرر السنية)','Du‘as for how you feel (Dorar)')]);
+
+/* ═════════ v2.87 — Dorar sunnahs batch 3: wudu, dress, travel, visiting the sick ═════════ */
+SUNNAHS.push(
+ ['wudu',L('التسمية عند الوضوء','Saying Bismillah before wudu'),L('الموسوعة الفقهية — جمهور الفقهاء','Fiqh Encyclopedia — the majority of jurists'),DF+'295'],
+ ['wudu',L('السواك عند الوضوء','Siwak with wudu'),L('حديث أبي هريرة — صحّحه الألباني، صحيح الجامع','Hadith of Abu Hurayra — al-Albani, Sahih al-Jami‘'),DH+'24316'],
+ ['wudu',L('السواك عند كل صلاة','Siwak before every prayer'),L('حديث أبي هريرة — البخاري (887)، مسلم (252)','Hadith of Abu Hurayra — al-Bukhari (887), Muslim (252)'),DF+'201'],
+ ['wudu',L('التيامن والتثليث والدلك في الوضوء','Starting with the right, washing three times, rubbing'),L('الموسوعة الفقهية: سنن الوضوء','Fiqh Encyclopedia: sunnahs of wudu'),DF+'294'],
+ ['wudu',L('الدعاء بعد الفراغ من الوضوء وصلاة ركعتين','The du‘a after wudu, then two rak‘ahs'),L('الموسوعة الفقهية: سنن الوضوء','Fiqh Encyclopedia: sunnahs of wudu'),DF+'294'],
+ ['dress',L('التيامن في لبس الثياب والنعل، والبدء بالشمال عند الخلع','Right first when dressing and putting on shoes, left first when removing'),L('حديث عائشة — البخاري (168)؛ وأبي هريرة','Hadiths of ‘A’isha — al-Bukhari (168); and Abu Hurayra'),DA+'2209'],
+ ['dress',L('لبس النعل قاعدًا','Putting on shoes while seated'),L('ابن عمر — ابن ماجه (3619)، صحّحه الألباني','Ibn ‘Umar — Ibn Majah (3619), graded sahih by al-Albani'),DA+'2211'],
+ ['dress',L('عدم المشي في نعل واحدة','Not walking in one shoe'),L('أبو هريرة — البخاري (5855)','Abu Hurayra — al-Bukhari (5855)'),DA+'2107'],
+ ['dress',L('الدعاء لمن رأيت عليه ثوبًا جديدًا','Making du‘a for someone wearing new clothes'),L('حديث أم خالد','Hadith of Umm Khalid'),DF+'3223'],
+ ['travel',L('دعاء السفر عند الركوب خارجًا إلى سفر','The travel du‘a when setting off'),L('موسوعة الآداب: آداب السفر','Encyclopedia of Etiquette: travel'),DA+'2448'],
+ ['travel',L('توديع الأهل والأصحاب: «أستودع الله دينك وأمانتك وخواتيم عملك»','Farewell: “astawdi‘ullaha dinaka wa amanataka wa khawatima ‘amalik”'),L('الموسوعة الفقهية: آداب السفر','Fiqh Encyclopedia: travel'),DF+'2874'],
+ ['travel',L('طلب الرفقة الصالحة وترك السفر وحده','Travelling with good company, not alone'),L('حديث ابن عمر','Hadith of Ibn ‘Umar'),DF+'2874'],
+ ['travel',L('صلاة ركعتين في المسجد عند القدوم من السفر','Two rak‘ahs in the mosque on returning'),L('الموسوعة الفقهية: آداب السفر','Fiqh Encyclopedia: travel'),DF+'2874'],
+ ['sick',L('عيادة المريض المسلم','Visiting a sick Muslim'),L('حديث أبي هريرة: «حق المسلم على المسلم خمس»','Hadith of Abu Hurayra: “the Muslim’s five rights”'),DF+'1895'],
+ ['sick',L('الدعاء للمريض بالشفاء','Praying for the sick person’s recovery'),L('الموسوعة الفقهية: آداب زيارة المريض','Fiqh Encyclopedia: visiting the sick'),DF+'1897'],
+ ['sick',L('تخفيف الجلوس عند المريض','Keeping the visit short'),L('الموسوعة الفقهية — حُكي الإجماع','Fiqh Encyclopedia — consensus reported'),DF+'1897']);
+Object.assign(SCAT,{wudu:L('الوضوء والسواك','Wudu and siwak'),dress:L('اللباس','Dress'),travel:L('السفر','Travel'),sick:L('عيادة المريض','Visiting the sick')});
