@@ -1965,12 +1965,83 @@ const TF_OLD={muyassar:['التفسير الميسر','Al-Muyassar','ar'],saadi:
 function tfText(k,s,v){ if(TF_OLD[k]) return loadScript(`tafsir-${k}.js`).then(()=>((TAFSIR[k]||[])[s-1]||[])[v-1]||'');
   return libIdx().then(L=>libChunk(`lib/tf/${k}/${L.tf[k].map[s-1]}.json`)).then(C=>{ const r=C[s]; if(!r) return ''; const i=r[1][v-1]; return i==null||i<0?'':r[0][i]; }); }
 const tfLang=k=>TF_OLD[k]?TF_OLD[k][2]:(window.LIB_INDEX&&LIB_INDEX.tf[k]?LIB_INDEX.tf[k].lang:'ar');
+/* ───────── Word by word (Phase 7, 2.81.0): tap a word for meaning, transliteration and grammar.
+   Grammar: Quranic Arabic Corpus 0.4 (Kais Dukes, GPL, corpus.quran.com), Arabic edition mustafa0x/quran-morphology.
+   English meanings and transliteration: Quran.com word by word. Packs wbw/sNNN.js load per surah, from the app's own files (offline). ───────── */
+const WBW_P={};
+const wbwPack=s=>window.ATHAR_WBW&&window.ATHAR_WBW[s]?Promise.resolve(window.ATHAR_WBW[s]):(WBW_P[s]||(WBW_P[s]=loadScript(`wbw/s${String(s).padStart(3,'0')}.js`).then(()=>{ const P=(window.ATHAR_WBW||{})[s]; if(!P) throw new Error('wbw'); return P; }).catch(e=>{ delete WBW_P[s]; const o=$(`script[src="wbw/s${String(s).padStart(3,'0')}.js"]`); o&&o.remove(); throw e; })));
+function wbwWords(s,v,P){ const toks=D[s-1][4][v-1][0].split(' '), A=(P.a||[])[v-1]||[], sp=(P.sp||{})[v]; let t=0;
+  return A.map((w,i)=>{ const n=sp&&sp[0]===i+1?sp[1]-sp[0]+1:1, ar=toks.slice(t,t+n).join(' '); t+=n; return {ar,tr:w[0]||'',en:w[1]||'',g:w[2]||[]}; }); }
+const WBW_T={ /* [Arabic, English] */
+  N:['اسم','noun'],PN:['علم','proper noun'],PRON:['ضمير','pronoun'],DEM:['اسم إشارة','demonstrative'],REL:['اسم موصول','relative pronoun'],T:['ظرف زمان','time adverb'],LOC:['ظرف مكان','place adverb'],V:['فعل','verb'],NV:['اسم فعل','verbal interjection'],COND:['اسم شرط','conditional noun'],INTG:['اسم استفهام','interrogative noun'],
+  ACT_PCPL:['اسم فاعل','active participle'],PASS_PCPL:['اسم مفعول','passive participle'],VN:['مصدر','verbal noun'],ADJ:['نعت','adjective'],INDEF:['نكرة','indefinite'],
+  NOM:['مرفوع','nominative'],GEN:['مجرور','genitive'],PERF:['ماضٍ','perfect (past)'],IMPF:['مضارع','imperfect (present)'],PASS:['مبني للمجهول','passive'],
+  IND:['مرفوع','indicative'],SUBJ:['منصوب','subjunctive'],JUS:['مجزوم','jussive'],PREF:['سابقة','prefix'],SUFF:['لاحقة','suffix'] };
+const WBW_PART={P:['حرف جر','preposition'],EMPH:['لام التوكيد','emphatic lam'],IMPV:['لام الأمر','imperative lam'],PRP:['لام التعليل','purpose lam'],CONJ:['حرف عطف','conjunction'],SUB:['حرف مصدري','subordinating particle'],ACC:['حرف نصب','accusative particle'],AMD:['حرف استدراك','amendment particle'],ANS:['حرف جواب','answer particle'],AVR:['حرف ردع','aversion particle'],CAUS:['حرف سببية','particle of cause'],CERT:['حرف تحقيق','particle of certainty'],CIRC:['حرف حال','circumstantial particle'],COM:['واو المعية','comitative waw'],EQ:['حرف تسوية','equalisation particle'],EXH:['حرف تحضيض','exhortation particle'],EXL:['حرف تفصيل','explanation particle'],EXP:['أداة استثناء','exceptive particle'],FUT:['حرف استقبال','future particle'],INC:['حرف ابتداء','inceptive particle'],INT:['حرف تفسير','particle of interpretation'],NEG:['حرف نفي','negative particle'],PREV:['حرف كافّ','preventive particle'],PRO:['حرف نهي','prohibition particle'],REM:['حرف استئناف','resumption particle'],RES:['أداة حصر','restriction particle'],RET:['حرف إضراب','retraction particle'],RSLT:['حرف واقع في جواب الشرط','result particle'],SUP:['حرف زائد','supplemental particle'],SUR:['حرف فجاءة','surprise particle'],VOC:['حرف نداء','vocative particle'],ATT:['حرف تنبيه','attention particle'],DIST:['لام البعد','distance lam'],ADDR:['حرف خطاب','address particle'],INL:['حروف مقطّعة','Quranic initials'],DET:['أداة التعريف','definite article']};
+const WBW_TENSE={PERF:1,IMPF:1,IMPV:['أمر','imperative']};
+const WBW_FAM={'إن':['من أخوات إنّ','inna and its sisters'],'كان':['من أخوات كان','kana and its sisters'],'كاد':['من أفعال المقاربة','kada and its sisters']};
+const WBW_VF=['فَعَلَ','فَعَّلَ','فاعَلَ','أَفْعَلَ','تَفَعَّلَ','تَفاعَلَ','انْفَعَلَ','افْتَعَلَ','افْعَلَّ','اسْتَفْعَلَ','افْعالَّ','افْعَوْعَلَ'];
+const WBW_RN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const wbwL=x=>x?(S.lang==='ar'?x[0]:x[1]):'';
+const wbwNoH=t=>String(t).replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+function wbwPGN(c){ const m=/^([123])?([MF])?([SDP])?$/.exec(c); if(!c||!m) return null; const ar=[], en=[];
+  if(m[1]){ ar.push({1:'متكلم',2:'مخاطب',3:'غائب'}[m[1]]); en.push({1:'1st person',2:'2nd person',3:'3rd person'}[m[1]]); }
+  if(m[2]){ ar.push(m[2]==='M'?'مذكر':'مؤنث'); en.push(m[2]==='M'?'masculine':'feminine'); }
+  if(m[3]){ ar.push({S:'مفرد',D:'مثنى',P:'جمع'}[m[3]]); en.push({S:'singular',D:'dual',P:'plural'}[m[3]]); }
+  return [ar.join(' '),en.join(' ')]; }
+/* one corpus segment [form, N|V|P, "TAG|ROOT:..|LEM:..|..."] → {form, pos, root, lem, tags:[]} */
+function wbwSeg(g){ const [form,ty,fe]=g, F=String(fe||'').split('|').filter(Boolean); const o={form,pos:'',root:'',lem:'',tags:[]}; let first=true;
+  for(const f of F){ const [k,val]=f.split(':');
+    if(k==='ROOT'){ o.root=val; continue; } if(k==='LEM'){ o.lem=val; continue; }
+    if(k==='MOOD'){ o.tags.push(wbwL(WBW_T[val])); continue; }
+    if(k==='VF'){ const n=+val; o.tags.push(S.lang==='ar'?`${L('الوزن','pattern')} ${WBW_VF[n-1]||n}`:`form ${WBW_RN[n-1]||n}`); continue; }
+    if(k==='FAM'){ o.tags.push(wbwL(WBW_FAM[wbwNoH(val)])||val); continue; }
+    if(ty==='P'&&first){ first=false; o.pos=wbwL(WBW_PART[k])||k; continue; }
+    if(ty==='P'&&(k==='PREF'||k==='SUFF')){ o.tags.push(wbwL(WBW_T[k])); continue; }
+    if(ty==='V'&&WBW_TENSE[k]){ o.tags.push(wbwL(k==='IMPV'?WBW_TENSE.IMPV:WBW_T[k])); continue; }
+    if(ty==='N'&&k==='ACC'){ o.tags.push(L('منصوب','accusative')); continue; }
+    if(ty==='N'&&!o.pos&&['PN','PRON','DEM','REL','T','LOC','NV','COND','INTG'].includes(k)){ o.pos=wbwL(WBW_T[k]); continue; }
+    const pg=wbwPGN(k); if(pg){ o.tags.push(S.lang==='ar'?pg[0]:pg[1]); continue; }
+    if(WBW_T[k]){ o.tags.push(wbwL(WBW_T[k])); continue; }
+    o.tags.push(k); }
+  if(!o.pos) o.pos=wbwL(WBW_T[ty==='V'?'V':'N']);
+  return o; }
+const wbwCredit=()=>`<p class="note" style="margin-top:10px;line-height:1.6">${L('القواعد: ','Grammar: ')}<a href="https://corpus.quran.com" target="_blank" rel="noopener">${L('المدوّنة القرآنية العربية','Quranic Arabic Corpus')}</a> (Kais Dukes, GPL) · ${L('المعاني الإنجليزية والنطق: ','English meanings and transliteration: ')}Quran.com · ${L('معاني الكلمات بالعربية والإعراب المفصّل غير متاحة بعد.','Arabic word meanings and full iʿrab are not available yet.')}<br>${T('draft')}</p>`;
+function wbwDetail(x){ const segs=x.g.map(wbwSeg), main=segs.find(z=>z.root)||segs.find(z=>z.lem&&!/PREF|SUFF/.test(z.form))||segs[0]||{};
+  const root=main.root, rk=root?[...root.replace(/[أإآؤئء]/g,'ا')].join('-'):'';
+  return `<div class="card wbw-d" style="margin:10px 0 0;padding:14px">
+    <div class="between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div class="ayah" style="font-size:30px;line-height:1.7;text-align:start">${esc(x.ar)}</div>${x.tr?`<div class="mut" style="font-style:italic;direction:ltr;text-align:start">${esc(x.tr)}</div>`:''}</div><button class="ib" data-wx aria-label="${L('إغلاق','Close')}">${ic('close',18)}</button></div>
+    <div style="font-size:16px;font-weight:700;margin:8px 0 2px;direction:ltr;text-align:start">${esc(x.en||'—')}</div><div class="note" style="margin-bottom:8px">${L('المعنى بالإنجليزية','English meaning')}</div>
+    ${root?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip" style="cursor:default">${L('الجذر','Root')}: <b class="ar" style="font-family:Amiri,serif;font-size:17px">${esc([...root].join(' '))}</b></span>${main.lem?`<span class="chip" style="cursor:default">${L('الصيغة','Lemma')}: <b class="ar" style="font-family:Amiri,serif;font-size:17px">${esc(main.lem)}</b></span>`:''}<button class="chip" data-wroot="${esc(rk)}">${ic('sparkle',14)} ${L('الجذر في القرآن','Root across the Qur’an')}</button></div>`:''}
+    <div class="eyebrow" style="margin:4px 0 6px">${L('أجزاء الكلمة','Parts of the word')}</div>
+    ${segs.map(z=>`<div class="row" style="gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><span class="ar" style="font-family:'Amiri Quran',Amiri,serif;font-size:22px;min-width:56px;text-align:center">${esc(z.form)}</span><div style="min-width:0"><b>${esc(z.pos)}</b>${z.tags.length?`<div class="mut" style="font-size:13px">${esc(z.tags.join(' · '))}</div>`:''}${z.lem&&z!==main?`<div class="mut" style="font-size:12.5px">${L('الصيغة','Lemma')}: <span class="ar" style="font-family:Amiri,serif">${esc(z.lem)}</span></div>`:''}</div></div>`).join('')}
+  </div>`; }
+/* Mounts into an ayah sheet: word grid + tap-a-word card; words in the ayah line become tappable too. */
+function wbwMount(w,s,v){ const box=$('[data-wbw]',w); if(!box) return; const ayP=$('[data-ayp]',w), dh=$('[data-wbd]',w);
+  const on=()=>S.wbw!=null?S.wbw:S.uiMode!=='simple';
+  const head=()=>`<div class="between" style="margin:0 0 6px"><div class="eyebrow">${L('كلمة بكلمة','Word by word')}</div><button class="chip ${on()?'on':''}" data-wtg aria-pressed="${on()}">${on()?L('إخفاء','Hide'):L('عرض','Show')}</button></div>`;
+  let W=null, sel=-1;
+  const paint=()=>{ if(dh) dh.innerHTML=on()&&W&&sel>=0?wbwDetail(W[sel]):''; if(!on()){ box.innerHTML=head(); return; } if(!W){ box.innerHTML=head()+`<p class="note">${T('loading')}</p>`; return; }
+    box.innerHTML=head()+`<div class="wbw-g" dir="rtl">${W.map((x,i)=>`<button class="wbw-c ${i===sel?'on':''}" data-wi="${i}" aria-label="${esc(x.ar)} — ${esc(x.en)}"><span class="ar">${esc(x.ar)}</span><span class="t">${esc(x.tr)}</span><span class="e">${esc(x.en)}</span></button>`).join('')}</div>`+`<p class="note" style="margin-top:6px">${L('اضغط على كلمة لترى معناها وإعرابها.','Tap a word to see its meaning and grammar.')}</p>`+wbwCredit(); };
+  const pick=i=>{ sel=sel===i?-1:i; if(S.wbw===false){ S.wbw=true; save(); } paint(); if(ayP) $$('[data-wa]',ayP).forEach(z=>z.classList.toggle('sel',+z.dataset.wa===sel)); if(sel>=0) hapt(6); };
+  const load=()=>wbwPack(s).then(P=>{ W=wbwWords(s,v,P);
+      if(ayP&&W.length){ ayP.innerHTML=W.map((x,i)=>`<span class="a" data-wa="${i}">${esc(x.ar)}</span>`).join(' ')+` <span class="mark">${arN(v)}</span>`; }
+      paint(); })
+    .catch(()=>{ box.innerHTML=head()+`<p class="note">${T('err')} <button class="chip" data-wrt>${T('retry')}</button></p>`; });
+  const onTap=e=>{ const t=e.target;
+    if(t.closest('[data-wtg]')){ S.wbw=!on(); save(); paint(); if(on()&&!W) load(); return; }
+    if(t.closest('[data-wrt]')){ paint(); load(); return; }
+    if(t.closest('[data-wx]')){ pick(sel); return; }
+    const r=t.closest('[data-wroot]'); if(r){ const k=r.dataset.wroot; loadScript('morph-data.js').then(()=>{ if(window.MORPH&&window.MORPH.R[k]){ w.close(); go('roots',{r:k}); } else toast(L('هذا الجذر ليس في فهرس الجذور بعد.','This root is not in the roots index yet.')); }).catch(()=>toast(T('err'))); return; }
+    const c=t.closest('[data-wi]'); if(c) pick(+c.dataset.wi); }; box.addEventListener('click',onTap); dh&&dh.addEventListener('click',onTap);
+  if(ayP) ayP.addEventListener('click',e=>{ const a=e.target.closest('[data-wa]'); if(a&&W) pick(+a.dataset.wa); });
+  paint(); if(on()) load(); }
 function ayahSheet(s,v){ const a=D[s-1][4][v-1];
-  trLoad().then(()=>libIdx()).catch(()=>null).then(L=>{ const books=[...Object.entries(TF_OLD).map(([k,x])=>[k,rtl()?x[0]:x[1]]),...(L?Object.entries(L.tf).map(([k,b])=>[k,rtl()?b.ar:b.en]):[])];
-    const w=sheet(`${D[s-1][1]} ${s}:${v}`,`<p class="ayah" style="font-size:24px">${esc(a[0])} <span class="mark">${arN(v)}</span></p><p class="mut" style="margin:6px 0 12px;line-height:1.6" ${trAttr()}>${esc(trT(s,v))}</p>
+  trLoad().then(()=>libIdx()).catch(()=>null).then(LX=>{ const books=[...Object.entries(TF_OLD).map(([k,x])=>[k,rtl()?x[0]:x[1]]),...(LX?Object.entries(LX.tf).map(([k,b])=>[k,rtl()?b.ar:b.en]):[])];
+    const w=sheet(`${D[s-1][1]} ${s}:${v}`,`<p class="ayah" data-ayp style="font-size:24px">${esc(a[0])} <span class="mark">${arN(v)}</span></p><p class="mut" style="margin:6px 0 12px;line-height:1.6" ${trAttr()}>${esc(trT(s,v))}</p><div data-wbw style="margin-bottom:12px"></div>
       <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="chip" data-anote="${s}:${v}">${ic('pen',16)} ${L('ملاحظة وتلوين','Note & highlight')}</button><button class="chip" data-apin="${s}:${v}">${ic('pin',16)} ${L('قارِن','Compare')}</button><button class="chip" data-c>${ic('copy',16)} ${T('copy')}</button><button class="chip ${S.bm.some(b=>b[0]===s&&b[1]===v)?'on':''}" data-k>${ic('bookmark',16)} ${T('bm')}</button><button class="chip" data-pl>${ic('play',16)} ${T('listen')}</button><button class="chip" data-rc>${ic('mic',14)} ${T('rc_title')}</button><button class="chip" data-scard>${ic('image',16)} ${T('share')}</button><button class="btn s2 sm" data-scard data-tfx="1">${ic('image',16)} ${L('الآية مع التفسير','Ayah + tafsir')}</button></div>
       <div class="eyebrow" style="margin-bottom:6px">${T('tafsir')}</div><select class="field" data-tf style="margin-bottom:10px">${books.map(([k,n])=>`<option value="${k}" ${S.tf===k?'selected':''}>${esc(n)}</option>`).join('')}</select><div data-tt class="note">${T('loading')}</div>
-      <p class="note" style="margin-top:12px">${T('draft')}</p>`);
+      <p class="note" style="margin-top:12px">${T('draft')}</p><div data-wbd class="wbw-dh"></div>`);
     const load=()=>{ const k=S.tf, box=$('[data-tt]',w); box.textContent=T('loading'); tfText(k,s,v).then(t=>{ const l=tfLang(k); box.className=''; box.setAttribute('dir',l==='ar'||l==='ur'?'rtl':'ltr'); box.style.cssText=`white-space:pre-line;line-height:${l==='ar'?2:1.65};font-size:${l==='ar'?18:14.5}px;${l==='ar'?"font-family:Amiri,'Noto Naskh Arabic',serif":''}`; box.innerHTML=esc(t||'—').replace(/\[\[([\s\S]*?)\]\]/g,'<span class="mut" style="font-size:.8em">[$1]</span>'); }).catch(()=>{ box.innerHTML=`${T('err')} <button class="chip" data-rt>${T('retry')}</button>`; }); };
     w.addEventListener('click',e=>{ if(e.target.closest('[data-c]')) copy(`${a[0]}\n${trT(s,v)}\n— ${D[s-1][1]} ${s}:${v}`);
       if(e.target.closest('[data-k]')){ const i=S.bm.findIndex(b=>b[0]===s&&b[1]===v); i<0?S.bm.unshift([s,v]):S.bm.splice(i,1); save(); e.target.closest('[data-k]').classList.toggle('on'); toast(T('saved')); }
@@ -1978,7 +2049,7 @@ function ayahSheet(s,v){ const a=D[s-1][4][v-1];
       if(e.target.closest('[data-rt]')) load();
       if(e.target.closest('[data-rc]')){ w.close(); reciteSheet(s,v); }
       if(e.target.closest('[data-scard]')){ w.close(); shareAyah(s,v,!!e.target.closest('[data-scard]').dataset.tfx); } });
-    $('[data-tf]',w).onchange=e=>{ S.tf=e.target.value; save(); load(); }; load(); }); }
+    $('[data-tf]',w).onchange=e=>{ S.tf=e.target.value; save(); load(); }; load(); wbwMount(w,s,v); }); }
 
 /* ───────── ATHAR (istighfar) ───────── */
 function ring(n,goal,label){ const r=112,c=2*Math.PI*r, f=Math.min(1,goal?n/goal:0); return `<div class="ring" data-ring role="button" tabindex="0" aria-label="${esc(label)}"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="${r}" fill="var(--card)" stroke="var(--soft)" stroke-width="12"/><circle cx="125" cy="125" r="${r}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" style="transition:stroke-dashoffset .3s"/></svg><div style="text-align:center;position:relative"><div class="n" data-n>${num(n)}</div><div class="mut" style="font-size:13px">/ ${num(goal)}</div></div></div>`; }
@@ -2283,7 +2354,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.80.0';
+  const APP_VER=window.ATHAR_VER='2.81.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -2313,7 +2384,7 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
   else if(sec==='lang') h=`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('lang')}</div>${segs('lang',[['en','English'],['ar','العربية'],['ur','اردو (beta)'],['id','Indonesia (beta)']])}<div class="eyebrow" style="margin:14px 0 8px">${L('الأرقام','Numbers')}</div>${segs('arDigits',[[false,L('إنجليزية 123 (افتراضي)','English 123 (default)')],[true,L('عربية <span data-keepdig>١٢٣</span>','Arabic <span data-keepdig>١٢٣</span>')]])}<p class="note" style="margin-top:10px">${L('الترجمات الأردية والإندونيسية مسودات بانتظار مراجعة متحدثين أصليين.','Urdu and Indonesian translations are drafts pending native-speaker review.')}</p></div>`;
   else if(sec==='data') h=`<div class="card" style="padding-top:4px;padding-bottom:4px">${row('account','users',L('الحساب والنسخ الاحتياطي','Account and backup'))}${window.atharDesktop&&window.atharDesktop.packs?row('packs','download',L('تنزيل المحتوى (مصاحف ومكتبة)','Downloadable content (mushafs & library)')):''}${row('privacy','lock',TV('pv_title'))}${row('reports','bell',TV('tb_list'),(S.reports||[]).length?FX('tb_list_s',{n:num(S.reports.length)}):'')}${row('legacy','heart',TV('lg_t'))}${row('kids','users',TV('kd_t'),S.kd&&S.kd.h?TV('kd_go'):'')}</div>
     <div class="card"><div class="eyebrow" style="margin-bottom:6px">${T('im_title')}</div><p class="note" style="margin-bottom:10px">${T('im_how')}</p><label class="btn s2 w" style="cursor:pointer">${ic('download',18)} ${T('im_pick')}<input type="file" accept="application/json,.json" data-imp hidden></label></div>`;
-  else h=`<div class="card"><b style="font-size:17px">${L('الإصدار','Version')} ${(window.atharDesktop&&window.atharDesktop.version)||APP_VER}</b><p class="note">ATHAR v2 · ${L('نسخة جديدة كليًا بدون مشاهد ثلاثية الأبعاد','fresh rebuild, no 3D')}.<br>Qur'an text: Tanzil (CC BY 3.0) · English: Saheeh International · Mushaf pages: Madinah Mushaf SVG · Prayer times: adhan.js · Audio: EveryAyah · Tafsir: spa5k/tafsir_api · Hadith: fawazahmed0/hadith-api · Adhkar: Hisn al-Muslim.<br>${T('draft')}</p></div>`;
+  else h=`<div class="card"><b style="font-size:17px">${L('الإصدار','Version')} ${(window.atharDesktop&&window.atharDesktop.version)||APP_VER}</b><p class="note">ATHAR v2 · ${L('نسخة جديدة كليًا بدون مشاهد ثلاثية الأبعاد','fresh rebuild, no 3D')}.<br>Qur'an text: Tanzil (CC BY 3.0) · English: Saheeh International · Mushaf pages: Madinah Mushaf SVG · Prayer times: adhan.js · Audio: EveryAyah · Tafsir: spa5k/tafsir_api · Hadith: fawazahmed0/hadith-api · Adhkar: Hisn al-Muslim · Word grammar: <a href="https://corpus.quran.com" target="_blank" rel="noopener">Quranic Arabic Corpus</a> (Kais Dukes, GPL) · Word meanings and transliteration: Quran.com word by word.<br>${T('draft')}</p></div>`;
   el.innerHTML=`<div class="scr">${title(T('settings'))}<div class="set-tabs" role="tablist">${SEC.map(([k,l,i])=>`<button class="chip ${sec===k?'on':''}" role="tab" aria-selected="${sec===k}" data-sec="${k}">${ic(i,15)} ${l}</button>`).join('')}</div>${h}</div>`;
   { const scr=el.querySelector('.scr'), tabs=scr.querySelector('.set-tabs');
     const sb=document.createElement('input'); sb.className='field'; sb.type='search'; sb.placeholder=L('ابحث في الإعدادات…','Search settings…'); sb.setAttribute('aria-label',L('ابحث في الإعدادات','Search settings')); sb.style.margin='0 0 10px'; tabs.after(sb);
@@ -3087,7 +3158,7 @@ function widgetData(){ const now=new Date(), times=[], nm={fajr:L('الفجر','
 function widgetSync(force){ const P=window.Capacitor?.Plugins?.AtharWidget; if(!P) return; const t=Date.now(); if(!force&&t-WSYNC<20000) return; WSYNC=t; try{ P.update(widgetData()).catch(()=>{}); }catch(e){} try{ const st=pstate(); P.countdown&&P.countdown({on:!!S.liveCd&&!!st,at:st?+st.next[1]:0,title:st?L(`${T(st.next[0])} بعد`,`${T(st.next[0])} in`):'ATHAR',text:cityName()}).catch(()=>{}); }catch(e){} }
 setTimeout(()=>widgetSync(true),1500); setInterval(()=>widgetSync(),60000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) widgetSync(true); });
 { const _save=save; }
-window.__athar2={S,go,render,setPreset,importV61,reciteSheet,alignRecite,scheduleAlerts};
+window.__athar2={S,go,render,setPreset,importV61,reciteSheet,alignRecite,scheduleAlerts,ayahSheet};
 
 /* Numbers: English digits by default; Arabic-Indic digits only when chosen in Settings → Language → Numbers.
    Converts any Arabic-Indic digits left in fixed text (labels, dates) so the whole app follows the setting.
@@ -3584,7 +3655,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.80.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.81.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });

@@ -1,0 +1,18 @@
+/* ATHAR word-by-word pack, surah 114. Built by tools/build-wbw.py from athar/qul (19 Dec 2026).
+Status: awaiting scholar review.
+
+Grammar per word:
+Quranic Arabic Corpus (morphology, version 0.4)
+Copyright (C) 2011 Kais Dukes
+License: GNU General Public License
+The Quranic Arabic Corpus includes syntactic and morphological annotation of the Quran,
+and builds on the verified Arabic text distributed by the Tanzil project.
+This annotation can be used in any website or application, provided its source
+(the Quranic Arabic Corpus) is clearly indicated, and a link is made to
+http://corpus.quran.com to enable users to keep track of changes.
+Arabic edition: github.com/mustafa0x/quran-morphology (commit 8f38b39).
+Please check updates at: http://corpus.quran.com/download
+
+English word meanings and transliteration: Quran.com word by word (Quran Foundation).
+Full notices: wbw/NOTICE.md */
+(window.ATHAR_WBW=window.ATHAR_WBW||{})[114]={"a":[[["qul","Say",[["قُلْ","V","IMPV|VF:1|ROOT:قول|LEM:قالَ|2MS"]]],["aʿūdhu","I seek refuge",[["أَعُوذُ","V","IMPF|VF:1|ROOT:عوذ|LEM:عُذْ|1S|MOOD:IND"]]],["birabbi","in (the) Lord",[["بِ","P","P|PREF|LEM:ب"],["رَبِّ","N","ROOT:ربب|LEM:رَبّ|M|GEN"]]],["l-nāsi","(of) mankind",[["ٱل","P","DET|PREF|LEM:ال"],["نَّاسِ","N","ROOT:أنس|LEM:ناس|MP|GEN"]]]],[["maliki","(The) King",[["مَلِكِ","N","ROOT:ملك|LEM:مَلِك|MS|GEN"]]],["l-nāsi","(of) mankind",[["ٱل","P","DET|PREF|LEM:ال"],["نَّاسِ","N","ROOT:أنس|LEM:ناس|MP|GEN"]]]],[["ilāhi","(The) God",[["إِلَٰهِ","N","ROOT:أله|LEM:إِلٰه|MS|GEN"]]],["l-nāsi","(of) mankind",[["ٱل","P","DET|PREF|LEM:ال"],["نَّاسِ","N","ROOT:أنس|LEM:ناس|MP|GEN"]]]],[["min","From",[["مِن","P","P|LEM:مِن"]]],["sharri","(the) evil",[["شَرِّ","N","ROOT:شرر|LEM:شَرّ|MS|GEN"]]],["l-waswāsi","(of) the whisperer",[["ٱلْ","P","DET|PREF|LEM:ال"],["وَسْوَاسِ","N","ROOT:وسوس|LEM:وَسْواس|MS|GEN"]]],["l-khanāsi","the one who withdraws",[["ٱلْ","P","DET|PREF|LEM:ال"],["خَنَّاسِ","N","ROOT:خنس|LEM:خَنّاس|MS|GEN|ADJ"]]]],[["alladhī","The one who",[["ٱلَّذِى","N","REL|LEM:الَّذِي|MS"]]],["yuwaswisu","whispers",[["يُوَسْوِسُ","V","IMPF|VF:1|ROOT:وسوس|LEM:وَسْوَسَ|3MS|MOOD:IND"]]],["fī","in",[["فِى","P","P|LEM:فِي"]]],["ṣudūri","(the) breasts",[["صُدُورِ","N","ROOT:صدر|LEM:صَدْر|MP|GEN"]]],["l-nāsi","(of) mankind",[["ٱل","P","DET|PREF|LEM:ال"],["نَّاسِ","N","ROOT:أنس|LEM:ناس|MP|GEN"]]]],[["mina","From",[["مِنَ","P","P|LEM:مِن"]]],["l-jinati","the jinn",[["ٱلْ","P","DET|PREF|LEM:ال"],["جِنَّةِ","N","ROOT:جنن|LEM:جِنَّة|F|GEN"]]],["wal-nāsi","and men",[["وَ","P","CONJ|PREF|LEM:و"],["ٱل","P","DET|PREF|LEM:ال"],["نَّاسِ","N","ROOT:أنس|LEM:ناس|MP|GEN"]]]]],"sp":{}};

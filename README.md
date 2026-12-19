@@ -11,7 +11,8 @@ Religious content is marked as a draft pending review by a qualified scholar; Qu
 | `desktop/` | Windows shell (Electron 45.6.1): `main.js` (window, tray, prayer notifications, `athar://` protocol), `preload.js`, `packs.js` (optional content packs: download, resume, SHA-256 check, install), `speech.ps1` (offline speech on Windows). |
 | `desktop/installer/athar.nsi` | NSIS script for `ATHAR-Setup-x.y.z.exe` (per-user install, start menu, uninstaller). |
 | `mobile/` | Capacitor project (Android + iOS) incl. the home-screen widgets. `www/` is not stored: copy `web/` into `mobile/www/` before `npx cap sync`. See `mobile/README-v2.md`. |
-| `tools/` | Checks: `t1.py` (opens every screen, fails on page errors), `smoke-today.py` (Today must scroll and its buttons must click), `check-fonts.py` (every font used is bundled), `ux.py` (scripted journeys), `srv.sh` (local server on :8811). |
+| `web/wbw/` | Word-by-word packs, one per surah (`s001.js`…`s114.js`), loaded only when an ayah sheet opens. Grammar from the Quranic Arabic Corpus 0.4 (GPL, credit and link to corpus.quran.com required), English meanings and transliteration from Quran.com word by word. Notices in `web/wbw/NOTICE.md`. Rebuild with `python3 -I tools/build-wbw.py <qul-folder> web`. |
+| `tools/` | Checks: `wbw-check.js` (word-by-word in the ayah sheet), `t1.py` (opens every screen, fails on page errors), `smoke-today.py` (Today must scroll and its buttons must click), `check-fonts.py` (every font used is bundled), `ux.py` (scripted journeys), `srv.sh` (local server on :8811). |
 
 ## Run locally
 
