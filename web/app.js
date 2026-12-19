@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.87.0';
+  const APP_VER=window.ATHAR_VER='2.88.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.87.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.88.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3905,3 +3905,21 @@ SUNNAHS.push(
  ['sick',L('الدعاء للمريض بالشفاء','Praying for the sick person’s recovery'),L('الموسوعة الفقهية: آداب زيارة المريض','Fiqh Encyclopedia: visiting the sick'),DF+'1897'],
  ['sick',L('تخفيف الجلوس عند المريض','Keeping the visit short'),L('الموسوعة الفقهية — حُكي الإجماع','Fiqh Encyclopedia — consensus reported'),DF+'1897']);
 Object.assign(SCAT,{wudu:L('الوضوء والسواك','Wudu and siwak'),dress:L('اللباس','Dress'),travel:L('السفر','Travel'),sick:L('عيادة المريض','Visiting the sick')});
+
+/* ═════════ v2.88 — Dorar sunnahs batch 4: Jumu'ah, drinking, gatherings, fitra ═════════ */
+SUNNAHS.push(
+ ['jumua',L('الغسل يوم الجمعة','The Friday ghusl'),L('الموسوعة الفقهية — باتفاق المذاهب الأربعة','Fiqh Encyclopedia — agreed by the four schools'),DF+'1675'],
+ ['jumua',L('الطيب والسواك يوم الجمعة','Perfume and siwak on Friday'),L('حديث أبي سعيد — البخاري','Hadith of Abu Sa‘id — al-Bukhari'),DF+'1683'],
+ ['jumua',L('قراءة سورة الكهف يوم الجمعة','Reading Surat al-Kahf on Friday'),L('أبو سعيد الخدري — صحّحه الألباني، صحيح الجامع (6470)','Abu Sa‘id al-Khudri — graded sahih by al-Albani, Sahih al-Jami‘ (6470)'),DH+'146478'],
+ ['jumua',L('الإكثار من الصلاة على النبي ﷺ يوم الجمعة وليلتها','Sending much salawat on the Prophet ﷺ on Friday and its night'),L('حديثا أبي أمامة وأنس','Hadiths of Abu Umama and Anas'),DA+'818'],
+ ['jumua',L('عدم التفريق بين اثنين والإنصات للخطبة','Not pushing between two people; listening to the khutbah'),L('حديث سلمان — البخاري (883)','Hadith of Salman — al-Bukhari (883)'),DF+'1683'],
+ ['drink',L('الشرب على ثلاثة أنفاس خارج الإناء','Drinking in three breaths, breathing outside the cup'),L('أنس — البخاري (5631)، مسلم (2028)','Anas — al-Bukhari (5631), Muslim (2028)'),DA+'2372'],
+ ['drink',L('عدم التنفس في الإناء ولا النفخ فيه','Not breathing or blowing into the cup'),L('أبو قتادة — البخاري (153)','Abu Qatada — al-Bukhari (153)'),DA+'2374'],
+ ['drink',L('التسمية عند الشرب والحمد بعده','Bismillah before drinking, al-hamdu lillah after'),L('أبو هريرة — صحّحه الألباني، السلسلة الصحيحة (1277)','Abu Hurayra — graded sahih by al-Albani, al-Silsila al-Sahiha (1277)'),DH+'124101'],
+ ['gather',L('كفارة المجلس: «سبحانك اللهم وبحمدك، لا إله إلا أنت، أستغفرك وأتوب إليك»','Closing a gathering: “Subhanaka Allahumma wa bihamdik, la ilaha illa ant, astaghfiruka wa atubu ilayk”'),L('حديث عائشة؛ وأبي هريرة — صحيح الترمذي (3433)','Hadiths of ‘A’isha; Abu Hurayra — Sahih al-Tirmidhi (3433)'),DA+'1445'],
+ ['gather',L('ألا يقيم أحدًا من مجلسه ولا يجلس بين اثنين إلا بإذنهما','Not making someone leave their seat or sitting between two without their leave'),L('موسوعة الآداب: آداب المجلس','Encyclopedia of Etiquette: gatherings'),DA+'157'],
+ ['fitra',L('قص الشارب','Trimming the moustache'),L('أبو هريرة — البخاري (5891)، مسلم','Abu Hurayra — al-Bukhari (5891), Muslim'),DF+'195'],
+ ['fitra',L('تقليم الأظفار ونتف الإبط وحلق العانة','Clipping nails, removing underarm and pubic hair'),L('خصال الفطرة — البخاري (5891)','The fitra — al-Bukhari (5891)'),'https://dorar.net/h/kDSAkkwt/osoul'],
+ ['fitra',L('ألا يُترك ذلك أكثر من أربعين ليلة','Not leaving these more than forty nights'),L('حديث أنس — مسلم (258)','Hadith of Anas — Muslim (258)'),DH+'142324'],
+ ['fitra',L('غسل البراجم (عُقَد الأصابع)','Washing the finger joints'),L('حديث عائشة — مسلم (261)','Hadith of ‘A’isha — Muslim (261)'),DF+'205']);
+Object.assign(SCAT,{jumua:L('يوم الجمعة','Friday'),drink:L('الشرب','Drinking'),gather:L('المجالس','Gatherings'),fitra:L('سنن الفطرة','The fitra')});
