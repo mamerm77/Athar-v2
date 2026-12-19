@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.84.0';
+  const APP_VER=window.ATHAR_VER='2.85.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.84.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.85.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3819,3 +3819,40 @@ function wideApply(){ document.body.classList.toggle('two-up',!!S.twoUp&&innerWi
 addEventListener('resize',wideApply); setTimeout(wideApply,500);
 SCREENS.readprefs=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('عرض القراءة','Reading display'))}<div class="card"><label class="between" style="min-height:52px"><span><b>${L('عمودان على الشاشات العريضة','Two columns on wide screens')}</b><div class="note">${L('للوحي وWindows بالعرض. مطفأ افتراضيًا.','For tablets and Windows in landscape. Off by default.')}</div></span><input type="checkbox" data-tu ${S.twoUp?'checked':''} style="width:24px;height:24px;accent-color:var(--accent)"></label></div></div>`; $('[data-tu]',el).onchange=e=>{ S.twoUp=e.target.checked; save(); wideApply(); }; };
 P280.push(['history','book',L('سجل القراءة','Reading history')],['readprefs','book',L('عرض القراءة على الشاشات العريضة','Reading on wide screens')],['rakah','star',L('عدّاد الركعات','Rak‘ah counter')],['qadasalah','calendar',L('صلوات القضاء','Prayers to make up')],['fasting','calendar',L('متتبّع الصيام','Fasting tracker')],['goals','star',L('أهدافي اليومية','My daily goals')]);
+
+/* ═════════ v2.85 — Sunnahs from Dorar al-Saniyya (each item links to its Dorar page; draft pending scholar review) ═════════ */
+const DA='https://dorar.net/aadab/', DF='https://dorar.net/feqhia/', DH='https://dorar.net/hadith/sharh/';
+const SUNNAHS=[
+ ['sleep',L('الوضوء قبل النوم','Wudu before sleeping'),L('حديث البراء بن عازب','Hadith of al-Bara’ ibn ‘Azib'),DA+'1969'],
+ ['sleep',L('الاضطجاع على الشق الأيمن','Lying on the right side'),L('حديث البراء بن عازب','Hadith of al-Bara’ ibn ‘Azib'),DA+'1969'],
+ ['sleep',L('الإتيان بأذكار النوم الثابتة','Saying the authentic bedtime adhkar'),L('موسوعة الآداب: آداب النوم','Encyclopedia of Etiquette: sleep'),DA+'1977'],
+ ['sleep',L('الذكر إذا استيقظ من الليل','Dhikr on waking in the night'),L('حديث عبادة بن الصامت','Hadith of ‘Ubada ibn al-Samit'),DA+'1979'],
+ ['sleep',L('ذكر الله عند الاستيقاظ','Remembering Allah on waking'),L('موسوعة الآداب: آداب الاستيقاظ','Encyclopedia of Etiquette: waking'),DA+'2008'],
+ ['sleep',L('مسح الوجه وقراءة أواخر آل عمران عند الاستيقاظ ليلًا','Wiping the face and reading the end of Al ‘Imran on waking at night'),L('موسوعة الآداب: آداب الاستيقاظ','Encyclopedia of Etiquette: waking'),DA+'2008'],
+ ['food',L('التسمية قبل الأكل','Saying Bismillah before eating'),L('حديث عمر بن أبي سلمة','Hadith of ‘Umar ibn Abi Salama'),DA+'2319'],
+ ['food',L('قول «بسم الله أوله وآخره» إذا نسي التسمية','Saying “Bismillah at its start and end” if one forgot'),L('موسوعة الآداب: آداب الطعام','Encyclopedia of Etiquette: food'),DA+'2314'],
+ ['food',L('الأكل باليمين','Eating with the right hand'),L('حديث عمر بن أبي سلمة وابن عمر','Hadiths of ‘Umar ibn Abi Salama and Ibn ‘Umar'),DA+'2325'],
+ ['food',L('الأكل مما يليك','Eating from what is nearest you'),L('حديث عمر بن أبي سلمة','Hadith of ‘Umar ibn Abi Salama'),DH+'14361'],
+ ['food',L('ترك الاتكاء أثناء الأكل','Not reclining while eating'),L('موسوعة الآداب: آداب الطعام','Encyclopedia of Etiquette: food'),DA+'2314'],
+ ['food',L('الأكل بثلاث أصابع','Eating with three fingers'),L('موسوعة الآداب: آداب الطعام','Encyclopedia of Etiquette: food'),DA+'2314'],
+ ['food',L('ترك الإسراف في الأكل والشرب','Avoiding excess in food and drink'),L('حديث عبد الله بن عمرو','Hadith of ‘Abdullah ibn ‘Amr'),DA+'2353'],
+ ['mosque',L('المشي إلى المسجد متوضئًا بسكينة ووقار','Walking to the mosque in wudu, calmly'),L('الموسوعة الفقهية: آداب المشي إلى المسجد','Fiqh Encyclopedia: walking to the mosque'),DF+'1331'],
+ ['mosque',L('تقديم الرجل اليمنى وقول ذكر دخول المسجد','Entering with the right foot and saying the entry dhikr'),L('حديث عائشة في التيمّن','Hadith of ‘A’isha on preferring the right'),DA+'622'],
+ ['mosque',L('صلاة ركعتين تحية المسجد قبل الجلوس','Two rak‘ahs greeting the mosque before sitting'),L('حديث أبي قتادة — صحيح مسلم','Hadith of Abu Qatada — Sahih Muslim'),DH+'25761'],
+ ['mosque',L('التبكير إلى الجمعة والطيب والسواك ولبس أجمل الثياب','Going early to Jumu‘ah, with perfume, siwak and best clothes'),L('موسوعة الآداب: آداب الجمعة','Encyclopedia of Etiquette: Jumu‘ah'),'https://dorar.net/aadab'],
+ ['prayer',L('صلاة الضحى','The Duha prayer'),L('حديث أبي الدرداء — صحيح مسلم (722)','Hadith of Abu al-Darda’ — Sahih Muslim (722)'),DF+'1261'],
+ ['prayer',L('الوتر أول الليل لمن خاف ألا يقوم آخره','Witr early in the night for one who fears not waking'),L('حديث جابر بن عبد الله','Hadith of Jabir ibn ‘Abdullah'),DF+'1241'],
+ ['prayer',L('افتتاح قيام الليل بركعتين خفيفتين','Opening night prayer with two light rak‘ahs'),L('موسوعة الآداب: قيام الليل','Encyclopedia of Etiquette: night prayer'),'https://dorar.net/aadab'],
+ ['prayer',L('السواك عند القيام لصلاة الليل','Siwak on rising for night prayer'),L('موسوعة الآداب: قيام الليل','Encyclopedia of Etiquette: night prayer'),'https://dorar.net/aadab'],
+ ['fast',L('صيام ثلاثة أيام من كل شهر','Fasting three days each month'),L('حديث أبي الدرداء — صحيح مسلم (722)','Hadith of Abu al-Darda’ — Sahih Muslim (722)'),DF+'1261'],
+ ['fast',L('السحور وتأخيره، وأن يكون على تمر','Suhur, delaying it, and having dates'),L('موسوعة الآداب: آداب الصيام','Encyclopedia of Etiquette: fasting'),DA+'861'],
+ ['fast',L('قول «إني صائم» لمن سابّه أو قاتله','Saying “I am fasting” to one who insults or fights you'),L('موسوعة الآداب: آداب الصيام','Encyclopedia of Etiquette: fasting'),DA+'861']];
+const SCAT={sleep:L('النوم والاستيقاظ','Sleep and waking'),food:L('الطعام','Food'),mosque:L('المسجد والجمعة','Mosque and Jumu‘ah'),prayer:L('الصلاة','Prayer'),fast:L('الصيام','Fasting')};
+const sunnahToday=()=>SUNNAHS[Math.floor(Date.now()/864e5)%SUNNAHS.length];
+SCREENS.sunnahs=el=>{ const d=S.sunDone=S.sunDone||{}, k=dayKey(), td=d[k]=d[k]||{}, t=sunnahToday();
+  el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('السنن','Sunnahs'),L(`${num(SUNNAHS.length)} سنة موثّقة من الدرر السنية`,`${SUNNAHS.length} sunnahs sourced from Dorar al-Saniyya`))}
+   <div class="card" style="border-inline-start:5px solid var(--accent)"><div class="eyebrow">${L('سنة اليوم','Sunnah of the day')}</div><b style="font-size:18px;display:block;margin:6px 0">${t[1]}</b><div class="note">${t[2]} · <a href="${t[3]}" target="_blank" rel="noopener">${L('الدليل في الدرر السنية','Evidence on Dorar')}</a></div></div>
+   ${Object.keys(SCAT).map(c=>`<div class="eyebrow" style="margin:16px 4px 6px">${SCAT[c]}</div>`+SUNNAHS.map((x,i)=>[x,i]).filter(([x])=>x[0]===c).map(([x,i])=>`<div class="card between" style="gap:10px"><div><b>${x[1]}</b><div class="note">${x[2]} · <a href="${x[3]}" target="_blank" rel="noopener">${L('الدليل','Evidence')}</a></div></div><input type="checkbox" data-sd="${i}" ${td[i]?'checked':''} aria-label="${L('فعلتها اليوم','Done today')}" style="width:24px;height:24px;flex:none;accent-color:var(--accent)"></div>`).join('')).join('')}
+   <p class="note">${L('المصدر: الدرر السنية (موسوعة الآداب الشرعية، الموسوعة الفقهية، الموسوعة الحديثية). كل سنة مرتبطة بصفحة دليلها. مسودة بانتظار مراجعة عالم. علامة «فعلتها اليوم» خاصة بجهازك.','Source: Dorar al-Saniyya (Encyclopedia of Islamic Etiquette, Fiqh Encyclopedia, Hadith Encyclopedia). Each sunnah links to its evidence page. Draft pending scholar review. “Done today” stays on your device.')}</p></div>`;
+  el.querySelectorAll('[data-sd]').forEach(c=>c.onchange=()=>{ td[c.dataset.sd]=c.checked?1:0; save(); }); };
+P280.unshift(['sunnahs','star',L('السنن (الدرر السنية)','Sunnahs (Dorar al-Saniyya)')]);
