@@ -2285,7 +2285,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.85.0';
+  const APP_VER=window.ATHAR_VER='2.86.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -3589,7 +3589,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.85.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.86.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3856,3 +3856,32 @@ SCREENS.sunnahs=el=>{ const d=S.sunDone=S.sunDone||{}, k=dayKey(), td=d[k]=d[k]|
    <p class="note">${L('المصدر: الدرر السنية (موسوعة الآداب الشرعية، الموسوعة الفقهية، الموسوعة الحديثية). كل سنة مرتبطة بصفحة دليلها. مسودة بانتظار مراجعة عالم. علامة «فعلتها اليوم» خاصة بجهازك.','Source: Dorar al-Saniyya (Encyclopedia of Islamic Etiquette, Fiqh Encyclopedia, Hadith Encyclopedia). Each sunnah links to its evidence page. Draft pending scholar review. “Done today” stays on your device.')}</p></div>`;
   el.querySelectorAll('[data-sd]').forEach(c=>c.onchange=()=>{ td[c.dataset.sd]=c.checked?1:0; save(); }); };
 P280.unshift(['sunnahs','star',L('السنن (الدرر السنية)','Sunnahs (Dorar al-Saniyya)')]);
+
+/* ═════════ v2.86 — more Dorar-sourced sunnahs + du'as by mood (texts copied from Dorar pages, each linked) ═════════ */
+SUNNAHS.push(
+ ['social',L('إلقاء السلام على من عرفت ومن لم تعرف','Greeting with salam those you know and those you don’t'),L('صحيح مسلم (54)','Sahih Muslim (54)'),DA+'1251'],
+ ['social',L('المصافحة عند اللقاء','Shaking hands on meeting'),L('حديث عبد الله بن هشام؛ وأنس — البخاري (6263)','Hadiths of ‘Abdullah ibn Hisham; Anas — al-Bukhari (6263)'),DA+'1286'],
+ ['social',L('قول «الحمد لله» عند العطاس','Saying “al-hamdu lillah” on sneezing'),L('حديث أبي أيوب — الترمذي (2741)','Hadith of Abu Ayyub — al-Tirmidhi (2741)'),DH+'110321'],
+ ['social',L('تشميت العاطس إذا حمد الله: «يرحمك الله»','Replying “yarhamuk Allah” to one who sneezes and praises Allah'),L('موسوعة الآداب: آداب العطاس','Encyclopedia of Etiquette: sneezing'),DA+'2400'],
+ ['social',L('ردّ التثاؤب ما استطاع','Holding back a yawn as far as one can'),L('حديث أبي هريرة — البخاري (6226)','Hadith of Abu Hurayra — al-Bukhari (6226)'),'https://dorar.net/h/LemmHRBe?sims=1'],
+ ['social',L('عدم رفع الصوت بالتثاؤب','Not yawning aloud'),L('موسوعة الآداب: آداب التثاؤب','Encyclopedia of Etiquette: yawning'),DA+'2413'],
+ ['wc',L('ذكر دخول الخلاء: «اللهم إني أعوذ بك من الخبث والخبائث»','Entering the toilet: “Allahumma inni a‘udhu bika min al-khubuthi wal-khaba’ith”'),L('حديث أنس — البخاري','Hadith of Anas — al-Bukhari'),DF+'93'],
+ ['wc',L('ذكر الخروج من الخلاء','The dhikr on leaving the toilet'),L('حديث عائشة','Hadith of ‘A’isha'),DF+'93'],
+ ['wc',L('تقديم اليسرى عند الدخول واليمنى عند الخروج','Left foot in, right foot out'),L('الموسوعة الفقهية — باتفاق المذاهب الأربعة','Fiqh Encyclopedia — agreed by the four schools'),DF+'95'],
+ ['wc',L('الاستتار والابتعاد عن أعين الناس','Keeping out of people’s sight'),L('الموسوعة الفقهية','Fiqh Encyclopedia'),DF+'97']);
+Object.assign(SCAT,{social:L('السلام والعطاس','Greeting and sneezing'),wc:L('قضاء الحاجة','The toilet')});
+/* du'as by mood — wording exactly as shown on the linked Dorar page */
+const MOODS=[
+ ['karb',L('في الكرب والشدة','In distress'),[
+   ['لا إلَهَ إلَّا اللهُ العَظيمُ الحَليمُ، لا إلَهَ إلَّا اللهُ رَبُّ العَرشِ العَظيمِ، لا إلَهَ إلَّا اللهُ رَبُّ السَّمَواتِ ورَبُّ الأرضِ، ورَبُّ العَرشِ الكَريمِ',L('ابن عباس — البخاري (6346)، مسلم','Ibn ‘Abbas — al-Bukhari (6346), Muslim'),DH+'6113'],
+   ['اللَّهُ اللَّهُ ربِّي لا أشرِكُ بِهِ شيئًا',L('أسماء بنت عميس — صحّحه الألباني، صحيح أبي داود (1525)','Asma’ bint ‘Umays — graded sahih by al-Albani, Sahih Abi Dawud (1525)'),DH+'111645'],
+   ['اللَّهمَّ رحمتَك أَرجو فلا تَكِلني إلى نَفسِي طرفةَ عينٍ، وأصلِح لي شَأني كلَّه لا إلَه إلَّا أنتَ',L('أبو بكرة — الألباني، صحيح أبي داود','Abu Bakra — al-Albani, Sahih Abi Dawud'),DH+'30079']]],
+ ['hamm',L('في الهم والحزن والقلق','In worry, grief and anxiety'),[
+   ['اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والجبن والبخل، وضلع الدين وغلبة الرجال',L('أنس — البخاري (6369)، مسلم (2706)','Anas — al-Bukhari (6369), Muslim (2706)'),'https://dorar.net/h/CyRdyVqM/osoul'],
+   ['يا حَيُّ يا قَيُّومُ برَحمَتِكَ أستَغيثُ',L('انظر الحكم عليه في الدرر السنية','See its grading on Dorar'),'https://dorar.net/h/OhvRDxsT']]],
+ ['sneeze',L('عند العطاس','On sneezing'),[
+   ['الحمدُ للهِ على كلِّ حالٍ — ويقول له أخوه: يرحمُكَ اللهُ — ويردّ: يَهْدِيكمُ اللهُ ويُصْلِحُ بالَكم',L('أبو أيوب — الترمذي (2741)','Abu Ayyub — al-Tirmidhi (2741)'),DH+'110321']]]];
+SCREENS.moods=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('أدعية حسب الحال','Du‘as for how you feel'),L('من الدرر السنية','From Dorar al-Saniyya'))}
+   ${MOODS.map(([id,n,arr])=>`<div class="eyebrow" style="margin:16px 4px 6px">${n}</div>`+arr.map(([t,src,u])=>`<div class="card"><p class="ar" style="font-size:21px;line-height:2;text-align:center">${t}</p><div class="note" style="text-align:center">${src} · <a href="${u}" target="_blank" rel="noopener">${L('المصدر','Source')}</a></div></div>`).join('')).join('')}
+   <p class="note">${L('النصوص منقولة كما تظهر في الصفحة المرتبطة على الدرر السنية. مسودة بانتظار مراجعة عالم.','Texts copied as they appear on the linked Dorar page. Draft pending scholar review.')}</p></div>`; };
+P280.unshift(['moods','heart',L('أدعية حسب الحال (الدرر السنية)','Du‘as for how you feel (Dorar)')]);
