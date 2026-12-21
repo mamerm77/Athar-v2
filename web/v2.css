@@ -858,3 +858,4 @@ body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom
 .br-tile.loaded .br-img{opacity:1}
 .br-foot{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .br-cur{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accent);color:var(--accentInk)}
+[data-prayer-note]{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
