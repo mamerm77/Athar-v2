@@ -464,6 +464,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .trk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}
 .trk-n{font-family:var(--display);font-size:40px;line-height:1}.trk-n span{font-size:18px;opacity:.6}
 .trk-bar{height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-bottom:8px}.trk-bar i{display:block;height:100%;background:var(--accent);transition:width .45s ease}
+.trk-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:2px 2px 8px;font-variant-numeric:tabular-nums}
+.trk-mercy{padding:8px 10px;border-radius:12px;background:var(--soft);border-inline-start:3px solid var(--accent);margin:2px 0 8px}
+.trk-mercy-t{font-size:13px;font-weight:700;line-height:1.35;margin-bottom:2px}
+.trk-rak{font-size:11.5px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .trk-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);transition:opacity .35s ease,background .35s ease}
 .trk-row.later{opacity:.55}.trk-row.now{background:var(--soft);border-radius:12px}
 .trk-main{flex:1;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 6px;text-align:start}
