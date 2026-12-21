@@ -42,6 +42,7 @@ function isImmutableAsset(pathname) {
   return (
     pathname.includes('/mushaf/') ||
     pathname.includes('/mushaf-warsh/') ||
+    pathname.includes('/packs/hafs-printed/') ||
     pathname.includes('/icons/') ||
     pathname.includes('/fonts/') ||
     /\/tafsir-.*\.js$/.test(pathname) ||
