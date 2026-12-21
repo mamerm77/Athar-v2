@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build check: every font family the app names must have an @font-face in the bundled CSS."""
-import re,glob,sys
-W='/home/claude/v2/www/'
+import re,glob,sys,os
+W=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'web')+os.sep
 faces=set(re.findall(r"font-family:'([^']+)'",''.join(open(f).read() for f in [W+'fonts-local.css',W+'v2.css'] )))
 used=set()
 for f in glob.glob(W+'*.js')+glob.glob(W+'*.css'):

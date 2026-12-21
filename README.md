@@ -1,4 +1,4 @@
-# ATHAR | أثر — v2
+# ATHAR | أثر — v2.95.0
 
 A Qur'an, prayer and dhikr companion: local-first, guest mode by default, no sacred figures.
 Religious content is marked as a draft pending review by a qualified scholar; Qur'an text comes only from the verified data in `web/quran-data.js` (Tanzil).

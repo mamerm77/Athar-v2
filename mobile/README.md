@@ -1,4 +1,4 @@
-# ATHAR (أثر) — iOS and Android app
+# ATHAR (أثر) — iOS and Android app — v2.95.0
 
 The mobile app wraps the ATHAR web app with Capacitor 8 and adds native features:
 

@@ -6,6 +6,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select{font:inherit;color:inherit}
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.ring:focus-visible{border-radius:50%;outline-offset:4px}
 .ar{font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl}
 .q{font-family:'Amiri Quran','Amiri',serif;direction:rtl}
 .disp{font-family:var(--display);font-weight:var(--dw)}
@@ -130,6 +131,20 @@ html[dir=rtl] .drawer{right:auto;left:16px}
 .mp-top,.mp-bot{position:fixed;z-index:12;left:0;right:0;transition:transform .3s,opacity .3s}
 .mp-top{top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}
 .mp-bot{bottom:calc(22px + env(safe-area-inset-bottom));left:12px;right:12px;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);box-shadow:0 12px 30px -14px rgba(0,0,0,.5)}
+/* Brief 019: Audio mini-player */
+#athar-mp{position:fixed;z-index:18;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;border-radius:20px;background:var(--cardSolid,var(--bg));color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 44px -16px rgba(0,0,0,.5);padding:10px 12px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(12px)}
+#athar-mp .amp-row{display:flex;align-items:center;gap:8px;min-width:0}
+#athar-mp .amp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#athar-mp .amp-ref{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#athar-mp .amp-ctrl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#athar-mp .amp-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+#athar-mp .amp-btn.on,#athar-mp .amp-btn.pri{background:var(--accent);color:var(--accentInk);border-color:transparent}
+#athar-mp .amp-rc{flex:1;min-width:110px;max-width:220px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;padding:0 10px}
+#athar-mp .amp-err{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);font-size:12px}
+body.has-mp #app .scr{padding-bottom:calc(270px + env(safe-area-inset-bottom))!important}
+.ayah .mp-playing,.card.mp-playing{background:color-mix(in srgb,var(--accent) 18%,transparent)!important;border-color:var(--accent)!important;border-radius:8px;transition:background .2s}
+body.has-mp.mp-in-reader .mp-bot{display:none}
+body.has-mp.mp-in-printed #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom))}
 .mp-scrub{position:fixed;z-index:12;left:24px;right:24px;bottom:calc(90px + env(safe-area-inset-bottom));transition:opacity .3s}
 .mp-scrub input{width:100%;direction:rtl;accent-color:var(--accent)}
 .chrome-off .mp-top{transform:translateY(-110%);opacity:0}
@@ -141,6 +156,12 @@ html[dir=rtl] .drawer{right:auto;left:16px}
 .ayah span.a.sel{background:var(--soft)}
 .mark{display:inline-grid;place-items:center;width:1.25em;height:1.25em;font-size:.72em;margin:0 .15em;color:var(--accent);position:relative;font-family:'Amiri',serif}
 .mark::before{content:'';position:absolute;inset:0;border:1.5px solid var(--accent);border-radius:50%;opacity:.7}
+.bm-btn.on svg{fill:currentColor}
+.bm-mark{cursor:pointer;background:none;border:none;padding:0;vertical-align:middle}
+.bm-mark.on{background:var(--accent);color:var(--accentInk);border-radius:50%}
+.bm-mark.on::before{opacity:1}
+.bm-row .bm-nav{display:flex;align-items:center;gap:12px;text-align:start;background:none;border:none;color:inherit;padding:0;cursor:pointer}
+.bm-row .bm-rm{width:36px;height:36px;min-width:36px;min-height:36px;flex-shrink:0}
 .cartouche{display:flex;align-items:center;justify-content:center;height:46px;margin:6px 0 12px;border:1.5px solid var(--accent);border-radius:999px;font-family:'Amiri',serif;font-weight:700;font-size:20px;color:var(--accent);background:var(--soft)}
 .basmala{text-align:center;font-family:'Amiri Quran','Amiri',serif;font-size:24px;margin:4px 0 10px}
 
@@ -390,10 +411,10 @@ body{font-family:var(--uifont,var(--body,'Manrope')),system-ui,sans-serif;font-w
 /* U2: printed pages always keep their proportions; while the bars show, the page sits between them */
 .fill .mp-page img,.mp-page img{object-fit:contain!important}
 [data-root]:not(.chrome-off) .mp-page{top:calc(env(safe-area-inset-top) + 66px)!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transition:top .22s,bottom .22s}
-/* U3: light themes over the mosque scene — headings read light-on-scene, cards become solid paper */
-body.lighttheme.scenebg .title h1,body.lighttheme.scenebg .title .sub,body.lighttheme.scenebg .title p,body.lighttheme.scenebg .scr>.eyebrow,body.lighttheme.scenebg .scr>p.note{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-body.lighttheme.scenebg .card,body.lighttheme.scenebg .li,body.lighttheme.scenebg .tile,body.lighttheme.scenebg .seg,body.lighttheme.scenebg .chip,body.lighttheme.scenebg .field{background:var(--cardSolid,#fffaf0)!important;opacity:1}
-body.lighttheme.scenebg .card .note,body.lighttheme.scenebg .card .mut,body.lighttheme.scenebg .li .mut{color:color-mix(in srgb,var(--ink) 72%,transparent)!important}
+/* U3: light themes — headings and cards use theme paper + ink */
+body.lighttheme.scenebg .title h1,body.lighttheme.scenebg .title .sub,body.lighttheme.scenebg .title p,body.lighttheme.scenebg .scr>.eyebrow,body.lighttheme.scenebg .scr>p.note{color:var(--ink)!important;text-shadow:none!important}
+body.lighttheme.scenebg .card,body.lighttheme.scenebg .li,body.lighttheme.scenebg .tile,body.lighttheme.scenebg .seg,body.lighttheme.scenebg .chip,body.lighttheme.scenebg .field{background:var(--cardSolid,#fffaf0)!important;color:var(--ink)!important;opacity:1}
+body.lighttheme.scenebg .card .note,body.lighttheme.scenebg .card .mut,body.lighttheme.scenebg .li .mut{color:var(--ink2,var(--ink))!important}
 [dir=rtl] .scene .moonw{left:14%!important;right:auto!important}
 .hero.living.full .in{padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))!important}
 /* U17: themed native controls */
@@ -563,7 +584,8 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 .flash{animation:flashBg 1.8s ease}
 @keyframes flashBg{0%,60%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
 /* v2.80 */
-.asbtn{position:fixed;inset-inline-end:16px;bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:40;width:48px;height:48px;border-radius:50%;background:var(--card,#223);color:var(--ink);border:1px solid var(--line);font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.asbtn{position:fixed;inset-inline-end:16px;bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:11;width:44px;height:44px;border-radius:50%;background:var(--card,#223);color:var(--ink);border:1px solid var(--line);font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+body:has(#layer .sheet) .asbtn,body:has(dialog[open]) .asbtn{display:none!important}
 .asbtn.on{background:var(--accent);color:#1b1408}
 .cmpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 .stbars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:140px;align-items:end}
@@ -591,3 +613,108 @@ body.two-up .scr .ayahs,body.two-up .scr [data-ayahs]{column-count:2;column-gap:
 .qline span[data-qw]{cursor:pointer;border-radius:4px}.qline .qhl{background:rgba(201,162,39,.35)}
 .qsur{justify-content:center;border:2px solid #b8963e;border-radius:10px;margin:6px 0;padding:4px;font-weight:700;font-size:18px;color:#7a5c12;background:#f6ecd0}
 .qbas{justify-content:center;display:flex;font-size:22px}
+/* Unified Mushaf Reader Shell (Step 1) */
+.mushaf-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.mushaf-shell-header,
+.mushaf-shell-footer {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 12;
+}
+
+.mushaf-shell.chrome-hidden .mushaf-shell-header {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+.mushaf-shell.chrome-hidden .mushaf-shell-footer {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.mushaf-shell-canvas {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+}
+
+/* Horizon 1 A11y + P1 Desktop max-width + Reduced motion */
+@media (min-width: 1024px) {
+  #app {
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* P1: Preserve printed Mushaf aspect ratio for SVG pages (Warsh / Shu'bah / Coloured) */
+.mp-page svg,
+.fill .mp-page svg {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block;
+  margin: auto;
+}
+
+/* Utility: ensure .hidden works everywhere in plain CSS (no Tailwind) */
+.hidden {
+  display: none !important;
+}
+
+/* Audit P0: Light theme & High Contrast rendered surface guards */
+body.lighttheme .card,
+body.lighttheme .scr,
+body.lighttheme .li,
+body.lighttheme .tile,
+body.lighttheme .hero.living,
+body.lighttheme .hero.living .in {
+  color: var(--ink, #141824);
+}
+body.lighttheme .hero.living,
+body.lighttheme .hero.living.full,
+body.lighttheme .pstrip {
+  background: var(--cardSolid, #FFFFFF) !important;
+  color: var(--ink, #141824) !important;
+}
+body.lighttheme .hero.living .scene,
+body.lighttheme .hero.living .img,
+body.lighttheme .hero.living .veil,
+body.lighttheme #bgscene,
+body.lighttheme #skiesBgCanvas,
+body.lighttheme #skiesFgCanvas {
+  display: none !important;
+}
+body.hc .scene,
+body.hc .hero .scene,
+body.hc .hero .img,
+body.hc .hero .veil,
+body.hc #bgscene,
+body.hc #bg,
+body.hc #skiesBgCanvas,
+body.hc #skiesFgCanvas {
+  display: none !important;
+}

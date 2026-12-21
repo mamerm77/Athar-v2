@@ -1,7 +1,7 @@
 # Builds www/ for the iOS/Android app from the web build (../athar/index.html), reusing the desktop's offline assets.
 import subprocess, shutil, os
-D='/home/claude/athar-desktop'; M='/home/claude/athar-mobile'
-subprocess.run(['python3', D+'/prepare.py', '/home/claude/athar/index.html'], cwd=D, check=True)
+M=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(M); D=os.path.join(R,'desktop'); W=os.path.join(R,'web')
+subprocess.run(['python3', os.path.join(D,'prepare.py'), os.path.join(W,'index.html')], cwd=D, check=True)
 shutil.rmtree(M+'/www', ignore_errors=True); shutil.copytree(D+'/app', M+'/www')
 h=open(M+'/www/index.html',encoding='utf-8').read()
 shim=r'''<script>

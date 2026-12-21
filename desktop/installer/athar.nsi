@@ -1,19 +1,19 @@
 Unicode true
 !include "MUI2.nsh"
 Name "ATHAR"
-OutFile "/home/claude/ATHAR-Setup-2.79.0.exe"
+OutFile "ATHAR-Setup-2.95.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\ATHAR"
 InstallDirRegKey HKCU "Software\ATHAR" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "2.79.0.0"
+VIProductVersion "2.95.0.0"
 VIAddVersionKey "ProductName" "ATHAR"
 VIAddVersionKey "CompanyName" "Moh Amer"
 VIAddVersionKey "FileDescription" "ATHAR Setup"
-VIAddVersionKey "FileVersion" "2.79.0"
+VIAddVersionKey "FileVersion" "2.95.0"
 VIAddVersionKey "LegalCopyright" "Moh Amer"
-!define MUI_ICON "/home/claude/athar-desktop/build/icon.ico"
-!define MUI_UNICON "/home/claude/athar-desktop/build/icon.ico"
+!define MUI_ICON "..\build\icon.ico"
+!define MUI_UNICON "..\build\icon.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ATHAR.exe"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -34,7 +34,7 @@ Section "ATHAR" SecMain
   CreateShortcut "$SMPROGRAMS\ATHAR\Uninstall ATHAR.lnk" "$INSTDIR\Uninstall ATHAR.exe"
   CreateShortcut "$DESKTOP\ATHAR.lnk" "$INSTDIR\ATHAR.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "DisplayName" "ATHAR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "DisplayVersion" "2.79.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "DisplayVersion" "2.95.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "Publisher" "Moh Amer"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "DisplayIcon" "$INSTDIR\ATHAR.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATHAR" "UninstallString" '"$INSTDIR\Uninstall ATHAR.exe"'

@@ -1,36 +1,135 @@
 /* ATHAR v2: fresh mobile app (no 3D). Design: "Athar App v2" handoff. Data reused from v61 (verified sources). */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=t=>String(t??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const esc=t=>String(t??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const AR='٠١٢٣٤٥٦٧٨٩', arDig=()=>{ try{ return !!(window.__athar2?.S||JSON.parse(localStorage.getItem('athar.v2')||'{}')).arDigits; }catch(e){ return false; } }, arN=n=>arDig()?String(n).replace(/\d/g,d=>AR[d]):String(n);
 window.__arDig=arDig;
-const D=window.QURAN_DATA, H=window.HISN_DATA||[];
-/* دعاء ختم القرآن — the common wording printed in mushafs. No fixed wording is reported from the Prophet ﷺ for the khatm; the third paragraph is the hadith in Sahih Muslim. Draft pending scholar review. */
-const KHATM_I=H.findIndex(c=>c.k==='khatm')>=0?H.findIndex(c=>c.k==='khatm'):H.push({k:'khatm',ar:'دعاء ختم القرآن',en:'Du‘a on completing the Qur’an',note:{ar:'لم يثبت عن النبي ﷺ نص محدد لدعاء الختم؛ هذا الدعاء المشهور المطبوع في المصاحف، والفقرة الأخيرة حديث في صحيح مسلم. (مسودة بانتظار مراجعة عالم مؤهل)',en:'No fixed wording is reported from the Prophet ﷺ for completing the Qur’an. This is the well-known du‘a printed in mushafs; the last paragraph is a hadith in Sahih Muslim. (Draft pending scholar review)'},i:[
+/* ───────── lazy data loaders (Brief 022) ───────── */
+const _qKhatm={k:'khatm',ar:'دعاء ختم القرآن',en:'Du‘a on completing the Qur’an',note:{ar:'لم يثبت عن النبي ﷺ نص محدد لدعاء الختم؛ هذا الدعاء المشهور المطبوع في المصاحف، والفقرة الأخيرة حديث في صحيح مسلم. (مسودة بانتظار مراجعة عالم مؤهل)',en:'No fixed wording is reported from the Prophet ﷺ for completing the Qur’an. This is the well-known du‘a printed in mushafs; the last paragraph is a hadith in Sahih Muslim. (Draft pending scholar review)'},i:[
  ['اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ، وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً',1],
  ['اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لِي حُجَّةً يَا رَبَّ الْعَالَمِينَ',1],
- ['اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ',1]]})-1;
-const H_ORDER=()=>{ const o=H.map((_,i)=>i).filter(i=>i!==KHATM_I); o.splice(2,0,KHATM_I); return o; };
+ ['اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ',1]]};
+let D=window.QURAN_DATA||null, H=window.HISN_DATA||[];
+let AU=null, AUQ=[], AUBtn=null, AUon=null, alertT=[];
+let KHATM_I=H.findIndex(c=>c.k==='khatm');
+function _syncHisn(){ if(!window.HISN_DATA||!window.HISN_DATA.length) return; H=window.HISN_DATA; let i=H.findIndex(c=>c.k==='khatm'); if(i<0) i=H.push(_qKhatm)-1; KHATM_I=i; }
+if(H.length) _syncHisn();
+const H_ORDER=()=>{ const o=H.map((_,i)=>i).filter(i=>i!==KHATM_I); if(KHATM_I>=0) o.splice(Math.min(2,o.length),0,KHATM_I); return o; };
 
 /* ───────── state ───────── */
 const KEY='athar.v2';
-const DEF={preset:'fiveskies',theme:'fiveskies',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'cream',frame:'minimal',
-  lang:'en',loc:{lat:25.2048,lng:55.2708,city:'Dubai'},method:'Dubai',asrHanafi:false,reciter:'Alafasy_128kbps',page:1,last:null,fs:26,mode:'mushaf',tf:'muyassar',
-  ist:{total:0,day:{},goal:100},tas:{chain:0,step:0,n:0,log:{}},trk:{},bm:[],pbm:[],seenWelcome:false,riw:'H',pageW:1,hz:{mem:{},rev:{},mist:{},lvl:0},alerts:{},alertMin:0,audioDl:{}};
-let S; try{ S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S=structuredClone(DEF); }
+const BACKUP_V=2, APP_VER='2.95.0', IMPORT_MAX_BYTES=10*1024*1024, IMPORT_MAX_STR=100000, IMPORT_MAX_ARR=20000;
+const _BAD_KEYS=new Set(['__proto__','constructor','prototype']);
+const _isPlain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+function stripBadKeys(v,depth=0){
+  if(depth>20) return null;
+  if(typeof v==='string') return v.length>IMPORT_MAX_STR?v.slice(0,IMPORT_MAX_STR):v;
+  if(v===null||typeof v!=='object') return typeof v==='number'&&!Number.isFinite(v)?0:v;
+  if(Array.isArray(v)){ const len=Math.min(v.length,IMPORT_MAX_ARR), out=new Array(len); for(let i=0;i<len;i++) out[i]=stripBadKeys(v[i],depth+1); return out; }
+  if(!_isPlain(v)) return null;
+  const out={};
+  for(const k of Object.keys(v)){ if(_BAD_KEYS.has(k)) continue; const cv=stripBadKeys(v[k],depth+1); if(cv!==undefined) out[k]=cv; }
+  return out;
+}
+function migrateBackup(env){
+  if(!_isPlain(env)||env.src!=='athar-v2') throw new Error(T('ac_bad'));
+  const v=env.v;
+  if(v!==undefined&&(typeof v!=='number'||!Number.isInteger(v)||v<1)) throw new Error(T('ac_bad'));
+  if(v>BACKUP_V) throw new Error(S.lang==='ar'?'ملف النسخة الاحتياطية من إصدار أحدث غير مدعوم':'Backup is from a newer unsupported version');
+  if(!_isPlain(env.S)) throw new Error(T('ac_bad'));
+  return env.S;
+}
+const DEF={preset:'fiveskies',theme:'fiveskies',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'cream',frame:'minimal',uiMode:'simple',
+  lang:(()=>{ const l=(navigator.language||'en').slice(0,2).toLowerCase(); return ['ar','ur','id'].includes(l)?l:'en'; })(),loc:{lat:25.2048,lng:55.2708,city:'Dubai'},locSet:false,method:'Dubai',asrHanafi:false,reciter:'Alafasy_128kbps',page:1,last:null,fs:26,mode:'mushaf',tf:'muyassar',
+  ist:{total:0,day:{},goal:100},tas:{chain:0,step:0,n:0,log:{}},trk:{},bm:[],pbm:[],ubm:[],seenWelcome:false,riw:'H',pageW:1,hz:{mem:{},rev:{},mist:{},lvl:0},alerts:{},alertMin:0,audioDl:{}};
+let S; try{ const _raw=JSON.parse(localStorage.getItem(KEY)||'{}'); S=Object.assign(structuredClone(DEF),_isPlain(_raw)?stripBadKeys(_raw):{}); if(_raw&&_raw.loc&&isFinite(_raw.loc.lat)&&isFinite(_raw.loc.lng)&&typeof _raw.locSet!=='boolean') S.locSet=true; }catch(e){ S=structuredClone(DEF); }
 /* deep-validate saved state: any field with the wrong type goes back to its default (a bad import or old version can't blank a screen) */
 function fixState(s){ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
   for(const k in DEF){ const d=DEF[k], v=s[k];
     if(Array.isArray(d)){ if(!Array.isArray(v)) s[k]=structuredClone(d); }
     else if(isObj(d)){ if(!isObj(v)) s[k]=structuredClone(d); else for(const j in d){ const dj=d[j], vj=v[j]; if(dj!==null&&(typeof vj!==typeof dj||Array.isArray(dj)!==Array.isArray(vj)||(isObj(dj)&&!isObj(vj)))) v[j]=structuredClone(dj); } }
     else if(d!==null&&typeof v!==typeof d) s[k]=d; }
+  /* enums */
+  if(!['ar','ur','id','en'].includes(s.lang)) s.lang=DEF.lang;
+  if(!['simple','pro'].includes(s.uiMode)) s.uiMode=DEF.uiMode;
+  if(!['mushaf','text'].includes(s.mode)) s.mode=DEF.mode;
+  if(!['H','W'].includes(s.riw)) s.riw=DEF.riw;
+  try{ if(Array.isArray(METHODS)&&!METHODS.includes(s.method)) s.method=DEF.method; }catch(_){}
+  try{ if(isObj(THEMES)&&!THEMES[s.theme]) s.theme=DEF.theme; }catch(_){}
+  try{ if(isObj(PRESETS)&&s.preset!=='custom'&&!PRESETS[s.preset]) s.preset=DEF.preset; }catch(_){}
+  try{ if(isObj(PAGE_COLORS)&&s.pageColor!=='auto'&&!PAGE_COLORS[s.pageColor]) s.pageColor=DEF.pageColor; }catch(_){}
+  ['art','frame','nav','tabs','home'].forEach(k=>{ if(typeof s[k]!=='string'||!s[k]||s[k].length>64) s[k]=DEF[k]; });
+  ['reciter','tf'].forEach(k=>{ if(typeof s[k]!=='string'||!s[k]||s[k].length>64) s[k]=DEF[k]; });
+  /* ranges */
   if(!(isFinite(s.loc.lat)&&isFinite(s.loc.lng)&&Math.abs(s.loc.lat)<=90&&Math.abs(s.loc.lng)<=180)) s.loc=structuredClone(DEF.loc);
+  if(typeof s.loc.city!=='string') s.loc.city=DEF.loc.city;
   if(!isFinite(s.ist.total)||s.ist.total<0) s.ist.total=0; if(!isFinite(s.ist.goal)||s.ist.goal<1) s.ist.goal=DEF.ist.goal;
+  if(!isObj(s.ist.day)) s.ist.day={};
+  if(!isFinite(s.tas.chain)||s.tas.chain<0) s.tas.chain=0;
+  if(!isFinite(s.tas.step)||s.tas.step<0) s.tas.step=0;
+  if(!isFinite(s.tas.n)||s.tas.n<0) s.tas.n=0;
+  if(!isObj(s.tas.log)) s.tas.log={};
+  s.dim=isFinite(+s.dim)?Math.max(0,Math.min(1,+s.dim)):DEF.dim;
+  s.alertMin=isFinite(+s.alertMin)?Math.max(0,Math.min(120,+s.alertMin)):0;
   s.page=Math.max(1,Math.min(604,parseInt(s.page)||1)); s.pageW=Math.max(1,Math.min(604,parseInt(s.pageW)||1)); s.fs=Math.max(16,Math.min(48,+s.fs||26));
-  s.bm=s.bm.filter(x=>Array.isArray(x)&&x[0]>=1&&x[0]<=114&&x[1]>=1); s.pbm=s.pbm.filter(x=>Number.isInteger(x)&&x>=1&&x<=604);
+  const validSV=(su,ay)=>{ if(!Number.isInteger(su)||!Number.isInteger(ay)||su<1||su>114||ay<1) return false; if(typeof D!=='undefined'&&Array.isArray(D)&&D[su-1]&&Array.isArray(D[su-1][4])) return ay<=D[su-1][4].length; return true; };
+  s.bm=s.bm.filter(x=>Array.isArray(x)&&validSV(x[0],x[1])); s.pbm=s.pbm.filter(x=>Number.isInteger(x)&&x>=1&&x<=604);
+  if(!Array.isArray(s.ubm)) s.ubm=[];
+  if(s.last!=null){ if(!isObj(s.last)||!validSV(s.last.s,s.last.v||1)) s.last=null; else if(s.last.page!=null&&(!Number.isInteger(s.last.page)||s.last.page<1||s.last.page>604)) delete s.last.page; }
+  if(s.pos!=null){ if(!isObj(s.pos)||!validSV(s.pos.s,s.pos.v||1)) s.pos=null; else if(isObj(s.pos.pages)){ const pg={}; for(const k of Object.keys(s.pos.pages)){ if(_BAD_KEYS.has(k)) continue; const pv=s.pos.pages[k]; if(Number.isInteger(pv)&&pv>=1&&pv<=604) pg[k]=pv; } s.pos.pages=pg; } else if(s.pos.pages!=null) s.pos.pages={}; }
+  if(s.qDef!=null&&(typeof s.qDef!=='string'||!s.qDef)) s.qDef='text';
+  /* nested collections */
+  if(s.journal!=null){ s.journal=Array.isArray(s.journal)?s.journal.filter(x=>isObj(x)):[]; }
+  if(s.notes!=null){ if(!isObj(s.notes)) s.notes={}; else { const nt={}; for(const k of Object.keys(s.notes)){ if(_BAD_KEYS.has(k)) continue; const nv=s.notes[k]; if(/^\d{1,3}:\d{1,3}$/.test(k)&&isObj(nv)) nt[k]=nv; } s.notes=nt; } }
+  if(s.rems!=null){ s.rems=Array.isArray(s.rems)?s.rems.filter(x=>isObj(x)):[]; }
+  if(!isFinite(s.hz.lvl)||s.hz.lvl<0) s.hz.lvl=0;
+  ['mem','rev','mist'].forEach(k=>{ if(!isObj(s.hz[k])) s.hz[k]={}; });
+  if(!isObj(s.trk)) s.trk={};
+  if(!isObj(s.alerts)) s.alerts={};
+  if(!isObj(s.audioDl)) s.audioDl={};
+  try{ ubmMigrateState(s); }catch(e){}
   return s; }
+function _ubmValidSV(su,ay){ if(!Number.isInteger(su)||!Number.isInteger(ay)||su<1||su>114||ay<1) return false; if(typeof D!=='undefined'&&Array.isArray(D)&&D[su-1]&&Array.isArray(D[su-1][4])) return ay<=D[su-1][4].length; return true; }
+function ubmKey(b){ if(!b||typeof b!=='object') return ''; if(b.ed==='reader'||b.ed==='majeed') return b.ed+':'+b.s+':'+b.v; if(b.ed==='printed') return 'printed:'+(b.riw?b.riw+':':'')+b.p; if(b.ed==='golden') return 'golden:'+(b.cid||'c1')+':'+b.p; return ''; }
+function ubmClean(b){ if(!b||typeof b!=='object'||Array.isArray(b)) return null; const ed=b.ed;
+  if(ed==='reader'||ed==='majeed'){ const s=+b.s, v=+b.v; if(!_ubmValidSV(s,v)) return null; return {ed,s,v,t:Number.isFinite(+b.t)?+b.t:0}; }
+  if(ed==='printed'){ const p=+b.p; if(!Number.isInteger(p)||p<1||p>604) return null; const o={ed:'printed',p,t:Number.isFinite(+b.t)?+b.t:0}; if(b.riw==='W'||b.riw==='H') o.riw=b.riw; return o; }
+  if(ed==='golden'){ const p=+b.p; if(!Number.isInteger(p)||p<1||p>604) return null; return {ed:'golden',cid:String(b.cid||'c1'),cname:b.cname?String(b.cname):'',p,t:Number.isFinite(+b.t)?+b.t:0}; }
+  return null; }
+function _qmjReadBm(){ try{ const raw=localStorage.getItem('athar.qmj'); if(!raw) return []; const o=JSON.parse(raw); return o&&Array.isArray(o.bookmarks)?o.bookmarks:[]; }catch(e){ return []; } }
+function _qmjWriteBm(arr){ try{ const raw=localStorage.getItem('athar.qmj'); const o=raw?JSON.parse(raw):{}; if(!o||typeof o!=='object') return; o.bookmarks=arr; localStorage.setItem('athar.qmj',JSON.stringify(o)); }catch(e){} }
+function ubmMigrateState(s){ if(!s||typeof s!=='object') return;
+  const seen=new Set(), out=[]; const push=raw=>{ const c=ubmClean(raw); if(!c) return; const k=ubmKey(c); if(!k||seen.has(k)) return; seen.add(k); out.push(c); };
+  if(Array.isArray(s.ubm)) s.ubm.forEach(push);
+  if(Array.isArray(s.bm)) s.bm.forEach(x=>{ if(Array.isArray(x)) push({ed:'reader',s:x[0],v:x[1]}); });
+  if(Array.isArray(s.pbm)) s.pbm.forEach(p=>{ const np=+p; if(!out.some(b=>b.ed==='printed'&&b.p===np)) push({ed:'printed',p:np}); });
+  if(s.gq&&Array.isArray(s.gq.copies)) s.gq.copies.forEach(c=>{ if(c&&Array.isArray(c.bm)){ const clean=[]; c.bm.forEach(p=>{ const n=+p; if(Number.isInteger(n)&&n>=1&&n<=604){ if(!clean.includes(n)) clean.push(n); push({ed:'golden',cid:c.id||'c1',cname:c.name||'',p:n}); } }); c.bm=clean; } });
+  const qmjRaw=_qmjReadBm(); qmjRaw.forEach(k=>{ const m=String(k).match(/^(\d+):(\d+)$/); if(m) push({ed:'majeed',s:+m[1],v:+m[2]}); });
+  s.ubm=out;
+  const qmjClean=out.filter(b=>b.ed==='majeed').map(b=>b.s+':'+b.v); if(qmjRaw.length||qmjClean.length) _qmjWriteBm(qmjClean);
+  const bm=[]; out.forEach(b=>{ if(b.ed==='reader'&&!bm.some(x=>x[0]===b.s&&x[1]===b.v)) bm.push([b.s,b.v]); }); s.bm=bm;
+  const pbm=[]; out.forEach(b=>{ if(b.ed==='printed'&&!pbm.includes(b.p)) pbm.push(b.p); }); s.pbm=pbm;
+  if(s.gq&&Array.isArray(s.gq.copies)) s.gq.copies.forEach(c=>{ if(!c) return; const cid=c.id||'c1', gbm=[]; out.forEach(b=>{ if(b.ed==='golden'&&b.cid===cid&&!gbm.includes(b.p)) gbm.push(b.p); }); c.bm=gbm; });
+}
+function ubmAdd(entry,opts){ const c=ubmClean(Object.assign({t:Date.now()},entry)); if(!c) return false; if(!Array.isArray(S.ubm)) S.ubm=[]; const k=ubmKey(c);
+  if(!S.ubm.some(b=>ubmKey(b)===k)) S.ubm.unshift(c);
+  if(c.ed==='reader'){ if(!S.bm.some(b=>b[0]===c.s&&b[1]===c.v)) S.bm.unshift([c.s,c.v]); }
+  else if(c.ed==='printed'){ if(!S.pbm.includes(c.p)) S.pbm.unshift(c.p); }
+  else if(c.ed==='golden'){ const G=GQ(), cp=G.copies.find(x=>(x.id||'c1')===c.cid); if(cp){ if(!Array.isArray(cp.bm)) cp.bm=[]; if(!cp.bm.includes(c.p)) cp.bm.unshift(c.p); } }
+  else if(c.ed==='majeed'){ const mk=c.s+':'+c.v, arr=_qmjReadBm(); if(!arr.includes(mk)){ arr.push(mk); _qmjWriteBm(arr); } }
+  if(!(opts&&opts.noSave)) save(); return true; }
+function ubmRemove(keyOrEntry,opts){ const k=typeof keyOrEntry==='string'?keyOrEntry:ubmKey(keyOrEntry); if(!k) return false;
+  if(!Array.isArray(S.ubm)) S.ubm=[]; const idx=S.ubm.findIndex(b=>ubmKey(b)===k); if(idx>=0) S.ubm.splice(idx,1);
+  const parts=k.split(':');
+  if(parts[0]==='reader'){ const s=+parts[1], v=+parts[2], i=S.bm.findIndex(b=>b[0]===s&&b[1]===v); if(i>=0) S.bm.splice(i,1); }
+  else if(parts[0]==='printed'){ const p=+(parts.length===3?parts[2]:parts[1]); if(!S.ubm.some(b=>b.ed==='printed'&&b.p===p)){ const i=S.pbm.indexOf(p); if(i>=0) S.pbm.splice(i,1); } }
+  else if(parts[0]==='golden'){ const cid=parts[1], p=+parts[2]; if(S.gq&&Array.isArray(S.gq.copies)){ const cp=S.gq.copies.find(x=>(x.id||'c1')===cid); if(cp&&Array.isArray(cp.bm)){ const i=cp.bm.indexOf(p); if(i>=0) cp.bm.splice(i,1); } } }
+  else if(parts[0]==='majeed'){ const mk=parts[1]+':'+parts[2], arr=_qmjReadBm(), i=arr.indexOf(mk); if(i>=0){ arr.splice(i,1); _qmjWriteBm(arr); } }
+  if(!(opts&&opts.noSave)) save(); return true; }
+window.ATHAR_UBM={add:ubmAdd,remove:ubmRemove,migrate:()=>ubmMigrateState(S),key:ubmKey,list:()=>S.ubm||[]};
 try{ fixState(S); }catch(e){ S=structuredClone(DEF); }
 setTimeout(()=>{ try{ scheduleAlerts(); }catch(e){} },6*3600e3);
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ if(typeof dhStats==='function'){ const st=dhStats(); document.querySelectorAll('[data-dt]').forEach(b=>{ const x=b.querySelector('b'); if(x&&st[b.dataset.dt]!=null) x.textContent=num(st[b.dataset.dt]); }); } }catch(e){} try{ typeof widgetSync==='function'&&widgetSync(); }catch(e){} };
+let _saveWarnT=0, _saveErrT=0;
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ _saveErrT=Date.now(); try{ const now=_saveErrT; if(now-_saveWarnT>15000){ _saveWarnT=now; const isQ=e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014); const msg=S.lang==='ar'?(isQ?'تعذّر الحفظ: مساحة التخزين ممتلئة — يُرجى تصدير نسخة احتياطية':'تعذّر الحفظ في التخزين المحلي — يُرجى تصدير نسخة احتياطية'):(isQ?'Could not save: storage full — please export a backup':'Could not save to local storage — please export a backup'); if(typeof toast==='function') toast(msg,true); } }catch(_){} } try{ if(typeof dhStats==='function'){ const st=dhStats(); document.querySelectorAll('[data-dt]').forEach(b=>{ const x=b.querySelector('b'); if(x&&st[b.dataset.dt]!=null) x.textContent=num(st[b.dataset.dt]); }); } }catch(e){} try{ typeof widgetSync==='function'&&widgetSync(); }catch(e){} };
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ───────── strings (en / ar) ───────── */
@@ -78,6 +177,8 @@ const LOC=h=>({ar:(h?'ar-SA':'ar-EG')+(S.arDigits?'':'-u-nu-latn'),ur:'ur-PK',id
 const XL={ur:{'Mushaf Madinah · Hafs ʿan ʿAsim':'مصحفِ مدینہ · حفص عن عاصم','Madinah Mushaf · ':'مصحفِ مدینہ · ','Warsh Mushaf · ':'مصحفِ ورش · ','Your lifetime journey':'زندگی بھر کا سفر','Hisn al-Muslim':'حصن المسلم','Time':'وقت','days':'دن','Assalamu alaikum':'السلام علیکم','verses memorised':'آیات حفظ','Search adhkar':'اذکار تلاش کریں','Default tafsir: ':'طے شدہ تفسیر: ','Choose the image for Today and backgrounds':'آج کی اسکرین اور پس منظر کے لیے تصویر منتخب کریں','Counts stay on this device. No leaderboards, no comparisons.':'گنتی صرف اسی ڈیوائس پر رہتی ہے۔ کوئی درجہ بندی یا موازنہ نہیں۔','The counter moves on to the next dhikr by itself when each count is complete.':'ہر گنتی مکمل ہونے پر کاؤنٹر خود اگلے ذکر پر چلا جاتا ہے۔','Source: Hisn al-Muslim (texts verified in the project notes).':'ماخذ: حصن المسلم (متن منصوبے کے نوٹس میں تصدیق شدہ)۔','Texts are shown exactly as published by their open sources (spa5k/tafsir_api, fawazahmed0/hadith-api).':'متن بالکل ویسے ہی دکھائے گئے ہیں جیسے کھلے ماخذ میں شائع ہوئے (spa5k/tafsir_api، fawazahmed0/hadith-api)۔','Images from your Islamic Mosques design folder, plus the four design-bundle paintings.':'آپ کے مساجد کے ڈیزائن فولڈر کی تصاویر اور ڈیزائن بنڈل کی چار پینٹنگز۔','fresh rebuild, no 3D':'نئی تعمیر، بغیر 3D','Due now':'ابھی دہرائیں','Stories':'کہانیاں','Orb':'کرہ','Cover':'سرورق','Breathe in… Astaghfirullah':'سانس لیں… استغفر اللہ','Editorial':'اخباری','Dial':'ڈائل','Bento':'بینٹو','Grid':'گرڈ','Timeline':'ٹائم لائن','Page size':'صفحے کا سائز','Fill screen':'پوری اسکرین','Keep proportions':'تناسب برقرار'},
  id:{'Mushaf Madinah · Hafs ʿan ʿAsim':'Mushaf Madinah · Hafs ʿan ʿAsim','Your lifetime journey':'Perjalanan seumur hidup','Time':'Waktu','days':'hari','Assalamu alaikum':'Assalamu’alaikum','verses memorised':'ayat dihafal','Search adhkar':'Cari zikir','Default tafsir: ':'Tafsir bawaan: ','Choose the image for Today and backgrounds':'Pilih gambar untuk beranda dan latar','Counts stay on this device. No leaderboards, no comparisons.':'Hitungan tersimpan di perangkat ini saja. Tanpa peringkat, tanpa perbandingan.','The counter moves on to the next dhikr by itself when each count is complete.':'Penghitung otomatis pindah ke zikir berikutnya setiap kali hitungan selesai.','Source: Hisn al-Muslim (texts verified in the project notes).':'Sumber: Hisnul Muslim (teks diverifikasi dalam catatan proyek).','Texts are shown exactly as published by their open sources (spa5k/tafsir_api, fawazahmed0/hadith-api).':'Teks ditampilkan persis seperti diterbitkan sumber terbukanya (spa5k/tafsir_api, fawazahmed0/hadith-api).','Images from your Islamic Mosques design folder, plus the four design-bundle paintings.':'Gambar dari folder desain masjid Anda, ditambah empat lukisan dari paket desain.','fresh rebuild, no 3D':'dibangun ulang, tanpa 3D','Due now':'Jatuh tempo','Stories':'Cerita','Orb':'Orb','Cover':'Sampul','Breathe in… Astaghfirullah':'Tarik napas… Astaghfirullah','Editorial':'Editorial','Dial':'Dial','Bento':'Bento','Grid':'Kisi','Timeline':'Linimasa','Page size':'Ukuran halaman','Fill screen':'Penuhi layar','Keep proportions':'Jaga proporsi','Urdu and Indonesian translations are drafts pending native-speaker review.':'Terjemahan Urdu dan Indonesia masih draf, menunggu tinjauan penutur asli.'}};
 XL.ur['Urdu and Indonesian translations are drafts pending native-speaker review.']='اردو اور انڈونیشی ترجمے مسودہ ہیں، اہلِ زبان کے جائزے کے منتظر۔';
+Object.assign(XL.ur,{'Today':'آج','Qur’an':'قرآن','Reader':'قاری','Not found':'نہیں ملا','Quran Tayiba':'قرآن طیبہ','Quran Majeed':'قرآن مجید','Al-Fatihah 1:1':'الفاتحہ 1:1','Mushaf p.1':'مصحف ص 1','Mushaf':'مصحف','Prayer':'نماز','Adhkar':'اذکار','More':'مزید','Settings':'ترتیبات','Volume':'آواز کی سطح','Opacity':'شفافیت','Blur':'دھندلاپن','Zoom':'زوم','Dimming':'مدھم پن','Language':'زبان','English':'انگریزی','Arabic':'عربی','Urdu':'اردو','Indonesian':'انڈونیشی','Edition':'نسخہ','Editions':'نسخے','Weather':'موسم','Share & Support':'شیئر اور تعاون','Sunnah':'سنت','Fard':'فرض','Prayed today':'آج پڑھی گئیں','Time':'وقت'});
+Object.assign(XL.id,{'Today':'Hari ini','Qur’an':'Al-Qur’an','Reader':'Pembaca','Not found':'Tidak ditemukan','Quran Tayiba':'Quran Tayiba','Quran Majeed':'Quran Majeed','Al-Fatihah 1:1':'Al-Fatihah 1:1','Mushaf p.1':'Mushaf hal. 1','Mushaf':'Mushaf','Prayer':'Salat','Adhkar':'Zikir','More':'Lainnya','Settings':'Pengaturan','Volume':'Volume','Opacity':'Opasitas','Blur':'Blur','Zoom':'Zoom','Dimming':'Peredupan','Language':'Bahasa','English':'Inggris','Arabic':'Arab','Urdu':'Urdu','Indonesian':'Indonesia','Edition':'Edisi','Editions':'Edisi','Weather':'Cuaca','Share & Support':'Bagikan & Dukung','Sunnah':'Sunah','Fard':'Fardu','Prayed today':'Salat hari ini','Urdu and Indonesian translations are drafts pending native-speaker review.':'Terjemahan Urdu dan Indonesia masih draf dan menunggu tinjauan penutur asli.'});
 Object.assign(XL.ur,{"Appearance": "ظاہری شکل", "Qur’an & prayer": "قرآن اور نماز", "Reminders": "یاد دہانیاں", "Data & privacy": "ڈیٹا اور رازداری", "Fonts": "فونٹ", "App text size": "ایپ کے متن کا سائز", "App text weight": "ایپ کے متن کی موٹائی", "Arabic text weight": "عربی متن کی موٹائی", "App font": "ایپ کا فونٹ", "Arabic & adhkar font": "عربی اور اذکار کا فونٹ", "Qur’an font": "قرآن کا فونٹ", "Qur’an text size": "قرآن کے متن کا سائز", "Qur’an text weight": "قرآن کے متن کی موٹائی", "Apply": "لاگو کریں", "Undo": "واپس", "Defaults": "ڈیفالٹ", "Fonts applied": "فونٹ لاگو ہو گئے", "Preview — nothing changes until you tap Apply": "پیش نظارہ — \"لاگو کریں\" دبانے تک کچھ نہیں بدلے گا", "Istighfar today": "آج کا استغفار", "Regular": "عام", "Medium": "درمیانہ", "Semi-bold": "نیم موٹا", "Bold": "موٹا", "Reset": "ری سیٹ", "Qibla": "قبلہ", "Mushaf": "مصحف", "Athar": "اثر", "Search settings…": "ترتیبات میں تلاش کریں…", "Search settings": "ترتیبات میں تلاش", "Advanced customisation": "اعلیٰ حسبِ منشا ترتیبات", "Search tools…": "ٹولز میں تلاش کریں…", "Search tools": "ٹولز میں تلاش", "Read": "پڑھیں", "Pray": "نماز", "Remember": "ذکر", "Learn": "سیکھیں", "Tools & settings": "ٹولز اور ترتیبات", "Nothing matched. Try another word.": "کچھ نہیں ملا۔ کوئی اور لفظ آزمائیں۔", "Every mushaf in one place": "تمام مصاحف ایک جگہ", "Mushaf versions": "مصاحف", "Open mushaf · continue": "کھلا مصحف · جاری رکھیں", "Tap a mushaf to open it; long-press to mark it as your favourite.": "کھولنے کے لیے مصحف پر ٹیپ کریں؛ پسندیدہ بنانے کے لیے دیر تک دبائیں۔", "Coming soon": "جلد آ رہا ہے", "Try again": "دوبارہ کوشش کریں", "Reset settings": "ترتیبات ری سیٹ کریں", "Home": "ہوم", "Retry": "دوبارہ", "This page could not be shown": "یہ صفحہ نہیں دکھایا جا سکا", "Could not load. Check your connection.": "لوڈ نہیں ہو سکا۔ کنکشن چیک کریں۔", "My location": "میرا مقام", "Nisab": "نصاب", "Gold (85 g)": "سونا (85 گرام)", "Silver (595 g)": "چاندی (595 گرام)", "Enter it": "خود درج کریں", "Nisab used": "استعمال شدہ نصاب", "Enter the price above": "اوپر قیمت درج کریں", "Today’s 24k gold price per gram": "آج 24 قیراط سونے کی فی گرام قیمت", "Today’s silver price per gram": "آج چاندی کی فی گرام قیمت", "Numbers": "اعداد", "English 123 (default)": "انگریزی 123 (ڈیفالٹ)", "Arabic ١٢٣": "عربی ١٢٣", "Tap the middle of the page to show the controls again, or press Esc.": "بٹن دوبارہ دکھانے کے لیے صفحے کے درمیان ٹیپ کریں، یا Esc دبائیں۔"}); Object.assign(XL.id||(XL.id={}),{"Appearance": "Tampilan", "Qur’an & prayer": "Al-Qur’an & salat", "Reminders": "Pengingat", "Data & privacy": "Data & privasi", "Fonts": "Huruf", "App text size": "Ukuran teks aplikasi", "App text weight": "Ketebalan teks aplikasi", "Arabic text weight": "Ketebalan teks Arab", "App font": "Huruf aplikasi", "Arabic & adhkar font": "Huruf Arab & zikir", "Qur’an font": "Huruf Al-Qur’an", "Qur’an text size": "Ukuran teks Al-Qur’an", "Qur’an text weight": "Ketebalan teks Al-Qur’an", "Apply": "Terapkan", "Undo": "Urungkan", "Defaults": "Bawaan", "Fonts applied": "Huruf diterapkan", "Preview — nothing changes until you tap Apply": "Pratinjau — tidak ada yang berubah sampai Anda menekan Terapkan", "Istighfar today": "Istigfar hari ini", "Regular": "Biasa", "Medium": "Sedang", "Semi-bold": "Agak tebal", "Bold": "Tebal", "Reset": "Atur ulang", "Qibla": "Kiblat", "Mushaf": "Mushaf", "Athar": "Athar", "Search settings…": "Cari pengaturan…", "Search settings": "Cari pengaturan", "Advanced customisation": "Kustomisasi lanjutan", "Search tools…": "Cari alat…", "Search tools": "Cari alat", "Read": "Baca", "Pray": "Salat", "Remember": "Zikir", "Learn": "Belajar", "Tools & settings": "Alat & pengaturan", "Nothing matched. Try another word.": "Tidak ada yang cocok. Coba kata lain.", "Every mushaf in one place": "Semua mushaf di satu tempat", "Mushaf versions": "Versi mushaf", "Open mushaf · continue": "Mushaf terbuka · lanjutkan", "Tap a mushaf to open it; long-press to mark it as your favourite.": "Ketuk mushaf untuk membukanya; tekan lama untuk menjadikannya favorit.", "Coming soon": "Segera hadir", "Try again": "Coba lagi", "Reset settings": "Atur ulang pengaturan", "Home": "Beranda", "Retry": "Coba lagi", "This page could not be shown": "Halaman ini tidak dapat ditampilkan", "Could not load. Check your connection.": "Gagal memuat. Periksa koneksi Anda.", "My location": "Lokasi saya", "Nisab": "Nisab", "Gold (85 g)": "Emas (85 g)", "Silver (595 g)": "Perak (595 g)", "Enter it": "Masukkan sendiri", "Nisab used": "Nisab yang dipakai", "Enter the price above": "Masukkan harga di atas", "Today’s 24k gold price per gram": "Harga emas 24k per gram hari ini", "Today’s silver price per gram": "Harga perak per gram hari ini", "Numbers": "Angka", "English 123 (default)": "Latin 123 (bawaan)", "Arabic ١٢٣": "Arab ١٢٣", "Tap the middle of the page to show the controls again, or press Esc.": "Ketuk tengah halaman untuk menampilkan kontrol lagi, atau tekan Esc."});
 const L=(a,e)=>S.lang==='ar'?a:((XL[S.lang]||{})[e]||e);
 const num=n=>S.lang==='ar'&&S.arDigits?arN(n):(isNaN(+n)?String(n):Number(n).toLocaleString('en-GB'));
@@ -98,30 +199,59 @@ function patURI(color,kind='star8',op=1){ const c=encodeURIComponent(color); let
 const th=()=>THEMES[S.theme]||THEMES.golden;
 const pageCol=()=>PAGE_COLORS[S.pageColor==='auto'?th().pageAuto:S.pageColor]||PAGE_COLORS.cream;
 const artOf=id=>(window.ART||[]).find(a=>a.id===id);
-let applyTheme=function(){ const t=th(), r=document.documentElement, st=r.style, pc=pageCol();
-  const V={bg:t.bg,bgTop:t.bgTop,card:t.card,cardSolid:t.cardSolid,line:t.line,ink:t.ink,ink2:t.ink2,accent:t.accent,accentInk:t.accentInk,soft:t.soft,cta:t.cta,ctaInk:t.ctaInk,cta2:t.cta2,cta2Ink:t.cta2Ink,title:t.title,display:t.display,body:t.body||"'Manrope',sans-serif",tabBg:t.tabBg,mesh:t.mesh||'none'};
+const validCol=(c,fb)=>{ if(typeof c!=='string') return fb; const s=c.trim(); if(!s||/NaN|undefined|null/i.test(s)) return fb; if(s==='transparent'||s==='none'||/gradient\(/i.test(s)||/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s)||/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(\s*,\s*[\d.]+)?\s*\)$/i.test(s)) return s; return fb; };
+let applyTheme=function(){ const t=th(), r=document.documentElement, st=r.style, pc=pageCol(); const hc=t.id==='noor_contrast'; const F=t.dark?{bg:'#0A1122',ink:'#F3EFE6',ink2:'#B8C2D8',card:'#18223E',cardSolid:'#18223E',accent:'#E2B24A',accentInk:'#17120A'}:{bg:'#F7F1E4',ink:'#241C0F',ink2:'#5A4E3B',card:'#FFFFFF',cardSolid:'#FFFFFF',accent:'#8B5A14',accentInk:'#FFFFFF'};
+  const V={bg:validCol(t.bg,F.bg),bgTop:validCol(t.bgTop,F.bg),card:validCol(t.card,F.card),cardSolid:validCol(t.cardSolid,F.cardSolid),line:validCol(t.line,F.ink2),ink:validCol(t.ink,F.ink),ink2:validCol(t.ink2,F.ink2),accent:validCol(t.accent,F.accent),accentInk:validCol(t.accentInk,F.accentInk),soft:validCol(t.soft,'rgba(0,0,0,.08)'),cta:validCol(t.cta,F.accent),ctaInk:validCol(t.ctaInk,F.accentInk),cta2:validCol(t.cta2,F.cardSolid),cta2Ink:validCol(t.cta2Ink,F.ink),title:validCol(t.title,F.ink),display:t.display,body:t.body||"'Manrope',sans-serif",tabBg:validCol(t.tabBg,F.cardSolid),mesh:hc?'none':validCol(t.mesh||'none','none')};
   for(const k in V) st.setProperty('--'+k,V[k]);
   st.setProperty('--dw',t.displayWeight); st.setProperty('--r',t.radius+'px'); st.setProperty('--dockOn',t.dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.75)');
-  st.setProperty('--sheetBg',`color-mix(in srgb, ${t.cardSolid} ${t.glass?78:94}%, transparent)`); st.setProperty('--dim',S.dim);
-  st.setProperty('--pageBg',pc.bg); st.setProperty('--frame',pc.frame); st.setProperty('--quranInk',t.ink); st.setProperty('--pageInk',pc.ink); st.setProperty('--framePat',patURI(pc.frame,'star8',.55));
+  st.setProperty('--sheetBg',`color-mix(in srgb, ${V.cardSolid} ${t.glass?78:94}%, transparent)`); st.setProperty('--dim',S.dim);
+  st.setProperty('--pageBg',pc.bg); st.setProperty('--frame',pc.frame); st.setProperty('--quranInk',V.ink); st.setProperty('--pageInk',pc.ink); st.setProperty('--framePat',patURI(pc.frame,'star8',.55));
   r.lang=S.lang; r.dir=rtl()?'rtl':'ltr';
-  document.body.classList.toggle('glass',!!t.glass); document.body.classList.toggle('ital',!!t.italic); st.setProperty('--hand',t.hand||'inherit'); st.setProperty('--num',t.num||'var(--display)'); st.setProperty('--gradTitle',t.gradTitle||'none'); document.body.classList.toggle('gradt',!!t.gradTitle); document.body.classList.toggle('artbg',!!S.artBg);
-  $('meta[name=theme-color]').content=t.bg;
+  document.body.classList.toggle('hc',hc);
+  document.body.classList.toggle('glass',!hc&&!!t.glass); document.body.classList.toggle('ital',!!t.italic); st.setProperty('--hand',t.hand||'inherit'); st.setProperty('--num',t.num||'var(--display)'); st.setProperty('--gradTitle',hc?'none':(t.gradTitle||'none')); document.body.classList.toggle('gradt',!hc&&!!t.gradTitle); document.body.classList.toggle('artbg',!hc&&!!S.artBg);
+  $('meta[name=theme-color]').content=V.bg;
   const a=artOf(S.art); let h='';
-  if(t.mesh&&t.mesh!=='none'){ h+='<div class="mesh"></div>'; const oc=[t.accent,t.glow||t.accent,t.sky2||t.accent]; h+=oc.map((c,i)=>`<div class="orb" style="background:${c};left:${[ -60,55,10][i]}%;top:${[5,30,70][i]}%;animation-duration:${18+i*4}s"></div>`).join(''); }
-  if(S.artBg&&a) h+=`<div class="art" style="background-image:url('${a.src}');background-position:${a.pos||'50% 60%'}"></div><div class="artveil"></div>`;
-  if(t.pattern&&t.pattern!=='none') h+=`<div class="pat" style="background-image:${patURI(t.accent,t.pattern===true?'star8':t.pattern)};--patOp:${t.glass?.08:.06}"></div>`;
+  if(!hc){
+    if(t.mesh&&t.mesh!=='none'){ h+='<div class="mesh"></div>'; const oc=[V.accent,validCol(t.glow,V.accent),validCol(t.sky2,V.accent)]; h+=oc.map((c,i)=>`<div class="orb" style="background:${c};left:${[ -60,55,10][i]}%;top:${[5,30,70][i]}%;animation-duration:${18+i*4}s"></div>`).join(''); }
+    if(S.artBg&&a) h+=`<div class="art" style="background-image:url('${a.src}');background-position:${a.pos||'50% 60%'}"></div><div class="artveil"></div>`;
+    if(t.pattern&&t.pattern!=='none') h+=`<div class="pat" style="background-image:${patURI(V.accent,t.pattern===true?'star8':t.pattern)};--patOp:${t.glass?.08:.06}"></div>`;
+  }
   $('#bg').innerHTML=h; }
 function setPreset(k){ const p=PRESETS[k]; if(!p) return; S.preset=k; S.theme=p.theme; S.home=p.homeLayout; S.nav=p.nav; S.tabs=p.tabSet; S.frame=p.frame; S.pageColor=p.pageColor; S.mode=p.readMode==='text'?'text':'mushaf'; if(MM()) S.home='living'; save(); applyTheme(); }
 
 /* ───────── utils ───────── */
 let hapt=(p=10)=>{ try{ window.Capacitor?.Plugins?.Haptics?.impact?.({style:'LIGHT'}); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
-let toastT=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+let toastT=0; function toast(m,_force){ if(!_force&&_saveErrT&&Date.now()-_saveErrT<500) return; const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),_force?4000:2200); }
 function sheet(title,html,onClose){ const w=document.createElement('div'); w.className='sheet'; w.innerHTML=`<section role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="between" style="margin-bottom:10px"><h2>${esc(title)}</h2><button class="ib" data-x aria-label="Close">${ic('close',20)}</button></div><div data-b>${html}</div></section>`;
-  const close=()=>{ w.remove(); onClose&&onClose(); }; w.addEventListener('click',e=>{ if(e.target===w||e.target.closest('[data-x]')) close(); });
-  $('#layer').appendChild(w); w.close=close; return w; }
+  const opener=document.activeElement; let closed=false; const close=()=>{ if(closed) return; closed=true; w.remove(); onClose&&onClose(); const ss=document.querySelectorAll('#layer .sheet'), top=ss.length?ss[ss.length-1]:null; if(opener&&opener.isConnected&&typeof opener.focus==='function'&&(!top||top.contains(opener))){ opener.focus(); } else if(top){ const f=[...top.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].find(el=>!el.disabled&&el.offsetParent!==null); if(f) f.focus(); } }; w.addEventListener('click',e=>{ if(e.target===w||e.target.closest('[data-x]')) close(); });
+  $('#layer').appendChild(w); w.close=close; const dlg=w.querySelector('section[role="dialog"]'), first=[...w.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].find(el=>!el.disabled&&el.offsetParent!==null); if(first) first.focus(); else if(dlg){ dlg.setAttribute('tabindex','-1'); dlg.focus(); } return w; }
 const copy=t=>{ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(T('copied'))).catch(()=>toast(t.slice(0,60))); };
-function loadScript(src){ return new Promise((res,rej)=>{ if($(`script[src="${src}"]`)) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+function loadScript(src){ return new Promise((res,rej)=>{ const ex=$(`script[src="${src}"]`); if(ex&&ex.dataset.ok==='1') return res(); if(ex&&ex.dataset.loading==='1'){ ex.addEventListener('load',res,{once:true}); ex.addEventListener('error',rej,{once:true}); return; } if(ex) ex.remove(); const s=document.createElement('script'); s.src=src; s.dataset.loading='1'; s.onload=()=>{ s.dataset.loading=''; s.dataset.ok='1'; res(); }; s.onerror=e=>{ s.remove(); rej(e||new Error('Failed to load '+src)); }; document.head.appendChild(s); }); }
+let _qdP=null, _hdP=null;
+function ensureQuran(){
+  if(D&&D.length) return Promise.resolve(D);
+  if(window.QURAN_DATA&&window.QURAN_DATA.length){ D=window.QURAN_DATA; return Promise.resolve(D); }
+  if(_qdP) return _qdP;
+  _qdP=loadScript('quran-data.js').then(()=>{ if(!window.QURAN_DATA||!window.QURAN_DATA.length) throw new Error('QURAN_DATA missing'); D=window.QURAN_DATA; return D; }).catch(e=>{ _qdP=null; throw e; });
+  return _qdP;
+}
+function ensureHisn(){
+  if(window.HISN_DATA&&window.HISN_DATA.length&&H===window.HISN_DATA&&KHATM_I>=0) return Promise.resolve(H);
+  if(window.HISN_DATA&&window.HISN_DATA.length){ _syncHisn(); return Promise.resolve(H); }
+  if(_hdP) return _hdP;
+  _hdP=loadScript('hisn-data.js').then(()=>{ if(!window.HISN_DATA||!window.HISN_DATA.length) throw new Error('HISN_DATA missing'); _syncHisn(); return H; }).catch(e=>{ _hdP=null; throw e; });
+  return _hdP;
+}
+const _Q_ROUTES=new Set(['quran','reader','search','find','prayfor','fitr','notes','compare','history','topics','qpage','majeed','tayiba','golden','goldenr','printed']);
+const _H_ROUTES=new Set(['adhkar','dhikr']);
+function _dataFail(app,kind){
+  const isQ=kind==='quran';
+  const msg=navigator.onLine===false
+    ? L(isQ?'تعذّر تحميل بيانات القرآن بدون اتصال قبل أول فتح.':'تعذّر تحميل الأذكار بدون اتصال قبل أول فتح.', isQ?'Qur’an data is not yet available offline. Connect once to download it.':'Adhkar data is not yet available offline. Connect once to download it.')
+    : L(isQ?'تعذّر تحميل بيانات القرآن.':'تعذّر تحميل الأذكار.', isQ?'Could not load Qur’an data.':'Could not load adhkar data.');
+  app.innerHTML=`<div class="scr"><div class="card" style="margin-top:calc(env(safe-area-inset-top) + 40px);text-align:center"><b>${msg}</b><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn" data-dl-retry>${L('إعادة المحاولة','Retry')}</button><button class="btn s2" data-goto="today">${L('اليوم','Today')}</button></div></div></div>`;
+  const rb=$('[data-dl-retry]',app); if(rb) rb.onclick=()=>render();
+}
 const hijri=(d0=new Date())=>{ const d=new Date(d0.getTime()+(S.hijriOff||0)*864e5); try{ return new Intl.DateTimeFormat(HLOC('h'),{day:'numeric',month:'long',year:'numeric'}).format(d).replace(/\s?AH$/,''); }catch(e){ return ''; } };
 const hm=d=>d?d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit',hour12:false}):'--:--';
 
@@ -145,26 +275,73 @@ const TABMAP={home:['today','today','home'],quran:['quran','quran','book'],athar
   prayers:['salah','prayers','mosque'],community:['adhkar','adhkar','heart'],charity:['zakat','zakat','gift'],audio:['tasbih','tasbih','beads'],alerts:['salah','prayers','bell'],tools:['more','tools','grid'],qibla:['qibla','tab_qibla','compass'],cards:['greet','tab_cards','image']};
 const TABSETS={athar:['home','quran','prayers','athar','more'],skies:['home','prayers','community','quran','charity'],tayiba:['home','library','audio','alerts','tools','quran'],sky5:['home','prayers','qibla','quran','cards']};
 let cur={r:S.nav==='drawer'&&S.v203?'printed':'today',p:{}}; const hist=[];
-function go(r,p={},push=true){ if(r!==cur.r){ const t=document.getElementById('toast'); if(t){ t.classList.remove('on'); clearTimeout(toastT); } } { const m={prayers:'times',tracker:'trk',reminders:'alerts',masjid:'masjid'}; if(m[r]&&!p.solo){ p={...p,t:m[r]}; r='salah'; } } if(['athar','tasbih'].includes(r)&&!p.solo){ p={...p,t:r==='athar'?'ist':'tas'}; r='dhikr'; } if(r==='adhkar'&&p.c==null&&!p.solo){ p={...p,t:'adh'}; r='dhikr'; } $('#layer').innerHTML=''; if(cur.r!==r||JSON.stringify(cur.p)!==JSON.stringify(p)){ hist.push(cur); try{ history.pushState({n:hist.length},''); }catch(e){} } cur={r,p}; render(); $('#app').scrollTop=0; }
-function back(fromPop){ if($('#layer').children.length){ $('#layer').innerHTML=''; if(fromPop) try{ history.pushState({},''); }catch(e){} return; } const h=hist.pop(); if(!fromPop&&h) try{ history.back(); popSkip=true; }catch(e){} cur=h||{r:ROOT(),p:{}}; render(); }
+try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+const Q_EDITIONS=new Set(['hafs','printed','warsh','majeed','tayiba','shubah','tajweed','golden','text','reader','getm']);
+function qCheckPage(n){ const pg=Number(n); return /^\d+$/.test(String(n))&&pg>=1&&pg<=604?pg:0; }
+function qCheckRef(sRaw,vRaw){ const s=Number(sRaw); if(!/^\d+$/.test(String(sRaw))||s<1||s>114) return null; if(vRaw===undefined||vRaw==='') return {s}; const v=Number(vRaw), max=(D&&D[s-1]&&D[s-1][4])?D[s-1][4].length:286; if(!/^\d+$/.test(String(vRaw))||v<1||v>max) return null; return {s,v}; }
+function parseHash(raw){ try{ const h=decodeURIComponent((raw!=null?raw:location.hash).replace(/^#\/?/,'')).trim(); if(!h) return null; const parts=h.split('/').filter(Boolean); const head=parts[0].toLowerCase();
+  if(head==='reader'){ if(parts.length<2) return {r:'reader',p:{}}; const ok=qCheckRef(parts[1],parts[2]); return ok?{r:'reader',p:ok}:{r:'notfound',p:{ref:'#'+h,kind:'ayah'}}; }
+  if(head==='q'){ const ed=(parts[1]||'').toLowerCase(); if(!ed||!Q_EDITIONS.has(ed)) return {r:'notfound',p:{ref:'#'+h,kind:'edition'}};
+    if(ed==='text'||ed==='reader'){ if(parts.length>=3){ const ok=qCheckRef(parts[2],parts[3]); return ok?{r:'reader',p:ok}:{r:'notfound',p:{ref:'#'+h,kind:'ayah'}}; } return {r:'reader',p:{s:S.pos&&S.pos.s||1,v:S.pos&&S.pos.v||1}}; }
+    if(ed==='getm') return {r:'gw2q',p:{}};
+    if(ed==='golden') return {r:'golden',p:{}};
+    if(ed==='hafs'||ed==='printed'||ed==='warsh'){ const riw=ed==='warsh'?'W':'H';
+      if(parts.length===2) return {r:'__qver',p:{ed:riw==='W'?'warsh':'printed',riw}};
+      if(parts.length===3){ const pg=qCheckPage(parts[2]); return pg?{r:'__qver',p:{ed:riw==='W'?'warsh':'printed',riw,page:pg}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+      const ok=qCheckRef(parts[2],parts[3]); return ok?{r:'__qver',p:{ed:riw==='W'?'warsh':'printed',riw,s:ok.s,v:ok.v||1}}:{r:'notfound',p:{ref:'#'+h,kind:'ayah'}}; }
+    if(ed==='majeed'){ if(parts.length===2) return {r:'majeed',p:{}}; if(parts.length===3){ const pg=qCheckPage(parts[2]); return pg?{r:'majeed',p:{at:{page:pg}}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; } const ok=qCheckRef(parts[2],parts[3]); return ok?{r:'majeed',p:{at:{s:ok.s,v:ok.v||1}}}:{r:'notfound',p:{ref:'#'+h,kind:'ayah'}}; }
+    if(ed==='tayiba'){ if(parts.length===2) return {r:'tayiba',p:{}}; if(parts.length===3){ const pg=qCheckPage(parts[2]); return pg?{r:'tayiba',p:{at:{page:pg}}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; } return {r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+    if(ed==='tajweed'||ed==='shubah'){ if(parts.length===2) return {r:'__qver',p:{ed}}; if(parts.length===3){ const pg=qCheckPage(parts[2]); return pg?{r:'__qver',p:{ed,page:pg}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; } return {r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+  }
+  if(head==='printed'||head==='warsh'){ const riw=head==='warsh'?'W':'H';
+    if(parts.length===1) return {r:'__qver',p:{ed:head,riw}};
+    if(parts.length===2){ const pg=qCheckPage(parts[1]); return pg?{r:'__qver',p:{ed:head,riw,page:pg}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+    return {r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+  if(head==='tajweed'||head==='shubah'){ if(parts.length===1) return {r:'__qver',p:{ed:head}}; if(parts.length===2){ const pg=qCheckPage(parts[1]); return pg?{r:'__qver',p:{ed:head,page:pg}}:{r:'notfound',p:{ref:'#'+h,kind:'page'}}; } return {r:'notfound',p:{ref:'#'+h,kind:'page'}}; }
+  if(head==='getm') return {r:'gw2q',p:{}};
+  return {r:parts[0]||h,p:{}}; }catch(e){ return null; } }
+function formatHash(r,p){ if(r==='reader'&&p&&p.s) return '#reader/'+p.s+(p.v?'/'+p.v:''); if(r==='printed'&&p&&p.page) return (S.riw==='W'?'#q/warsh/':'#printed/')+p.page; if(r==='notfound'&&p&&p.ref) return p.ref; return '#'+encodeURIComponent(r); }
+function openDeepQVer(p){ if(p.ed==='printed'||p.ed==='warsh'){ S.riw=p.riw||(p.ed==='warsh'?'W':'H'); save();
+  if(!p.page&&!window.MUSHAF_META){ cur={r:'printed',p:{_wait:1}}; const el=$('#app'); if(el) el.innerHTML=`<div class="scr"><p class="note" style="padding:40px 10px">${T('loading')}</p></div>`; meta().then(()=>{ if(cur.r==='printed'){ const pg2=p.s?posPageFor(p.s,p.v||1):posResolvePage(S.riw,S.riw==='W'?S.pageW:S.page); cur={r:'printed',p:{page:pg2}}; render(); } }).catch(()=>{ cur={r:'printed',p:{page:S.riw==='W'?S.pageW:S.page||1}}; render(); }); return; }
+  const pg=p.page||(p.s&&window.MUSHAF_META?posPageFor(p.s,p.v||1):posResolvePage(S.riw,S.riw==='W'?S.pageW:S.page)); cur={r:'printed',p:{page:pg}}; render(); return; }
+  if(p.ed==='tajweed'||p.ed==='shubah'){ try{ openXM(p.ed); if(p.page){ cur={r:'goldenr',p:{page:p.page}}; render(); } }catch(e){ cur={r:'notfound',p:{ref:'#'+p.ed,kind:'edition'}}; render(); } return; } }
+function go(r,p={},push=true){ if(r!==cur.r){ const t=document.getElementById('toast'); if(t){ t.classList.remove('on'); clearTimeout(toastT); } } { const m={prayers:'times',tracker:'trk',reminders:'alerts',masjid:'masjid'}; if(m[r]&&!p.solo){ p={...p,t:m[r]}; r='salah'; } } if(['athar','tasbih'].includes(r)&&!p.solo){ p={...p,t:r==='athar'?'ist':'tas'}; r='dhikr'; } if(r==='adhkar'&&p.c==null&&!p.solo){ p={...p,t:'adh'}; r='dhikr'; } $('#layer').innerHTML=''; if(push&&(cur.r!==r||JSON.stringify(cur.p)!==JSON.stringify(p))){ hist.push(cur); try{ history.pushState({r,p,n:hist.length},'',formatHash(r,p)); }catch(e){} } cur={r,p}; render(); if(!(r==='reader'&&p&&p.v)) $('#app').scrollTop=0; }
+function back(fromPop){ if($('#layer').children.length){ $('#layer').innerHTML=''; if(fromPop) try{ history.pushState({r:cur.r,p:cur.p},'',formatHash(cur.r,cur.p)); }catch(e){} return; } const h=hist.pop(); if(!fromPop&&h) try{ history.back(); popSkip=true; }catch(e){} cur=h||{r:ROOT(),p:{}}; render(); }
 let popSkip=false;
-window.addEventListener('popstate',()=>{ if(popSkip){ popSkip=false; return; } back(true); });
+window.addEventListener('popstate',e=>{ if(popSkip){ popSkip=false; return; } if($('#layer').children.length){ $('#layer').innerHTML=''; try{ history.pushState({r:cur.r,p:cur.p},'',formatHash(cur.r,cur.p)); }catch(err){} return; } const t=parseHash(location.hash)||(e.state&&e.state.r&&SCREENS[e.state.r]?{r:e.state.r,p:e.state.p||{}}:null); if(t&&t.r==='__qver'){ openDeepQVer(t.p); $('#app').scrollTop=0; return; } if(t&&SCREENS[t.r]){ cur=t; render(); if(!(t.r==='reader'&&t.p&&t.p.v)) $('#app').scrollTop=0; } else { cur={r:ROOT(),p:{}}; render(); $('#app').scrollTop=0; } });
 const SCREENS={};
+SCREENS.notfound=(el,p)=>{ const ref=esc((p&&p.ref)||location.hash||''), kind=(p&&p.kind)||'link'; const msg=kind==='ayah'?L('السورة أو الآية غير موجودة.','That surah or ayah was not found.'):kind==='page'?L('رقم الصفحة خارج النطاق (1–604).','Page number is out of range (1–604).'):kind==='edition'?L('هذه النسخة غير معروفة.','That edition was not found.'):L('هذا الرابط غير موجود.','This link was not found.'); el.innerHTML=`<div class="scr">${title(L('لم يُعثر عليه','Not found'))}<div class="card" style="padding:20px;margin:16px;text-align:center"><div style="font-size:15px;font-weight:700;margin-bottom:6px">${msg}</div>${ref?`<div class="mut" style="font-size:12.5px;direction:ltr;margin-bottom:14px">${ref}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" data-goto="reader" data-p='{"s":1,"v":1}'>${L('سورة الفاتحة','Al-Fatihah 1:1')}</button><button class="btn s2" data-goto="printed" data-p='{"page":1}'>${L('المصحف ص 1','Mushaf p.1')}</button><button class="btn s2" data-goto="quran">${L('القرآن','Qur’an')}</button><button class="btn s2" data-goto="today">${L('اليوم','Today')}</button></div></div></div>`; };
 function themeLight(){ try{ const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); const x=document.createElement('canvas').getContext('2d'); x.fillStyle=c; const h=x.fillStyle; let r,g,b; if(h[0]==='#'){ r=parseInt(h.slice(1,3),16); g=parseInt(h.slice(3,5),16); b=parseInt(h.slice(5,7),16); } else [r,g,b]=h.match(/\d+/g).map(Number); return (0.2126*r+0.7152*g+0.0722*b)/255>.55; }catch(e){ return false; } }
 /* theme contrast guard: every theme's button text and secondary text reach WCAG 4.5:1 against their backgrounds */
 function contrastFix(){ try{ const R=document.documentElement, cs=getComputedStyle(R), x=document.createElement('canvas').getContext('2d');
-  const rgb=c=>{ x.fillStyle='#000'; x.fillStyle=c; const h=x.fillStyle; if(h[0]==='#') return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const m=h.match(/[\d.]+/g).map(Number); return m.slice(0,3); };
+  const rgb=(c,fb)=>{ if(!c||/NaN|undefined|null/i.test(c)) return null; x.fillStyle='#000'; x.fillStyle=c; const h=x.fillStyle; if(h[0]==='#') return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const m=(h.match(/[\d.]+/g)||[]).map(Number); if(m.length<3||m.some(n=>!Number.isFinite(n))) return null; const a=m.length>=4?m[3]:1; return a<1&&fb?m.slice(0,3).map((z,i)=>z*a+fb[i]*(1-a)):m.slice(0,3); };
   const lum=c=>{ const v=c.map(z=>{ z/=255; return z<=.03928?z/12.92:((z+.055)/1.055)**2.4; }); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
   const cr=(a,b)=>{ const p=lum(a),q=lum(b); return (Math.max(p,q)+.05)/(Math.min(p,q)+.05); };
   const hex=c=>'#'+c.map(z=>Math.round(Math.max(0,Math.min(255,z))).toString(16).padStart(2,'0')).join('');
   const mix=(a,b,t)=>a.map((z,i)=>z+(b[i]-z)*t);
   const v=n=>cs.getPropertyValue(n).trim();
-  const cta=v('--cta'); if(cta&&!/gradient/.test(cta)){ const C=rgb(cta), I=rgb(v('--ctaInk')||'#fff'); if(cr(I,C)<4.5){ const W=[255,255,255],K=[22,18,30]; let best=cr(W,C)>=cr(K,C)?W:K; let c2=C; for(let t=0;cr(best,c2)<4.5&&t<1;t+=.05) c2=mix(C,best===W?[0,0,0]:[255,255,255],t); R.style.setProperty('--ctaInk',hex(best)); if(c2!==C) R.style.setProperty('--cta',hex(c2)); } }
-  const bg=v('--cardSolid')||v('--bg'); if(bg&&!/gradient|rgba/.test(bg)){ const B=rgb(bg); for(const n of ['--ink2','--mut']){ const s=v(n); if(!s||/rgba/.test(s)) continue; let c=rgb(s); const I=rgb(v('--ink')||'#000'); let t=0; while(cr(c,B)<4.5&&t<1){ t+=.1; c=mix(rgb(s),I,t); } if(t) R.style.setProperty(n,hex(c)); } }
+  const baseBg=rgb(v('--bg'))||[0,0,0];
+  const cta=v('--cta'); if(cta&&!/gradient/.test(cta)){ const C=rgb(cta,baseBg), I=rgb(v('--ctaInk')||'#fff',baseBg); if(C&&I&&cr(I,C)<4.5){ const W=[255,255,255],K=[22,18,30]; let best=cr(W,C)>=cr(K,C)?W:K; let c2=C; for(let t=0;cr(best,c2)<4.5&&t<1;t+=.05) c2=mix(C,best===W?[0,0,0]:[255,255,255],t); R.style.setProperty('--ctaInk',hex(best)); if(c2!==C) R.style.setProperty('--cta',hex(c2)); } }
+  const bg=v('--cardSolid')||v('--bg'); if(bg&&!/gradient/.test(bg)){ const B=rgb(bg,baseBg); const I=rgb(v('--ink')||'#000',B); if(B&&I){ for(const n of ['--ink2','--mut']){ const s=v(n); if(!s) continue; const S0=rgb(s,B); if(!S0) continue; let c=S0; let t=0; while(cr(c,B)<4.5&&t<1){ t+=.1; c=mix(S0,I,t); } if(t) R.style.setProperty(n,hex(c)); } } }
  }catch(e){} }
 function render(){ applyTheme(); contrastFix(); document.body.classList.toggle('lighttheme',themeLight()); $('#nav').style.opacity=''; document.body.classList.remove('chrome-off'); [['tayiba','qtsheet','ATHAR_QT'],['majeed','qmjsheet','ATHAR_QMJ']].forEach(([r,id,g])=>{ if(cur.r!==r){ const x=document.getElementById(id); if(x){ try{ const c=window[g]&&window[g].current; c&&c.close&&c.close(); }catch(e){} x.isConnected&&x.remove(); } } }); if(S.kids&&cur.r!=='stories'){ cur={r:'stories',p:{}}; hist.length=0; } document.body.classList.toggle('kidsmode',!!S.kids); const scr=SCREENS[cur.r]||SCREENS.today; const app=$('#app'); app.className=''; app.style.background='';
   stopAudio(cur.r);
-  if(!['dhikr','adhkar'].includes(cur.r)&&typeof DL!=='undefined'&&DL.mode) dlStop(); try{ subSave(); }catch(e){} app.innerHTML=''; try{ scr(app,cur.p); if(!app.querySelector('h1')){ const h=document.createElement('h1'); h.className='sr'; h.textContent=({today:L('اليوم','Today'),reader:(cur.p&&cur.p.s&&D[cur.p.s-1])?(rtl()?D[cur.p.s-1][0]:D[cur.p.s-1][1]):L('القارئ','Reader'),printed:L('المصحف','Mushaf')})[cur.r]||document.title; app.prepend(h); } }catch(err){ console.error(err); app.innerHTML=`<div class="scr"><div class="card" style="margin-top:calc(env(safe-area-inset-top) + 40px)"><b>${L('تعذّر عرض هذه الصفحة','This page could not be shown')}</b><p class="note" style="margin:8px 0 12px">${L('حدث خطأ غير متوقع. يمكنك المحاولة مرة أخرى، أو إعادة ضبط الإعدادات (تبقى أعدادك وعلاماتك محفوظة).','Something unexpected went wrong. You can try again, or reset settings (your counts and bookmarks are kept).')}</p><div class="grid2"><button class="btn" data-eb-retry>${L('إعادة المحاولة','Try again')}</button><button class="btn s2" data-eb-reset>${L('إعادة ضبط الإعدادات','Reset settings')}</button></div><button class="btn s2 w" data-eb-home style="margin-top:8px">${L('الصفحة الرئيسية','Home')}</button></div></div>`;
+  if(!['dhikr','adhkar'].includes(cur.r)&&typeof DL!=='undefined'&&DL.mode) dlStop(); try{ subSave(); }catch(e){}
+  if(_Q_ROUTES.has(cur.r)&&!(D&&D.length)){
+    const _r=cur.r,_pk=JSON.stringify(cur.p);
+    app.innerHTML=`<div class="scr"><div class="card" style="margin-top:calc(env(safe-area-inset-top) + 40px);text-align:center"><p class="note">${T('loading')}</p></div></div>`;
+    renderNav();
+    ensureQuran().then(()=>{ if(cur.r===_r&&JSON.stringify(cur.p)===_pk) render(); }).catch(()=>{ if(cur.r===_r&&JSON.stringify(cur.p)===_pk) _dataFail(app,'quran'); });
+    return;
+  }
+  if(_H_ROUTES.has(cur.r)&&!(window.HISN_DATA&&window.HISN_DATA.length)){
+    const _r=cur.r,_pk=JSON.stringify(cur.p);
+    app.innerHTML=`<div class="scr"><div class="card" style="margin-top:calc(env(safe-area-inset-top) + 40px);text-align:center"><p class="note">${T('loading')}</p></div></div>`;
+    renderNav();
+    ensureHisn().then(()=>{ if(cur.r===_r&&JSON.stringify(cur.p)===_pk) render(); }).catch(()=>{ if(cur.r===_r&&JSON.stringify(cur.p)===_pk) _dataFail(app,'hisn'); });
+    return;
+  }
+  app.innerHTML=''; try{ scr(app,cur.p); if(!app.querySelector('h1')){ const h=document.createElement('h1'); h.className='sr'; h.textContent=({today:L('اليوم','Today'),reader:(cur.p&&cur.p.s&&D&&D[cur.p.s-1])?(rtl()?D[cur.p.s-1][0]:D[cur.p.s-1][1]):L('القارئ','Reader'),printed:L('المصحف','Mushaf')})[cur.r]||document.title; app.prepend(h); } }catch(err){ console.error(err); app.innerHTML=`<div class="scr"><div class="card" style="margin-top:calc(env(safe-area-inset-top) + 40px)"><b>${L('تعذّر عرض هذه الصفحة','This page could not be shown')}</b><p class="note" style="margin:8px 0 12px">${L('حدث خطأ غير متوقع. يمكنك المحاولة مرة أخرى، أو إعادة ضبط الإعدادات (تبقى أعدادك وعلاماتك محفوظة).','Something unexpected went wrong. You can try again, or reset settings (your counts and bookmarks are kept).')}</p><div class="grid2"><button class="btn" data-eb-retry>${L('إعادة المحاولة','Try again')}</button><button class="btn s2" data-eb-reset>${L('إعادة ضبط الإعدادات','Reset settings')}</button></div><button class="btn s2 w" data-eb-home style="margin-top:8px">${L('الصفحة الرئيسية','Home')}</button></div></div>`;
       app.onclick=e=>{ if(e.target.closest('[data-eb-retry]')) render(); else if(e.target.closest('[data-eb-home]')){ cur={r:'today',p:{}}; render(); } else if(e.target.closest('[data-eb-reset]')){ const keep={ist:S.ist,tas:S.tas,bm:S.bm,pbm:S.pbm,page:S.page,pageW:S.pageW,last:S.last,hz:S.hz,trk:S.trk,adDay:S.adDay,adTotal:S.adTotal,tasDay:S.tasDay,loc:S.loc,lang:S.lang}; Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,structuredClone(DEF),keep); fixState(S); save(); cur={r:'today',p:{}}; render(); } }; } if(cur.r==='adhkar'&&cur.p.c!=null){ const bx=document.createElement('div'); bx.setAttribute('data-dlbar',''); bx.className='dlsticky'; const t=app.querySelector('.scr>.seg')||app.querySelector('.scr>.title'); t&&t.parentNode.insertBefore(bx,t.nextSibling); dlBar(bx); } renderNav(); try{ const bg=bgScene(cur.r); applyCardStyle(bg||(cur.r==='today'&&S.home==='living'&&S.scene!=='still'&&sceneOn('today'))); }catch(e){} { let kx=document.getElementById('kdx'); if(S.kids){ if(!kx){ kx=document.createElement('button'); kx.id='kdx'; kx.className='chip'; kx.setAttribute('data-kdx',''); kx.style.cssText='position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 12px);inset-inline-end:12px;background:var(--cardSolid)'; kx.onclick=kdExit; document.body.appendChild(kx); } kx.textContent='🔒 '+TV('kd_exit'); } else if(kx) kx.remove(); }
   if(cur.r==='today'&&(hist.length||ROOT()!=='today')) app.insertAdjacentHTML('afterbegin',`<button class="ib" data-back aria-label="${T('back')}" style="position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 12px);${rtl()?'right':'left'}:12px;color:#fff;background:rgba(0,0,0,.28)"><span class="flip">${ic('back',20)}</span></button>`); }
 function renderNav(){ const n=$('#nav'); const full=FULL.has(cur.r); document.body.classList.toggle('fullr',['printed','goldenr','majeed','tayiba','reader'].includes(cur.r)); document.body.classList.toggle('pager',['printed','goldenr'].includes(cur.r)); document.body.classList.toggle('desk',/Electron/.test(navigator.userAgent));
@@ -173,7 +350,7 @@ function renderNav(){ const n=$('#nav'); const full=FULL.has(cur.r); document.bo
   else { const set=TABSETS[S.tabs]||TABSETS.athar; const cls=S.nav==='skies'?'dock':S.nav==='floating'?'pillnav':'classic';
     n.innerHTML=`<div class="${cls}" role="tablist">${set.map(k=>{ const [r,l,i]=TABMAP[k]; const on=cur.r===r; return `<button role="tab" aria-selected="${on}" class="${on?'on':''}" data-tab="${r}">${ic(i,cls==='classic'?23:22)}<span>${T(l)}</span></button>`; }).join('')}</div>`; }
   n.onclick=e=>{ const b=e.target.closest('[data-tab],[data-go],[data-menu]'); if(!b) return; hapt(6); if(b.dataset.menu!==undefined) return openMenu(); const r=b.dataset.tab||b.dataset.go; go(r,{}); }; }
-document.addEventListener('click',e=>{ const g=e.target.closest('[data-goto]'); if(g&&!g.closest('#nav')){ hapt(6); const p=g.dataset.p?JSON.parse(g.dataset.p):{}; go(g.dataset.goto,p); } });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-goto]'); if(g&&!g.closest('#nav')){ hapt(6); let p={}; if(g.dataset.p){ try{ const v=JSON.parse(g.dataset.p); if(v&&typeof v==='object') p=v; }catch(_){ p={}; } } go(g.dataset.goto,p); } });
 const ROOT=()=>S.nav==='drawer'?'printed':'today';
 const PLAT=()=>/Electron/.test(navigator.userAgent)?'desk':(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?'native':'web';
 const PLAT_NOTE=k=>{ const p=PLAT(); if(k==='al') return p==='desk'?L('يبقى أثر في شريط المهام بجانب الساعة ويرسل إشعارات Windows في أوقات الصلاة ما دام الجهاز يعمل.','ATHAR stays in the system tray and sends Windows notifications at prayer times while your PC is on.'):p==='native'?L('يجدول التطبيق إشعارات النظام للأيام السبعة القادمة.','The app schedules system notifications for the next 7 days.'):T('al_note');
@@ -201,7 +378,13 @@ function heroImg(h){ const a=artOf(S.art), t=th(); return a?`<div class="img" st
 
 
 /* ───────── IMPORT FROM ATHAR v61 ───────── */
-function importV61(j){ if(!j||j.src!=='athar-v61') throw new Error(T('im_bad'));
+function importV61(j){ if(!_isPlain(j)||j.src!=='athar-v61') throw new Error(T('im_bad')); j=stripBadKeys(j);
+  if(j.ist!==undefined&&!_isPlain(j.ist)) throw new Error(T('im_bad'));
+  if(j.q!==undefined&&!_isPlain(j.q)) throw new Error(T('im_bad'));
+  if(j.s!==undefined&&!_isPlain(j.s)) throw new Error(T('im_bad'));
+  if(j.bm!==undefined&&!Array.isArray(j.bm)) throw new Error(T('im_bad'));
+  if(j.q&&j.q.fav!==undefined&&!Array.isArray(j.q.fav)) throw new Error(T('im_bad'));
+  if(j.q&&j.q.mbm!==undefined&&!Array.isArray(j.q.mbm)) throw new Error(T('im_bad'));
   if((S.imports||[]).includes(j.at)) throw new Error(T('im_dup'));
   const st={ist:0,bm:0,pg:0,hz:0};
   Object.entries((j.ist||{}).day||{}).forEach(([k,n])=>{ S.ist.day[k]=(S.ist.day[k]||0)+n; st.ist+=n; }); S.ist.total+=(j.ist||{}).total||st.ist;
@@ -212,7 +395,7 @@ function importV61(j){ if(!j||j.src!=='athar-v61') throw new Error(T('im_bad'));
   S.pread=S.pread||{}; Object.entries(q.pread||{}).forEach(([d,a])=>{ S.pread[d]=[...new Set([...(S.pread[d]||[]),...a])]; });
   if(q.pgoal&&!(S.plan&&S.plan.days)) S.plan={goal:q.pgoal};
   const o=j.s||{}; if(o.hijriOff) S.hijriOff=o.hijriOff; if(o.asrHanafi) S.asrHanafi=true; Object.entries(o.prayerAlerts||{}).forEach(([k,v])=>{ if(v&&PKEYS.includes(k)) S.alerts[k]=true; });
-  (S.imports=S.imports||[]).push(j.at); save(); scheduleAlerts(); return st; }
+  (S.imports=S.imports||[]).push(j.at); try{ ubmMigrateState(S); }catch(e){} save(); scheduleAlerts(); return st; }
 
 
 /* ───────── FROM v61 (live): Ayah for my heart · Night reflection · Kids' stories · Seerah routes ───────── */
@@ -306,7 +489,7 @@ SCREENS.roots=(el,p)=>{ el.innerHTML=`<div class="scr">${title(TV('gx_title'))}<
         <div class="eyebrow" style="margin:12px 0 6px">${TV('gx_juz')}</div><div style="display:flex;gap:2px;align-items:flex-end;height:50px">${juz.map(n=>`<i style="flex:1;height:${Math.max(2,n/mx*50)}px;background:var(--accent);opacity:${n?1:.2};border-radius:3px"></i>`).join('')}</div>
         <div class="eyebrow" style="margin:12px 0 6px">${TV('gx_top')}</div><div class="chips" style="flex-wrap:wrap">${top.map(([s,n])=>`<span class="chip">${esc(D[s-1][1])} · ${num(n)}</span>`).join('')}</div></div>
         <div class="card list" style="padding:4px 14px">${vs.slice(0,p.more||40).map(([s,v])=>`<button class="li" data-goto="reader" data-p='{"s":${s},"v":${v}}'><div class="grow"><span class="tag">${esc(D[s-1][1])} ${s}:${v}</span><p class="ayah" style="font-size:18px;line-height:1.9">${esc(D[s-1][4][v-1][0])}</p></div></button>`).join('')}</div>
-        ${vs.length>(p.more||40)?`<button class="btn s2 w" data-goto="roots" data-p='${JSON.stringify({r:root,more:(p.more||40)+60})}'>${T('hd_more')}</button>`:''}`; }
+        ${vs.length>(p.more||40)?`<button class="btn s2 w" data-goto="roots" data-p='${esc(JSON.stringify({r:root,more:(p.more||40)+60}))}'>${T('hd_more')}</button>`:''}`; }
     else if(q) body=`<div class="card note">${T('results',{n:num(0)})}</div>`;
     el.innerHTML=`<div class="scr">${title(TV('gx_title'))}<input class="field" data-q placeholder="${esc(TV('gx_ph'))}" value="${esc(q)}" dir="auto" style="margin-bottom:10px"><div class="chips" style="flex-wrap:wrap">${sug.map(r=>`<button class="chip ar" data-goto="roots" data-p='{"r":"${r}"}'>${r}</button>`).join('')}</div>${body}<p class="note">Roots: Open-Mushaf Native (MIT), quran-morphology.json.</p></div>`;
     const inp=$('[data-q]',el); inp.onkeydown=e=>{ if(e.key==='Enter'){ cur.p={q:inp.value}; render(); } }; meta(); }).catch(()=>{ el.innerHTML=`<div class="scr">${title(TV('gx_title'))}<p class="note">${T('err')}</p></div>`; }); };
@@ -324,7 +507,7 @@ SCREENS.search=(el,p)=>{ const q=(p.q||'').trim();
       const hz=[]; H.forEach((c,i)=>{ if(c.en.toLowerCase().includes(ql)||stripA(c.ar).includes(qa)) hz.push([i,null]); else c.i.forEach((it,j)=>{ if(hz.length<20&&stripA(it[0]).includes(qa)) hz.push([i,j]); }); });
       if(hz.length) out.push(`<div class="eyebrow" style="margin:10px 4px 6px">${T('adhkar')} · ${num(hz.length)}</div><div class="card list" style="padding:4px 14px">${hz.slice(0,20).map(([i,j])=>`<button class="li" data-goto="adhkar" data-p='{"c":${i}}'><div class="grow"><b>${esc(rtl()?H[i].ar:H[i].en)}</b>${j!=null?`<p class="ar note" style="text-align:start">${esc(H[i].i[j][0].slice(0,110))}…</p>`:''}</div></button>`).join('')}</div>`);
       out.push(`<div class="eyebrow" style="margin:10px 4px 6px">${T('hadith')}</div><div class="chips" style="flex-wrap:wrap">${HD_ORDER.map(k=>`<button class="chip" data-hs="${k}">${ic('search',14)} ${k}</button>`).join('')}</div><div data-hr></div>`);
-      out.push(`<button class="btn s2 w" style="margin-top:10px" data-goto="roots" data-p='${JSON.stringify({q})}'>${TV('gx_title')}: ${esc(q)}</button>`); }
+      out.push(`<button class="btn s2 w" style="margin-top:10px" data-goto="roots" data-p='${esc(JSON.stringify({q}))}'>${TV('gx_title')}: ${esc(q)}</button>`); }
     R.innerHTML=out.join('')||`<div class="card note">${T('results',{n:num(0)})}</div>`; };
   inp.oninput=()=>{ clearTimeout(tm); tm=setTimeout(draw,250); };
   R.onclick=e=>{ const b=e.target.closest('[data-hs]'); if(!b) return; const col=b.dataset.hs, box=$('[data-hr]',R); box.innerHTML=`<p class="note">${T('loading')}</p>`;
@@ -389,16 +572,16 @@ SCREENS.planner=el=>{ const P=IP(), sl=ipSlots(), tot=ipToday(), td=S.ist.day[da
 
 
 /* ───────── BACKUP FILE + ACCOUNT (Firebase, optional) ───────── */
-function backupFile(){ const out={src:'athar-v2',v:1,at:new Date().toISOString(),S}; const u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=`athar-v2-backup-${dayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000); toast(T('saved')); }
-function restoreData(d){ if(!d||d.src!=='athar-v2'||!d.S) throw new Error(T('ac_bad')); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,structuredClone(DEF),d.S); fixState(S); save(); scheduleAlerts(); }
+function backupFile(){ const out={src:'athar-v2',v:BACKUP_V,app:APP_VER,at:new Date().toISOString(),S}; const u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})), a=document.createElement('a'); a.href=u; a.download=`athar-v2-backup-${dayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000); toast(T('saved')); }
+function restoreData(d){ const rawS=migrateBackup(d); const cleanS=stripBadKeys(rawS); if(!_isPlain(cleanS)) throw new Error(T('ac_bad')); const next=Object.assign(structuredClone(DEF),cleanS); fixState(next); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,next); save(); scheduleAlerts(); }
 const ACC={fb:null,user:null};
 const accOn=()=>!!(window.ATHAR_FIREBASE&&window.ATHAR_FIREBASE.apiKey);
 async function accInit(){ if(ACC.fb||!accOn()) return ACC.fb; await loadScript('firebase-config.js').catch(()=>{}); if(!accOn()) return null;
   const fb=await import('./vendor/firebase.mjs'); const app=fb.initializeApp(window.ATHAR_FIREBASE); const auth=fb.getAuth(app), db=fb.getFirestore(app);
   ACC.fb={...fb,auth,db}; fb.onAuthStateChanged(auth,u=>{ ACC.user=u; if(cur.r==='account') render(); }); return ACC.fb; }
 const accDoc=()=>ACC.fb.doc(ACC.fb.db,'users',ACC.user.uid,'backups','v2');
-async function accBackup(){ const fb=await accInit(); if(!fb||!ACC.user) return; await fb.setDoc(accDoc(),{data:JSON.stringify(S),at:Date.now(),app:'athar-v2'}); S.accLast=Date.now(); save(); toast(T('ac_backed')); render(); }
-async function accRestore(){ const fb=await accInit(); if(!fb||!ACC.user) return; const d=await fb.getDoc(accDoc()); if(!d.exists()) return toast(T('ac_none')); restoreData({src:'athar-v2',S:JSON.parse(d.data().data)}); toast(T('ac_restored')); render(); }
+async function accBackup(){ const fb=await accInit(); if(!fb||!ACC.user) return; await fb.setDoc(accDoc(),{data:JSON.stringify({src:'athar-v2',v:BACKUP_V,app:APP_VER,at:new Date().toISOString(),S}),at:Date.now(),app:'athar-v2'}); S.accLast=Date.now(); save(); toast(T('ac_backed')); render(); }
+async function accRestore(){ const fb=await accInit(); if(!fb||!ACC.user) return; const d=await fb.getDoc(accDoc()); if(!d.exists()) return toast(T('ac_none')); let parsed; try{ parsed=JSON.parse(d.data().data); }catch(e){ return toast(T('ac_bad')); } if(_isPlain(parsed)&&parsed.src==='athar-v2'&&parsed.S) restoreData(parsed); else restoreData({src:'athar-v2',v:1,S:parsed}); toast(T('ac_restored')); render(); }
 SCREENS.account=el=>{ const on=accOn(), u=ACC.user; if(on&&!ACC.fb) accInit().then(()=>render()).catch(e=>toast(String(e)));
   el.innerHTML=`<div class="scr">${title(T('ac_title'))}
     <div class="card"><div class="row" style="gap:12px"><div style="width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center">${ic('users',24)}</div><div class="grow"><b>${u?esc(u.email||u.displayName||'—'):T('ac_guest')}</b><div class="note">${u?(S.accLast?T('ac_last',{t:new Date(S.accLast).toLocaleString(LOC())}):T('ac_never')):T('ac_guest_b')}</div></div></div></div>
@@ -417,7 +600,7 @@ SCREENS.account=el=>{ const on=accOn(), u=ACC.user; if(on&&!ACC.fb) accInit().th
     if(b.hasAttribute('data-bk')) run(accBackup); if(b.hasAttribute('data-rs')) run(accRestore);
     if(b.hasAttribute('data-out')) run(()=>fb.signOut(fb.auth));
     if(b.hasAttribute('data-del')){ if(!b.dataset.arm){ b.dataset.arm=1; b.textContent=T('ac_delq'); return; } run(async()=>{ await fb.deleteDoc(accDoc()).catch(()=>{}); await fb.deleteUser(ACC.user); toast(T('ac_deleted')); }); } };
-  $('[data-fi]',el).onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ const j=JSON.parse(t); if(j.src==='athar-v61'){ const r=importV61(j); toast(T('im_done',{i:num(r.ist),b:num(r.bm+r.pg),h:num(r.hz)})); } else { restoreData(j); toast(T('ac_restored')); } render(); }).catch(err=>toast(String(err.message||err))); }; };
+  $('[data-fi]',el).onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>IMPORT_MAX_BYTES) return toast(S.lang==='ar'?'الملف كبير جدًا (الحد الأقصى 10 ميجابايت)':'File too large (max 10 MB)'); f.text().then(t=>{ let j; try{ j=JSON.parse(t); }catch(_){ throw new Error(T('ac_bad')); } if(j&&j.src==='athar-v61'){ const r=importV61(j); toast(T('im_done',{i:num(r.ist),b:num(r.bm+r.pg),h:num(r.hz)})); } else { restoreData(j); toast(T('ac_restored')); } render(); }).catch(err=>toast(String(err.message||err))); }; };
 
 
 /* ───────── GROUP 1 FROM ATHAR-3: phrases · Calm Now · Walking tasbih · Car mode · Takbir · Niyyah · Masjid mode ───────── */
@@ -628,7 +811,7 @@ SCREENS.fajrmap=el=>{ const off=el._off|0, at=new Date(Date.now()+off*6e4), list
   const me=S.loc&&(S.loc.city||'');
   el.innerHTML=`<div class="scr">${title(TV('fj_title'))}<p style="line-height:1.6;margin:0 4px 10px">${TV('fj_intro')}</p><canvas data-cv role="img" aria-label="${esc(FX('fj_alt',{n:num(list.length)}))}" style="width:100%;border-radius:16px;display:block"></canvas>
    <div class="chips" style="margin-top:8px">${[['#e3b75a','fj_k_fajr'],['#2f6b5a','fj_k_day'],['#0d1f2a','fj_k_night']].map(([c,k])=>`<span class="note" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:${c}"></i>${TV(k)}</span>`).join('')}</div>
-   <label class="eyebrow" style="display:block;margin-top:10px">${off?FX('fj_at',{t:tm(at)}):TV('fj_now')}</label><input type="range" data-r min="0" max="1440" step="15" value="${off}" style="width:100%;min-height:44px;accent-color:var(--accent)">
+   <label class="eyebrow" style="display:block;margin-top:10px">${off?FX('fj_at',{t:tm(at)}):TV('fj_now')}</label><input type="range" data-r min="0" max="1440" step="15" value="${off}" aria-label="${esc(off?FX('fj_at',{t:tm(at)}):TV('fj_now'))}" style="width:100%;min-height:44px;accent-color:var(--accent)">
    <p style="font-weight:700;margin:6px 0">${list.length?FX('fj_sum',{n:num(list.length)}):TV('fj_sum0')}</p>${nx!=null?`<p style="margin-bottom:8px">${nx===0?FX('fj_me_now',{c:me||'📍'}):FX('fj_me_in',{c:me||'📍',d:fjDur(nx)})}</p>`:''}
    ${list.length?`<ul style="columns:2;margin:0 0 8px 18px;line-height:1.6;font-size:13.5px">${list.slice(0,24).map(p=>`<li>${esc(fjName(p))}</li>`).join('')}</ul>${list.length>24?`<p class="note">${FX('fj_more',{n:num(list.length-24)})}</p>`:''}`:''}<p class="note">${TV('fj_note')}</p></div>`;
   const cv=$('[data-cv]',el), W=720,H=360,c=cv.getContext('2d'); cv.width=W; cv.height=H; const st=4;
@@ -761,12 +944,12 @@ SCREENS.place=el=>{ const q=(el._q||'').trim().toLowerCase(), all=allPlaces(), h
    <div data-res style="margin-top:8px">${q?(hits.length?hits.map(c=>`<button class="card between w" data-c="${c[0]}" style="min-height:52px;text-align:start;margin:0 0 6px"><span>${esc(S.lang==='ar'?c[2]:c[1])}</span><span class="note" dir="ltr">${c[3].toFixed(2)}, ${c[4].toFixed(2)}</span></button>`).join(''):`<p class="note">${TV('pl_none')}</p>`):''}</div>
    <details class="card" style="margin-top:10px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">${TV('pl_coords')}</summary><input class="field" data-nm placeholder="${esc(TV('pl_name'))}" style="margin-top:8px"><div class="grid2" style="margin-top:8px"><input class="field" data-la inputmode="decimal" placeholder="${esc(TV('pl_lat'))}" dir="ltr"><input class="field" data-lo inputmode="decimal" placeholder="${esc(TV('pl_lng'))}" dir="ltr"></div><button class="btn w" data-save style="margin-top:8px">${TV('pl_save')}</button></details></div>`;
   const inp=$('[data-q]',el); inp.oninput=()=>{ el._q=inp.value; const pos=inp.selectionStart; render(); const n=$('[data-q]',el); n.focus(); n.setSelectionRange(pos,pos); };
-  const use=(name,lat,lng,m)=>{ S.loc={lat,lng,city:name}; setTimeout(()=>wxFetch(true),300); if(m&&ADH&&ADH.CalculationMethod[m]) S.method=m; save(); try{ scheduleAlerts(); }catch(x){} toast(FX('pl_saved',{c:name})); back(); };
+  const use=(name,lat,lng,m)=>{ S.loc={lat,lng,city:name}; S.locSet=true; setTimeout(()=>wxFetch(true),300); if(m&&ADH&&ADH.CalculationMethod[m]) S.method=m; save(); try{ scheduleAlerts(); }catch(x){} toast(FX('pl_saved',{c:name})); back(); };
   el.onclick=e=>{ const b=e.target.closest('[data-c]'); if(b){ const c=all.find(x=>x[0]===b.dataset.c); return use(S.lang==='ar'?c[2]:c[1],c[3],c[4],c[5]); }
     if(e.target.closest('[data-save]')){ const la=parseFloat($('[data-la]',el).value), lo=parseFloat($('[data-lo]',el).value); if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)) return toast(TV('pl_bad')); use($('[data-nm]',el).value.trim()||TV('pl_custom'),+la.toFixed(4),+lo.toFixed(4)); } }; };
 /* Report a content error: kept on this device until shared */
 const RP_CAT=['text','source','grade','tr','other'];
-const rpText=r=>`ATHAR v2 · ${r.where}${r.ref?' · '+r.ref:''}\n${TV('tbc_'+r.cat)}${r.note?': '+r.note:''}\n${r.at}`;
+const rpText=r=>`ATHAR ${window.ATHAR_VER||'2.95.0'} · ${r.where}${r.ref?' · '+r.ref:''}\n${TV('tbc_'+r.cat)}${r.note?': '+r.note:''}\n${r.at}`;
 function reportSheet(ref){ const w=sheet(TV('tb_rep_t'),`<p class="note" style="margin-bottom:8px">${TV('tb_rep_s')}</p>${ref?`<p class="note" style="margin-bottom:8px">${esc(ref)}</p>`:''}<div class="eyebrow" style="margin-bottom:6px">${TV('tb_what')}</div><div class="chips" style="flex-wrap:wrap">${RP_CAT.map((c,i)=>`<button class="chip ${i?'':'on'}" data-cat="${c}">${TV('tbc_'+c)}</button>`).join('')}</div><textarea class="field" data-note rows="3" dir="auto" maxlength="500" placeholder="${esc(TV('tb_note'))}" style="margin-top:8px"></textarea><button class="btn w" data-sv style="margin-top:10px">${TV('tb_save')}</button>`);
   let cat='text'; w.addEventListener('click',e=>{ const c=e.target.closest('[data-cat]'); if(c){ cat=c.dataset.cat; $$('[data-cat]',w).forEach(x=>x.classList.toggle('on',x===c)); }
     if(e.target.closest('[data-sv]')){ (S.reports=S.reports||[]).unshift({where:cur.r,ref:ref||'',cat,note:$('[data-note]',w).value.trim(),at:new Date().toISOString()}); save(); w.close(); toast(TV('tb_saved')); } }); }
@@ -1027,32 +1210,46 @@ setTimeout(()=>{ try{ const A=__v61.lgToday(); if(A.length){ const n=A.map(x=>x.
 let QMJ=null; const qmjLoad=()=>window.ATHAR_QMJ?Promise.resolve(window.ATHAR_QMJ):QMJ||(QMJ=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='quran-majeed.js'; sc.onload=()=>res(window.ATHAR_QMJ); sc.onerror=()=>{ QMJ=null; rej(); }; document.head.appendChild(sc); }));
 const ayahAudio=async(au,rec,su,v)=>{ const u=`https://everyayah.com/data/${rec||S.reciter}/${String(su).padStart(3,'0')}${String(v).padStart(3,'0')}.mp3`; audioFallback(au,rec||S.reciter,su,v); try{ const c=await caches.open('athar-audio-v1'), r=await c.match(u); au.src=r?URL.createObjectURL(await r.blob()):u; }catch(e){ au.src=u; } };
 SCREENS.majeed=(el,p)=>{ el.innerHTML=`<div class="scr">${title(TV('qmj_t')!=='qmj_t'?TV('qmj_t'):'Quran Majeed')}<p class="note">${T('loading')}</p></div>`;
-  qmjLoad().then(Q=>Q.open({lang:S.lang,rtl:rtl(),LS:V61.LS,ayahAudio,loadQuran:()=>Promise.resolve(window.QURAN_DATA),onClose:()=>{ if(cur.r==='majeed') back(); }},p&&p.at)).catch(()=>toast('Quran Majeed could not load')); };
+  const openAt=at=>qmjLoad().then(Q=>Q.open({lang:S.lang,rtl:rtl(),LS:V61.LS,ayahAudio,loadQuran:()=>Promise.resolve(window.QURAN_DATA),onClose:()=>{ if(cur.r==='majeed') back(); }},at)).catch(()=>toast('Quran Majeed could not load'));
+  const pa=p&&p.at;
+  if(Array.isArray(pa)) openAt(pa);
+  else if(pa&&pa.s) openAt([pa.s,pa.v||1]);
+  else if(pa&&pa.page) meta().then(()=>{ const a=posAyahFor(pa.page); openAt([a.s,a.v]); }).catch(()=>openAt(S.pos&&S.pos.s>=1?[S.pos.s,S.pos.v||1]:undefined));
+  else openAt(S.pos&&S.pos.s>=1?[S.pos.s,S.pos.v||1]:undefined); };
 
 
 /* ───────── Quran tab: every mushaf in one place; long-press sets the default ───────── */
 let QTY=null; const qtyLoad=()=>window.ATHAR_QT?Promise.resolve(window.ATHAR_QT):QTY||(QTY=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='quran-tayiba.js'; sc.onload=()=>res(window.ATHAR_QT); sc.onerror=()=>{ QTY=null; rej(); }; document.head.appendChild(sc); }));
 SCREENS.tayiba=(el,p)=>{ el.innerHTML=`<div class="scr">${title('Quran Tayiba')}<p class="note">${T('loading')}</p></div>`;
-  const isFav=(s2,v)=>S.bm.some(b=>b[0]===s2&&b[1]===v), toggleFav=(s2,v)=>{ const i=S.bm.findIndex(b=>b[0]===s2&&b[1]===v); if(i<0) S.bm.push([s2,v]); else S.bm.splice(i,1); save(); return i<0; };
+  const isFav=(s2,v)=>S.bm.some(b=>b[0]===s2&&b[1]===v), toggleFav=(s2,v)=>{ const on=!isFav(s2,v); on?ubmAdd({ed:'reader',s:s2,v}):ubmRemove({ed:'reader',s:s2,v}); return on; };
+  const tayAt=(p&&p.at)||(S.pos&&S.pos.s>=1?{s:S.pos.s,v:S.pos.v||1}:undefined);
   qtyLoad().then(Q=>Q.open({lang:S.lang,rtl:rtl(),LS:V61.LS,ayahAudio,loadQuran:()=>Promise.resolve(window.QURAN_DATA),loadMeta:()=>meta(),loadGeom:()=>meta().then(()=>window.TAYIBA_GEOM),
     pageSvg:n=>mpChunk(Math.floor((n-1)/20)).then(a=>{ const t=a&&a[(n-1)%20]; if(!t) throw 0; return t; }),loadTafsir:k=>loadScript(`tafsir-${k}.js`).then(()=>TAFSIR[k]),isFav,toggleFav,reciters:RECITERS,reciter:S.reciter,
-    onClose:()=>{ if(cur.r==='tayiba') back(); }},p&&p.at)).catch(()=>toast('Quran Tayiba could not load')); };
-const QVER=[['printed','book',()=>L('مصحف المدينة','Madinah Mushaf'),()=>L('حفص عن عاصم · صفحات مطبوعة','Hafs ʿan ʿAsim · printed pages')],
+    onClose:()=>{ if(cur.r==='tayiba') back(); }},tayAt)).catch(()=>toast('Quran Tayiba could not load')); };
+const QVER=[['tayiba','headphones',()=>L('قرآن طيبة','Quran Tayiba'),()=>L('المس آية لتسمعها','Tap a verse to hear it')],
+  ['printed','book',()=>L('مصحف المدينة','Madina Mushaf'),()=>L('حفص عن عاصم · صفحات مطبوعة','Hafs ʿan ʿAsim · printed pages')],
   ['warsh','book',()=>L('مصحف ورش','Warsh Mushaf'),()=>L('ورش عن نافع · صفحات مطبوعة','Warsh ʿan Nafiʿ · printed pages')],
-  ['tayiba','headphones',()=>L('القرآن الطيبة','Quran Tayiba'),()=>L('المس آية لتسمعها','Tap a verse to hear it')],
   ['majeed','layers',()=>L('القرآن المجيد','Quran Majeed'),()=>L('قراءة متصلة للسورة','Continuous surah reading')],
   ['text','list',()=>L('النص والترجمة','Text and translation'),()=>L('قائمة السور والقارئ','Surah list and reader')],
   ['golden','sparkle',()=>L('القرآن الذهبي','Golden Quran'),()=>L('عرض الكتاب · نسخ وعلامات','Book view · copies and bookmarks')],
   ['tajweed','book',()=>L('مصحف التجويد','Tajweed Mushaf'),()=>L('حفص · ملوّن بأحكام التجويد','Hafs · colour-coded tajweed')],
-  ['warsh2','book',()=>L('مصحف ورش الملوّن','Warsh (coloured print)'),()=>L('ورش عن نافع · صفحات مطبوعة','Warsh ʿan Nafiʿ · printed pages')],
   ['shubah','book',()=>L('مصحف شعبة','Shuʿbah Mushaf'),()=>L('شعبة عن عاصم · صفحات مطبوعة','Shuʿbah ʿan ʿAsim · printed pages')]];
-function openXM(id){ const G=GQ(), x=GQP.find(z=>z.id===id); let i=G.copies.findIndex(c=>c.print===id); if(i<0){ G.copies.push({id:'c'+Date.now(),name:L(x.ar.split(' — ')[0],x.en.split(' — ')[0]),riw:x.riw,print:id,page:1,bm:[],notes:{}}); i=G.copies.length-1; } G.cur=i; save(); go('goldenr',{page:G.copies[i].page||1}); }
-function openQVer(id){ const pk=QVER_PACK[id]; if(pk&&!packReady(pk)) return packSheet(pk,()=>openQVer(id)); if(id!=='getm'){ S.qLast=id; save(); } if(id==='printed'){ S.riw='H'; save(); go('printed',{}); } else if(id==='warsh'){ S.riw='W'; save(); go('printed',{}); } else if(id==='majeed') go('majeed'); else if(id==='tayiba') go('tayiba'); else if(id==='golden') go('golden'); else if(['tajweed','warsh2','shubah'].includes(id)) openXM(id); else if(id==='getm') go('gw2q'); else if(String(id).startsWith('pdfm:')) openPdfMushaf(id.slice(5)); }
+function openXM(id){ const G=GQ(), x=GQP.find(z=>z.id===id); let i=G.copies.findIndex(c=>c.print===id); if(i<0){ G.copies.push({id:'c'+Date.now(),name:L(x.ar.split(' — ')[0],x.en.split(' — ')[0]),riw:x.riw,print:id,page:1,bm:[],notes:{}}); i=G.copies.length-1; } G.cur=i;
+  const savedPos=(S.pos&&S.pos.s>=1&&S.pos.v>=1)?S.pos:null;
+  const openWith=pg=>{ pg=Math.max(1,Math.min(x.pages||604,pg||1)); G.copies[i].page=pg; save(); go('goldenr',{page:pg}); };
+  if((!G.copies[i].page||G.copies[i].page<=1)&&savedPos){
+    if(window.MUSHAF_META) return openWith(posPageFor(savedPos.s,savedPos.v));
+    meta().then(()=>openWith(posPageFor(savedPos.s,savedPos.v))).catch(()=>openWith(G.copies[i].page||1));
+    return;
+  }
+  const pg=(typeof posResolvePage==='function'?posResolvePage(x.riw,G.copies[i].page):G.copies[i].page)||G.copies[i].page||1;
+  openWith(pg); }
+function openQVer(id){ const pk=QVER_PACK[id]; if(pk&&!packReady(pk)) return packSheet(pk,()=>openQVer(id)); if(id!=='getm'){ S.qLast=id; save(); } if(id==='text'){ const q=document.querySelector('[data-q]'); if(q){ q.style.display=''; q.scrollIntoView({behavior:'smooth',block:'start'}); } else { go('reader',{}); } } else if(id==='printed'){ S.riw='H'; save(); meta().then(()=>go('printed',{page:posResolvePage('H',S.page)})); } else if(id==='warsh'){ S.riw='W'; save(); meta().then(()=>go('printed',{page:posResolvePage('W',S.pageW)})); } else if(id==='majeed') go('majeed'); else if(id==='tayiba') go('tayiba'); else if(id==='golden') go('golden'); else if(['tajweed','warsh2','shubah'].includes(id)) openXM(id); else if(id==='getm') go('gw2q'); else if(String(id).startsWith('pdfm:')) openPdfMushaf(id.slice(5)); }
 const qverAll=()=>[...QVER,...pdfPrints().map(x=>['pdfm:'+x.pid,'book',()=>L(x.ar,x.en),()=>L(`المصحف ${num(x.n)} · ${num(x.pages)} صفحة · محفوظ على الجهاز`,`Mushaf ${x.n} · ${x.pages} pages · on this device`)]),['getm','download',()=>L('+ تحميل مصحف','+ Download a Mushaf'),()=>L('من خادم أثر إلى جهازك','From ATHAR to your device')]];
-const qverStrip=()=>{ const d=S.qDef||'text'; return `<div class="eyebrow" style="margin:2px 4px 6px">${L('المصاحف','Mushaf versions')}</div><div data-qv style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:4px">${(()=>{ const all=qverAll(), lo=all.findIndex(q=>q[0]===S.qLast); if(lo>0) all.unshift(all.splice(lo,1)[0]); return all; })().map(([id,i,n,sub])=>`<button class="card" data-qver="${id}" style="margin:0;text-align:start;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;${d===id?'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset':''}"><span style="color:var(--accent)">${ic(i,20)}</span><b style="display:block;margin-top:6px;font-size:14px">${n()}</b><span class="note" style="display:block">${sub()}</span>${QVER_PACK[id]&&!packReady(QVER_PACK[id])?`<span class="tag" style="display:inline-block;margin-top:6px">${ic('download',12)} ${L('يحتاج تنزيل','Download')} · ${mb(PKS[QVER_PACK[id]].size)}</span>`:''}${S.qLast===id?`<span class="tag" style="display:inline-block;margin-top:6px;background:var(--accent);color:var(--bg)">${ic('book',12)} ${L('المصحف المفتوح · متابعة','Open mushaf · continue')}</span>`:''}${d===id?`<span class="tag" style="position:absolute;top:8px;inset-inline-end:8px">★ ${L('الافتراضي','Default')}</span>`:''}</button>`).join('')}</div><p class="note" style="margin:0 4px 12px">${L('اضغط على أي مصحف لفتحه، واضغط مطولًا لتمييزه كمفضّل.','Tap a mushaf to open it; long-press to mark it as your favourite.')}</p><div class="chips" style="margin:0 0 12px;overflow-x:auto;flex-wrap:nowrap">${[['glib','library',L('المكتبة','Library')],['gmedia','headphones',L('الصوتيات','Media')],['gw2q','download',L('تنزيل المصاحف','Download Mushafs')],['khatmah','calendar',L('الختمة','Khatmah')],['playlist','list',L('التكرار','Repeat')],['qaida','type',L('القاعدة النورانية','Qaida')],['gkids','sun',L('للأطفال','Kids')]].map(([r,i,l])=>`<button class="chip" data-goto="${r}">${ic(i,14)} ${l}</button>`).join('')}</div>`; };
+const qverStrip=()=>{ const d=S.qDef||'text'; return `<div class="eyebrow" style="margin:2px 4px 4px">${L('المصاحف','Mushaf versions')}</div><div data-qv style="display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:0 0 6px;margin-bottom:6px;scrollbar-width:none">${(()=>{ const all=qverAll(), lo=all.findIndex(q=>q[0]===S.qLast); if(lo>0) all.unshift(all.splice(lo,1)[0]); return all; })().map(([id,i,n])=>`<button class="chip" data-qver="${id}" style="flex:0 0 auto;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;${d===id?'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset':''}"><span style="color:var(--accent);display:inline-flex">${ic(i,14)}</span> ${n()}${QVER_PACK[id]&&!packReady(QVER_PACK[id])?` ${ic('download',12)}`:''}${d===id?' ★':''}</button>`).join('')}</div><div class="chips" style="margin:0 0 10px;overflow-x:auto;flex-wrap:nowrap">${[['glib','library',L('المكتبة','Library')],['gmedia','headphones',L('الصوتيات','Media')],['gw2q','download',L('تنزيل المصاحف','Download Mushafs')],['khatmah','calendar',L('الختمة','Khatmah')],['playlist','list',L('التكرار','Repeat')],['qaida','type',L('القاعدة النورانية','Qaida')],['gkids','sun',L('للأطفال','Kids')]].map(([r,i,l])=>`<button class="chip" data-goto="${r}">${ic(i,14)} ${l}</button>`).join('')}</div>`; };
 document.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-qver]'); if(!b) return; let done=false; const x0=e.clientX,y0=e.clientY;
   const t=setTimeout(()=>{ done=true; S.qDef=b.dataset.qver; save(); hapt([20,40,20]); toast(L('تم تعيين المصحف الافتراضي: ','Default mushaf: ')+qverAll().find(q=>q[0]===S.qDef)[2]()); render(); },550);
-  const up=ev=>{ clearTimeout(t); removeEventListener('pointerup',up); removeEventListener('pointermove',mv); if(!done&&ev.type==='pointerup'&&b.isConnected){ const id=b.dataset.qver; if(id!=='text') openQVer(id); else { S.qLast='text'; save(); const q=document.querySelector('[data-q]'); q&&q.scrollIntoView({behavior:'smooth',block:'start'}); } } }, mv=ev=>{ if(Math.abs(ev.clientX-x0)>12||Math.abs(ev.clientY-y0)>12){ clearTimeout(t); removeEventListener('pointerup',up); removeEventListener('pointermove',mv); } };
+  const up=ev=>{ clearTimeout(t); removeEventListener('pointerup',up); removeEventListener('pointermove',mv); if(!done&&ev.type==='pointerup'&&b.isConnected){ const id=b.dataset.qver; if(id!=='text') openQVer(id); else { S.qLast='text'; save(); const q=document.querySelector('[data-q]'); if(q){ q.style.display=''; q.scrollIntoView({behavior:'smooth',block:'start'}); } else { go('reader',{}); } } } }, mv=ev=>{ if(Math.abs(ev.clientX-x0)>12||Math.abs(ev.clientY-y0)>12){ clearTimeout(t); removeEventListener('pointerup',up); removeEventListener('pointermove',mv); } };
   addEventListener('pointerup',up); addEventListener('pointermove',mv); });
 document.addEventListener('contextmenu',e=>{ if(e.target.closest('[data-qver]')) e.preventDefault(); });
 
@@ -1077,9 +1274,12 @@ function kdExit(){ const w=sheet(TV('kd_pin_t'),`<input class="field" data-pin i
 
 /* ───────── LIVING SKY home (inspired by a calm prayer-first layout). Every existing card stays below it. ───────── */
 const moonAge=d=>{ const syn=29.530588853, ref=Date.UTC(2000,0,6,18,14); return ((((d-ref)/864e5)%syn)+syn)%syn; };
-function moonSVG(sz=46){ const age=moonAge(new Date()), f=age/29.530588853, ill=(1-Math.cos(2*Math.PI*f))/2, wax=f<.5, r=sz/2-2, k=Math.cos(2*Math.PI*f)*r;
-  const lit=`M${sz/2},2 A${r},${r} 0 0 ${wax?1:0} ${sz/2},${sz-2} A${Math.abs(k)},${r} 0 0 ${(wax?k>0:k<0)?0:1} ${sz/2},2Z`;
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="${L('طور القمر','Moon phase')} ${Math.round(ill*100)}%"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="rgba(255,255,255,.14)"/><path d="${lit}" fill="#f6efd9"/></svg>`; }
+function moonSVG(sz=46){ let f, ill, wax;
+  try{ const m=ASTRO.moon(new Date(),S.loc?.lat??25.2,S.loc?.lng??55.3); if(Number.isFinite(m.frac)&&Number.isFinite(m.phase)){ ill=Math.max(0,Math.min(1,m.frac)); wax=m.phase<.5; f=m.phase; } }catch(e){}
+  if(ill===undefined){ const age=moonAge(new Date()); f=age/29.530588853; ill=(1-Math.cos(2*Math.PI*f))/2; wax=f<.5; }
+  const c=sz/2, r=sz/2-2, k=(1-2*ill)*r, rx=Math.max(0.01,Math.abs(k));
+  const lit=`M${c},${c-r} A${r},${r} 0 0 ${wax?1:0} ${c},${c+r} A${rx},${r} 0 0 ${(wax?k>0:k<0)?0:1} ${c},${c-r}Z`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="${L('طور القمر','Moon phase')} ${Math.round(ill*100)}%"><defs><radialGradient id="ms${sz}" cx="38%" cy="35%"><stop offset="0" stop-color="#fffef6"/><stop offset="0.7" stop-color="#f2e6c8"/><stop offset="1" stop-color="#d8c8a2"/></radialGradient><clipPath id="mc${sz}"><path d="${lit}"/></clipPath></defs><circle cx="${c}" cy="${c}" r="${r}" fill="rgba(180,192,218,.18)" stroke="rgba(255,250,235,.16)" stroke-width="0.6"/><g clip-path="url(#mc${sz})"><circle cx="${c}" cy="${c}" r="${r}" fill="url(#ms${sz})"/><circle cx="${(c-r*.22).toFixed(1)}" cy="${(c-r*.18).toFixed(1)}" r="${(r*.24).toFixed(1)}" fill="rgba(130,118,96,.18)"/><circle cx="${(c+r*.24).toFixed(1)}" cy="${(c+r*.08).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="rgba(130,118,96,.15)"/><circle cx="${(c-r*.08).toFixed(1)}" cy="${(c+r*.34).toFixed(1)}" r="${(r*.16).toFixed(1)}" fill="rgba(130,118,96,.13)"/></g></svg>`; }
 const FARD={fajr:2,dhuhr:4,asr:4,maghrib:3,isha:4};
 /* Sunnah rawatib (the 12 rak'ahs): draft pending scholar review */
 const SUNNAH={fajr:2,dhuhr:6,maghrib:2,isha:2};
@@ -1102,19 +1302,22 @@ function todayLiving(el){ if(pageArt('today')) S.art=pageArt('today'); if(S.scen
       <div class="note" style="text-align:start">${T('prayers')}</div>${st.L.map(([k])=>`<div class="${st.next[0]===k?'':'mut'}" style="${st.next[0]===k?'color:var(--accent);font-weight:800':''}">${T(k)}</div>`).join('')}
       <div class="note" style="text-align:start">${L('الوقت','Time')}</div>${st.L.map(([k,v])=>`<div style="font-variant-numeric:tabular-nums;font-weight:${st.next[0]===k?800:600};${st.next[0]===k?'color:var(--accent)':''}">${hm(v)}</div>`).join('')}
       <div class="note" style="text-align:start">${L('السنة','Sunnah')}</div>${st.L.map(([k])=>`<div class="mut">${SUNNAH[k]?num(SUNNAH[k]):'—'}</div>`).join('')}<div class="note" style="text-align:start">${L('الفرض','Fard')}</div>${st.L.map(([k])=>`<div class="mut">${FARD[k]?num(FARD[k]):'—'}</div>`).join('')}
-      <div class="note" style="text-align:start">✓</div>${st.L.map(([k])=>k==='sunrise'?'<div class="mut">—</div>':`<div><button data-trk="${k}" aria-pressed="${!!trk[k]}" aria-label="${T(k)}" style="min-width:36px;min-height:36px;font-size:16px;color:${trk[k]?'var(--accent)':'inherit'}">${trk[k]?'●':'○'}</button></div>`).join('')}</div>
+      <div class="note" style="text-align:start">✓</div>${st.L.map(([k])=>k==='sunrise'?'<div class="mut">—</div>':`<div><button data-trk="${k}" aria-pressed="${!!trk[k]}" aria-label="${T(k)}" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:${trk[k]?'var(--accent)':'inherit'}">${trk[k]?'●':'○'}</button></div>`).join('')}</div>
       ${asrOther()?`<div class="note" style="text-align:center;margin-top:4px">${S.asrHanafi?L('العصر عند الجمهور','Asr (majority)'):L('العصر عند الحنفية','Asr (Hanafi)')}: ${hm(asrOther())}</div>`:''}
       <button class="note" data-goto="tracker" style="display:block;width:100%;margin-top:6px;text-align:center;text-decoration:underline">${L('صليت','Prayed today')}: ${num(done)} / ${num(5)}${fsStreak()>1?' · '+L(`${num(fsStreak())} أيام متتالية`,`${num(fsStreak())} days in a row`):''} ›</button>`:T('loading')}</div>
    <div class="grid2" style="margin-bottom:8px"><button class="btn" data-goto="qibla">${ic('compass',18)} ${T('qibla')}</button><button class="btn" data-support>${ic('heart',18)} ${L('شارك وادعم','Share & Support')}</button></div><div class="grid2" style="margin-bottom:12px"><button class="btn s2" data-goto="athar">${ic('drop',18)} ${T('athar')}</button><button class="btn s2" data-goto="quran">${ic('book',18)} ${L('المصحف','Mushaf')}</button></div>`;
-  const dockC=`<div class="card g ${S.scene!=='still'?'skycard':''}" style="position:relative;padding:8px 10px;margin-bottom:8px;${S.scene!=='still'?`--sky-card:${skyNow().card}`:''}">${st?`<div style="display:grid;grid-template-columns:auto repeat(${st.L.length},1fr);gap:0 2px;text-align:center;font-size:11.5px;align-items:center"><div></div>${st.L.map(([k])=>`<div class="${st.next[0]===k?'':'mut'}" style="${st.next[0]===k?'color:var(--accent);font-weight:800':''}">${T(k)}</div>`).join('')}<div class="note fs-rl">${L('الوقت','Time')}</div>${st.L.map(([k,v])=>`<div style="font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:${st.next[0]===k?800:600};${st.next[0]===k?'color:var(--accent)':''}">${hm(v)}</div>`).join('')}${S.fsRak!==false?`<div class="note fs-rl">${L('السنة','Sunnah')}</div>${st.L.map(([k])=>`<div class="mut" style="font-size:11px">${SUNNAH[k]?num(SUNNAH[k]):'–'}</div>`).join('')}<div class="note fs-rl">${L('الفرض','Fard')}</div>${st.L.map(([k])=>`<div class="mut" style="font-size:11px">${FARD[k]?num(FARD[k]):'–'}</div>`).join('')}`:''}<div class="note fs-rl">✓</div>${st.L.map(([k])=>k==='sunrise'?'<div class="mut">—</div>':`<div><button data-trk="${k}" aria-pressed="${!!trk[k]}" aria-label="${T(k)}" style="min-width:30px;min-height:26px;font-size:14px;color:${trk[k]?'var(--accent)':'inherit'}">${trk[k]?'●':'○'}</button></div>`).join('')}</div>`:T('loading')}</div>
+  const _noScene=th().id==='noor_contrast'||!th().dark;
+  const dockC=`<div class="card g ${!_noScene&&S.scene!=='still'?'skycard':''}" style="position:relative;padding:8px 10px;margin-bottom:8px;${!_noScene&&S.scene!=='still'?`--sky-card:${skyNow().card}`:'background:var(--cardSolid);color:var(--ink)'}">${st?`<div style="display:grid;grid-template-columns:auto repeat(${st.L.length},1fr);gap:0 2px;text-align:center;font-size:11.5px;align-items:center"><div></div>${st.L.map(([k])=>`<div class="${st.next[0]===k?'':'mut'}" style="${st.next[0]===k?'color:var(--accent);font-weight:800':''}">${T(k)}</div>`).join('')}<div class="note fs-rl">${L('الوقت','Time')}</div>${st.L.map(([k,v])=>`<div style="font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:${st.next[0]===k?800:600};${st.next[0]===k?'color:var(--accent)':''}">${hm(v)}</div>`).join('')}${S.fsRak!==false?`<div class="note fs-rl">${L('السنة','Sunnah')}</div>${st.L.map(([k])=>`<div class="mut" style="font-size:11px">${SUNNAH[k]?num(SUNNAH[k]):'–'}</div>`).join('')}<div class="note fs-rl">${L('الفرض','Fard')}</div>${st.L.map(([k])=>`<div class="mut" style="font-size:11px">${FARD[k]?num(FARD[k]):'–'}</div>`).join('')}`:''}<div class="note fs-rl">✓</div>${st.L.map(([k])=>k==='sunrise'?'<div class="mut">—</div>':`<div><button data-trk="${k}" aria-pressed="${!!trk[k]}" aria-label="${T(k)}" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:${trk[k]?'var(--accent)':'inherit'}">${trk[k]?'●':'○'}</button></div>`).join('')}</div>`:T('loading')}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><button class="btn sm fs-pill" data-goto="qibla" style="min-height:42px">${ic('compass',16)} ${T('qibla')}</button><button class="btn sm fs-pill" data-support style="min-height:42px">${ic('heart',16)} ${L('شارك وادعم','Share & Support')}</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn s2 sm" data-goto="quran" style="min-height:38px">${ic('book',16)} ${L('المصحف','Mushaf')}</button><button class="btn s2 sm" data-goto="athar" style="min-height:38px">${ic('drop',16)} ${T('athar')}</button></div>`;
-  el.innerHTML=`<div class="scr"><div class="hero living ${S.todayFull!==false?'full':''} ${S.scene!=='still'&&sceneOn('today')?(skyNow().dark?'lit':'dim'):''}" style="height:${FULLT?'100dvh':'min(640px,78vh)'}">${S.scene==='still'||!sceneOn('today')?heroImg()+'<div class="veil"></div>':sceneHTML(pageArt('today'))}<div class="in" style="display:flex;flex-direction:column;height:100%">
-     <div class="between"><div style="font-family:var(--display);font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${curN?T('now',{p:curN}):''}</div><div class="row" style="gap:8px"><button class="ib" style="color:#fff;background:rgba(255,255,255,.14)" data-goto="mosques" aria-label="${T('gallery')}">${ic('mosque',20)}</button><button class="ib" style="color:#fff;background:rgba(255,255,255,.14)" data-skysheet aria-label="${L('السماء والطقس','Sky and weather')}">${ic('more',20)}</button><button class="ib" style="color:#fff;background:rgba(255,255,255,.14)" data-goto="settings" aria-label="${T('settings')}">${ic('settings',20)}</button></div></div>
+  const _hIb=_noScene?'color:var(--ink);background:var(--cta2)':'color:#fff;background:rgba(255,255,255,.14)';
+  el.innerHTML=`<div class="scr"><div class="hero living ${S.todayFull!==false?'full':''} ${!_noScene&&S.scene!=='still'&&sceneOn('today')?(skyNow().dark?'lit':'dim'):''}" style="height:${FULLT?'100dvh':'min(640px,78vh)'}${_noScene?';background:var(--bg);color:var(--ink)':''}">${_noScene?'':(S.scene==='still'||!sceneOn('today')?heroImg()+'<div class="veil"></div>':sceneHTML(pageArt('today')))}<div class="in" style="display:flex;flex-direction:column;height:100%">
+     <div class="between"><div style="font-family:var(--display);font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${curN?T('now',{p:curN}):''}</div><div class="row" style="gap:8px"><button class="ib" style="${_hIb}" data-goto="mosques" aria-label="${T('gallery')}">${ic('mosque',20)}</button><button class="ib" style="${_hIb}" data-skysheet aria-label="${L('السماء والطقس','Sky and weather')}">${ic('more',20)}</button><button class="ib" style="${_hIb}" data-goto="settings" aria-label="${T('settings')}">${ic('settings',20)}</button></div></div>
      <div style="font-family:var(--display);font-size:20px;margin-top:20px;opacity:.95">${T('in',{p:nextN})}</div><div class="count" style="font-size:74px;margin-top:4px" data-cd>${S.lang==='ar'?arN(cdv):cdv}</div>
-     <div style="font-weight:600;margin-top:10px">${st?T('begins',{t:hm(st.next[1])}):''}</div><div style="font-size:13px;opacity:.85;margin-top:2px">${city} · ${hj}</div>
-     <div class="row" style="gap:10px;margin-top:14px;align-items:center">${S.scene==='still'?moonSVG(40):''}<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">${skyPvPill()}${todayWx()}${nm&&S.scene!=='art'&&S.scene!=='still'?'':''}${nm&&S.scene!=='live'?`<button class="pill" data-goto="mosques" style="color:#fff">${ic('mosque',14)} ${nm}</button>`:''}</div></div>
+     <div style="font-weight:600;margin-top:10px">${st?T('begins',{t:hm(st.next[1])}):''}</div><div style="font-size:13px;opacity:.85;margin-top:2px">${S.locSet?city:L('لم يتم تحديد المدينة (مثال)','City not set (example)')} · ${hj}</div>
+     ${S.locSet?'':`<button class="pill" data-goto="place" style="margin-top:8px;align-self:flex-start;background:var(--accent);color:#111;border-color:transparent;font-weight:700">${ic('compass',14)} ${L('حدّد مدينتك لأوقات الصلاة الدقيقة','Set your city for accurate prayer times')}</button>`}
+     <div class="row" style="gap:10px;margin-top:14px;align-items:center">${S.scene==='still'?moonSVG(40):''}<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">${skyPvPill()}${todayWx()}${nm&&S.scene!=='art'&&S.scene!=='still'?'':''}${!_noScene&&nm&&S.scene!=='live'?`<button class="pill" data-goto="mosques" style="color:#fff">${ic('mosque',14)} ${nm}</button>`:''}</div></div>
      <div style="flex:1"></div>${FULLT?'<div class="heroDock tdock">'+dockC+'</div>':''}</div></div>${FULLT?'':dockH}
-   <div class="card"><div class="eyebrow" style="margin-bottom:4px">${L('ماذا الآن','What to do now')}</div>${nowList(st).map(([i,t,sub,r,p])=>`<button class="set-row" data-goto="${r}" data-p='${JSON.stringify(p)}'><span style="color:var(--accent)">${ic(i,20)}</span><span class="grow"><b>${esc(t)}</b><span class="note">${esc(sub)}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div>
+   <div class="card"><div class="eyebrow" style="margin-bottom:4px">${L('ماذا الآن','What to do now')}</div>${nowList(st).map(([i,t,sub,r,p])=>`<button class="set-row" data-goto="${r}" data-p='${esc(JSON.stringify(p))}'><span style="color:var(--accent)">${ic(i,20)}</span><span class="grow"><b>${esc(t)}</b><span class="note">${esc(sub)}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div>
    ${nudges()}${contCard()}${readCard()}${extraTiles()}${atharMini()}${ayahCard()}</div>`;
   el.onclick=e=>{ const b=e.target.closest('[data-trk]'); if(b){ const k=dayKey(); S.trk[k]=S.trk[k]||{}; S.trk[k][b.dataset.trk]=!S.trk[k][b.dataset.trk]; hapt(12); save(); render(); } }; }
 /* Mosque carousel: swipe the world's mosques and choose the one on Today */
@@ -1205,7 +1408,7 @@ function adhanCard(){ return `<div class="card" data-adh><div class="eyebrow" st
   <div class="set-row"><span class="grow"><b>${L('تسجيل الأذان','Adhan recording')}</b><span class="note" data-adhn>${esc(S.adhanName||L('لم يُختر بعد','None chosen yet'))}</span></span><label class="chip" style="cursor:pointer">${L('اختر ملفًا','Choose file')}<input type="file" accept="audio/*" data-adhf="adhan" hidden></label></div>
   <label class="set-row" style="cursor:pointer"><span class="grow"><b>${L('أذان مختلف للفجر','A different adhan for Fajr')}</b><span class="note">${esc(S.adhanFajr?(S.adhanFajrName||L('لم يُختر بعد','None chosen yet')):L('اختياري','Optional'))}</span></span><input type="checkbox" data-adhfj ${S.adhanFajr?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>
   ${S.adhanFajr?`<div class="set-row"><span class="grow"><b>${L('تسجيل أذان الفجر','Fajr adhan recording')}</b></span><label class="chip" style="cursor:pointer">${L('اختر ملفًا','Choose file')}<input type="file" accept="audio/*" data-adhf="adhan-fajr" hidden></label></div>`:''}
-  <div class="set-row"><span class="grow"><b>${L('مستوى الصوت','Volume')}</b></span><input type="range" min="10" max="100" step="5" value="${S.adhanVol??80}" data-adhv style="width:140px;accent-color:var(--accent)"></div>
+  <div class="set-row"><span class="grow"><b>${L('مستوى الصوت','Volume')}</b></span><input type="range" min="10" max="100" step="5" value="${S.adhanVol??80}" data-adhv aria-label="${L('مستوى الصوت','Volume')}" style="width:140px;accent-color:var(--accent)"></div>
   <div class="chips" style="margin-top:6px"><button class="chip" data-adhtest>▶ ${L('جرّب','Test')}</button><button class="chip" data-adhstop>■ ${L('إيقاف','Stop')}</button></div>
   <p class="note" style="margin-top:8px">${L('اختر تسجيلًا لديك إذن باستخدامه. يُحفظ على هذا الجهاز فقط ولا يُرفع. '+(PLAT()==='desk'?'يُشغَّل الأذان من أثر في وقت الصلاة ما دام التطبيق يعمل في شريط المهام.':'في تطبيق الهاتف المثبّت يُضاف الصوت إلى الإشعار عند تضمين الملف في الحزمة.'),'Choose a recording you have permission to use. It stays on this device and is never uploaded. '+(PLAT()==='desk'?'ATHAR plays the adhan at prayer time while it is running in the tray.':'In the installed phone app the sound plays with the notification once the file is bundled with the build.'))}</p></div>`; }
 function adhanBind(el){ const c=$('[data-adh]',el); if(!c) return;
@@ -1288,7 +1491,7 @@ function mosqueSVG(k){ // an original, generic mosque silhouette with a far city
 /* Grade the chosen mosque picture to the real time of day (the picture stays the mosque you selected). */
 function artGrade(art,k){ if(!fxOn('light')) return `<div class="img art" style="background-image:url('${art.src}')"></div>`; const e=k.e, cl=(a,b,x)=>Math.max(a,Math.min(b,x));
   const night=cl(0,1,(-4-e)/14), dawn=cl(0,1,1-Math.abs(e+3)/9), day=cl(0,1,(e-2)/18), warm=!k.am?cl(0,1,1-Math.abs(e-3)/10):cl(0,1,1-Math.abs(e-1)/8)*.6;
-  const wk=wxKind(), wc=wxCover(), wet=['rain','drizzle','storm'].includes(wk)?1:0, snow=wk==='snow'?1:0, fog=wk==='fog'?1:0;
+  const wk=typeof wxKind==='function'?wxKind():'clear', wc=typeof wxCover==='function'?wxCover():0, wet=['rain','drizzle','storm'].includes(wk)?1:0, snow=wk==='snow'?1:0, fog=wk==='fog'?1:0;
   /* weather changes the light on the mosque: overcast flattens and dims it, rain darkens and cools it, fog lifts and greys it, snow whitens it */
   const bri=((1-.5*night+.18*day)*(1-.16*wc-.12*wet+.06*fog+.08*snow)).toFixed(3), sat=((1-.25*night+.12*day)*(1-.32*wc-.15*wet-.35*fog-.3*snow)).toFixed(3), con=((1+.06*day)*(1-.1*wc-.18*fog)).toFixed(3);
   return `<div class="img art" style="background-image:url('${art.src}');filter:brightness(${bri}) saturate(${sat}) contrast(${con})"></div>
@@ -1300,7 +1503,7 @@ function artGrade(art,k){ if(!fxOn('light')) return `<div class="img art" style=
    ${snow?`<div class="grade" style="background:linear-gradient(0deg,rgba(255,255,255,.55) 0%,rgba(240,246,255,.18) 30%,transparent 60%)"></div>`:''}
    ${wc>.5&&day>.2?`<div class="grade" style="background:rgba(150,160,175,${(.25*wc).toFixed(2)});mix-blend-mode:color"></div>`:''}
 ${night>.3&&fxOn('glow')?`<div class="glow" style="opacity:${Math.min(1,night*.8+.25*wet+.15*wc).toFixed(2)}"></div>`:''}`; }
-function sceneHTML(aid,at){ const k=skyNow(at||skyT()), art=(S.scene||'art')==='art'&&artOf(aid||S.art), night=k.e<-6, moonUp=k.e<-1;
+function sceneHTML(aid,at){ const _t=th(); if(_t.id==='noor_contrast'||!_t.dark) return ''; const k=skyNow(at||skyT()), art=(S.scene||'art')==='art'&&artOf(aid||S.art), night=k.e<-6, moonUp=k.e<-1;
   const sunPos=k.e>-2&&fxOn('sun')?`<div class="sun" style="left:${k.am?18+Math.min(60,k.e*1.4):82-Math.min(60,k.e*1.4)}%;top:${Math.max(6,58-k.e*1.2)}%"></div>`:'';
   return `<div class="scene ${k.dark?'is-day':'is-night'}" data-scene style="--sky-top:${k.top};--sky-mid:${k.mid};--sky-hor:${k.hor};--sky-card:${k.card}">
    <div class="skyg"></div>
@@ -1318,15 +1521,15 @@ const SCENE_PAGES=[['today','today'],['quran','quran'],['athar','athar'],['praye
 if(!S.pageArt){ S.pageArt={today:S.art}; (S.sceneOn||[]).forEach(r=>{ if(r==='all') SCENE_PAGES.forEach(([p])=>S.pageArt[p]=S.art); else S.pageArt[r]=S.art; }); }
 const MM=()=>S.masjidMain!=='off';
 const pageArt=r=>{ if(r==='salah') r='prayers'; if(r==='dhikr') r={ist:'athar',tas:'tasbih',msb:'tasbih',adh:'adhkar'}[S.dhTab]||'athar'; const v=(S.pageArt||{})[r]; if(v==='none') return null; return v||(MM()?((S.pageArt||{}).today||S.art||null):null); };
-const sceneOn=r=>(r==='dhikr'||r==='salah'||!FULL.has(r))&&!['majeed','tayiba','printed','reader'].includes(r)&&!!pageArt(r);
+const sceneOn=r=>{ const _t=th(); if(_t.id==='noor_contrast'||!_t.dark) return false; return (r==='dhikr'||r==='salah'||!FULL.has(r))&&!['majeed','tayiba','printed','reader'].includes(r)&&!!pageArt(r); };
 function applyCardStyle(on){ const b=document.body, st=S.cardStyle||'glass'; b.classList.toggle('scenebg',!!on); b.dataset.cards=on?st:'';
   b.style.setProperty('--cop',(S.cardOp??(st==='clear'?38:st==='glass'?70:100))+'%'); b.style.setProperty('--cblur',(st==='solid'?0:(S.cardBlur??14))+'px'); }
-function bgScene(r){ let d=document.getElementById('bgscene'); const want=r!=='today'&&S.scene!=='still'&&sceneOn(r);
+function bgScene(r){ let d=document.getElementById('bgscene'); const _t=th(); const want=_t.id!=='noor_contrast'&&_t.dark&&r!=='today'&&S.scene!=='still'&&sceneOn(r);
   if(!want){ d&&d.remove(); return false; } if(!d){ d=document.createElement('div'); d.id='bgscene'; document.body.insertBefore(d,document.getElementById('app')); } if(d.dataset.k!==pageArt(r)+S.scene||!d.innerHTML){ d.innerHTML=sceneHTML(pageArt(r)); d.dataset.k=pageArt(r)+S.scene; } return true; }
 
 
 /* ───────── Motion, ambient sound, full-screen Today, auto-hiding bars, live preview ───────── */
-function applyMotion(){ const m=S.motion||'on', red=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('nomotion',m==='off'||(m==='auto'&&red)); }
+function applyMotion(){ const m=S.motion||'auto', red=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('nomotion',m==='off'||(m==='auto'&&red)); }
 applyMotion();
 /* Ambient sound: synthesised on the device (no recordings): birdsong by day, crickets at night, a soft breeze */
 const AMB={ctx:null,master:null,timer:0,wind:null};
@@ -1556,7 +1759,7 @@ SCREENS.salah=(el,p)=>{ subSave(); const tab=p.t||S.slTab||'times'; S.slTab=tab;
   let x0=null,y0=0; const sw=$('.dh-switch',el); sw.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
   sw.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(Math.abs(dx)<50||Math.abs(dy)>40) return; const i=TB.findIndex(x=>x[0]===tab); go2(TB[(i+((dx<0)!==rtl()?1:-1)+TB.length)%TB.length][0]); }); };
 function slMore(el){ const items=[['qibla','compass',T('qibla')],['place','compass',TV('pl_title')],['madhab','layers',TV('mz_title')],['settings','settings',L('طريقة الحساب','Calculation method'),{sec:'read'}],['salahdua','heart',L('أذكار الصلاة','Prayer adhkar')],['adhkar','book',L('أذكار بعد السلام','After the salam'),{c:26}],['sacred','calendar',TV('oc_title')],['fajrmap','sun',TV('fj_title')],['walk','compass',TV('wk_t')],['ramadan','moon',TV('rm_title')],['takbir','sparkle',L('تكبير العيد','Eid takbir')],['pause','pause',TV('pz_title')],['forbidden','sun',L('أوقات النهي','Forbidden times')],['hcal','calendar',L('التقويم الهجري','Hijri calendar')]];
-  el.innerHTML=`<div class="dh-grid">${items.map(([r,i,l,p])=>`<button class="dh-tile" data-goto="${r}" ${p?`data-p='${JSON.stringify(p)}'`:''}><span>${ic(i,24)}</span><b>${esc(l)}</b></button>`).join('')}</div>`; }
+  el.innerHTML=`<div class="dh-grid">${items.map(([r,i,l,p])=>`<button class="dh-tile" data-goto="${r}" ${p?`data-p='${esc(JSON.stringify(p))}'`:''}><span>${ic(i,24)}</span><b>${esc(l)}</b></button>`).join('')}</div>`; }
 SCREENS.salahdua=el=>{ const CH=[[12,'mosque'],[9,'compass'],[10,'mosque'],[11,'mosque'],[5,'drop'],[6,'drop'],[17,'book'],[18,'book'],[19,'book'],[20,'book'],[21,'book'],[22,'book'],[23,'book'],[24,'heart'],[25,'heart'],[26,'check'],[27,'compass'],[31,'moon'],[32,'moon']];
   el.innerHTML=`<div class="scr">${title(L('أذكار الصلاة','Prayer adhkar'),L('من حصن المسلم','From Hisn al-Muslim'))}<div class="card" style="padding-top:4px;padding-bottom:4px">${CH.filter(([i])=>H[i]).map(([i,icn])=>`<button class="set-row" data-goto="adhkar" data-p='{"c":${i}}'><span style="color:var(--accent)">${ic(icn,20)}</span><span class="grow"><b>${esc(rtl()?H[i].ar:H[i].en)}</b><span class="note">${num(H[i].i.length)} ${L('ذكر','adhkar')}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div></div>`; };
 
@@ -1587,7 +1790,7 @@ function quickSetup(){ let step=0; const w=sheet(T('qs_title'),'<div data-q></di
     const m=$('[data-qm]',Q); m&&(m.onchange=e=>{ S.method=e.target.value; save(); }); const h=$('[data-qh]',Q); h&&(h.onchange=e=>{ S.asrHanafi=e.target.checked; save(); }); };
   w.addEventListener('click',e=>{ const t=e.target.closest('[data-ql],[data-qloc],[data-qa],[data-qg],[data-qp],[data-qn],[data-qb]'); if(!t) return; hapt(8);
     if(t.dataset.ql){ S.lang=t.dataset.ql; S.trl=null; S.tf={ur:'ibnkathir_ur',id:'saadi_id',ar:'muyassar',en:'mukhtasar_en'}[S.lang]; save(); applyTheme(); trLoad(); }
-    if(t.hasAttribute('data-qloc')) navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{ wxFetch&&setTimeout(()=>wxFetch(true),300); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:nearCity(p.coords.latitude,p.coords.longitude)}; save(); draw(); },()=>toast(T('locerr',{c:S.loc.city})),{timeout:10000});
+    if(t.hasAttribute('data-qloc')) navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{ wxFetch&&setTimeout(()=>wxFetch(true),300); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:nearCity(p.coords.latitude,p.coords.longitude)}; S.locSet=true; save(); draw(); },()=>toast(T('locerr',{c:S.loc.city})),{timeout:10000});
     if(t.dataset.qa){ S.alerts[t.dataset.qa]=!S.alerts[t.dataset.qa]; save(); }
     if(t.dataset.qg){ S.plan={goal:+t.dataset.qg}; save(); }
     if(t.dataset.qp){ (S.presetPicked=true,setPreset(t.dataset.qp)); }
@@ -1652,10 +1855,10 @@ function todayAlt(el,lay){ const st=pstate(), a=artOf(S.art), hj=hijri(), nextN=
 const AYAHS=[[2,286],[94,5],[13,28],[65,3],[2,152],[39,53],[3,139],[2,186],[20,114],[29,69],[40,60],[16,97],[8,46],[3,173]];
 function ayahOfDay(){ const d=new Date(); const k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%AYAHS.length; const [s,v]=AYAHS[k]; return {s,v,ar:D[s-1][4][v-1][0],en:D[s-1][4][v-1][1]}; }
 function prayerRow(st){ if(!st) return `<p class="note">${T('loading')}</p>`; return `<div class="prow">${st.L.map(([k,t])=>`<div class="${st.next[0]===k?'cur':''}">${T(k)}<b>${hm(t)}</b></div>`).join('')}</div>`; }
-function contCard(){ const l=S.last; const s=l?l.s:1; return `<div class="card tap" data-goto="${l&&l.page?'printed':'reader'}" data-p='${JSON.stringify(l&&l.page?{page:l.page}:{s,v:l?l.v:1})}'><div class="row"><div class="badge"><i></i><i></i><b>${num(s)}</b></div><div class="grow"><div class="eyebrow">${T('cont')}</div><div style="font-weight:700;margin-top:3px">${esc(D[s-1][1])} · ${l&&l.page?T('page',{n:num(l.page)}):(l?`${s}:${l.v}`:'1:1')}</div></div><div class="ar" style="font-size:22px;color:var(--accent);font-weight:700">${D[s-1][0]}</div></div></div>`; }
+function contCard(){ const raw=S.last&&typeof S.last==='object'?S.last:null; const hasD=!!(D&&D.length); const l=raw&&(hasD?D[raw.s-1]:(raw.s>=1&&raw.s<=114))?raw:null; const s=l?l.s:1; const v=l&&(hasD&&D[s-1][4]?l.v>=1&&l.v<=D[s-1][4].length:(l.v>=1&&l.v<=286))?l.v:1; const pg=l&&Number.isInteger(l.page)&&l.page>=1&&l.page<=604?l.page:0; const sName=hasD&&D[s-1]?esc(D[s-1][1]):(L('سورة ','Surah ')+num(s)); const arName=hasD&&D[s-1]?D[s-1][0]:''; return `<div class="card tap" data-goto="${pg?'printed':'reader'}" data-p='${esc(JSON.stringify(pg?{page:pg}:{s,v}))}'><div class="row"><div class="badge"><i></i><i></i><b>${num(s)}</b></div><div class="grow"><div class="eyebrow">${T('cont')}</div><div style="font-weight:700;margin-top:3px">${sName} · ${pg?T('page',{n:num(pg)}):(l?`${s}:${v}`:'1:1')}</div></div>${arName?`<div class="ar" style="font-size:22px;color:var(--accent);font-weight:700">${arName}</div>`:''}</div></div>`; }
 function atharMini(){ const td=S.ist.day[dayKey()]||0, g=Math.max(1,Math.round(S.ist.goal*pauseMul())); return `<div class="card tap" data-goto="athar"><div class="between"><div><div class="eyebrow">${T('ist')}</div><div class="disp" style="font-size:26px;margin-top:4px">${num(td)} <span class="mut" style="font-size:14px">/ ${num(g)}</span></div></div><div class="ar" style="font-size:22px;color:var(--accent)">أَسْتَغْفِرُ اللَّهَ</div></div><div class="prog" style="margin-top:12px"><i style="width:${Math.min(100,td/g*100)}%"></i></div><div class="note" style="margin-top:6px">${T('lifetime')}: ${num(S.ist.total)}</div></div>`; }
-function ayahCard(){ const a=ayahOfDay(); return `<div class="card tap" data-goto="reader" data-p='{"s":${a.s},"v":${a.v}}'><div class="eyebrow">${T('ayahday')}</div><p class="ayah" style="font-size:22px;margin:8px 0">${esc(a.ar)} <span class="mark">${arN(a.v)}</span></p><p class="mut" style="font-size:13.5px;line-height:1.55" ${trAttr()}>${esc(trT(a.s,a.v))}</p><p class="note" style="margin-top:6px">${esc(D[a.s-1][1])} ${a.s}:${a.v}</p></div>`; }
-if(!S.masjidMain) S.masjidMain='on'; if(!S.cardStyle) S.cardStyle='glass'; if(MM()&&!S.cardChosen&&!S.mmInit){ S.cardStyle='clear'; S.cardOp=45; S.mmInit=1; } if(!S.motion) S.motion='on';
+function ayahCard(){ if(!(D&&D.length)) return `<div class="card tap" data-goto="quran"><div class="eyebrow">${T('ayahday')}</div><p class="note" style="margin-top:6px">${L('افتح القرآن لقراءة آية اليوم','Open the Qur’an to read today’s ayah')}</p></div>`; const a=ayahOfDay(); return `<div class="card tap" data-goto="reader" data-p='{"s":${a.s},"v":${a.v}}'><div class="eyebrow">${T('ayahday')}</div><p class="ayah" style="font-size:22px;margin:8px 0">${esc(a.ar)} <span class="mark">${arN(a.v)}</span></p><p class="mut" style="font-size:13.5px;line-height:1.55" ${trAttr()}>${esc(trT(a.s,a.v))}</p><p class="note" style="margin-top:6px">${esc(D[a.s-1][1])} ${a.s}:${a.v}</p></div>`; }
+if(!S.masjidMain) S.masjidMain='on'; if(!S.cardStyle) S.cardStyle='glass'; if(MM()&&!S.cardChosen&&!S.mmInit){ S.cardStyle='clear'; S.cardOp=45; S.mmInit=1; } if(!S.motion) S.motion='auto';
 if(!S.livingSet){ S.homePrev=S.home; S.home='living'; S.livingSet=1; try{ save(); }catch(e){} }
 SCREENS.today=(el)=>{ if(S.home==='living'||MM()) return todayLiving(el); if(['timeline','grid','bento','dial','editorial','stories','orb','cover'].includes(S.home)) return todayAlt(el,S.home); const st=pstate(), t=th(), city=esc(cityName()), hj=hijri(); const a=artOf(S.art);
   const nextN=st?T(st.next[0]):'', curN=st?T(st.cur[0]):'', cdv=st?cd(st.next[1]):'--:--:--';
@@ -1686,20 +1889,39 @@ SCREENS.today=(el)=>{ if(S.home==='living'||MM()) return todayLiving(el); if(['t
 const stripA=s=>String(s).replace(/[\u064B-\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const JUZP=j=>j===1?1:22+20*(j-2);
 SCREENS.quran=(el,p)=>{ const tab=p.tab||'surah';
-  el.innerHTML=`<div class="scr">${title(T('quran'),L('كل المصاحف في مكان واحد','Every mushaf in one place'),'',false)}${qverStrip()}${contCard()}<button class="card tap row" data-goto="review" style="width:100%;text-align:start">${ic('layers',22)}<div class="grow"><b>${T('review')}</b><div class="note">${T('rv_due',{n:num(hzDue().length)})} · ${num(Object.keys(S.hz.mem).length)} ${L('آية محفوظة','verses memorised')}</div></div><span class="flip">${ic('chev',18)}</span></button><button class="card tap row" data-goto="mistakes" style="width:100%;text-align:start;color:#d9484e">⚑<div class="grow" style="color:var(--ink)"><b>${T('mistakes')}</b><div class="note">${T('mk_sub',{n:num(Object.values(S.hz.mist).reduce((a,b)=>a+b.length,0)),v:num(Object.keys(S.hz.mist).length)})}</div></div><span class="flip">${ic('chev',18)}</span></button>
-    <input class="field" type="search" data-q placeholder="${T('search')}" aria-label="${T('search')}" style="margin-bottom:12px">
-    <div class="seg" style="margin-bottom:12px">${['surah','juz','bookmarks'].map(k=>`<button class="${tab===k?'on':''}" data-t="${k}">${T(k)}</button>`).join('')}</div><div data-l></div></div>`;
+  el.innerHTML=`<div class="scr">${title(T('quran'),L('كل المصاحف في مكان واحد','Every mushaf in one place'),'',false)}${contCard()}
+    <input class="field" type="search" data-q placeholder="${T('search')}" aria-label="${T('search')}" style="margin-bottom:10px">
+    <div class="seg" style="margin-bottom:10px">${['surah','juz','bookmarks'].map(k=>`<button class="${tab===k?'on':''}" data-t="${k}">${T(k)}</button>`).join('')}</div>
+    ${qverStrip()}<div data-l></div>
+    <button class="card tap row" data-goto="review" style="width:100%;text-align:start;margin-top:10px">${ic('layers',22)}<div class="grow"><b>${T('review')}</b><div class="note">${T('rv_due',{n:num(hzDue().length)})} · ${num(Object.keys(S.hz.mem).length)} ${L('آية محفوظة','verses memorised')}</div></div><span class="flip">${ic('chev',18)}</span></button><button class="card tap row" data-goto="mistakes" style="width:100%;text-align:start;color:#d9484e">⚑<div class="grow" style="color:var(--ink)"><b>${T('mistakes')}</b><div class="note">${T('mk_sub',{n:num(Object.values(S.hz.mist).reduce((a,b)=>a+b.length,0)),v:num(Object.keys(S.hz.mist).length)})}</div></div><span class="flip">${ic('chev',18)}</span></button></div>`;
   const LST=$('[data-l]',el);
   const surahRow=(i)=>{ const s=D[i]; return `<button class="li" data-goto="reader" data-p='{"s":${i+1}}'><div class="badge"><i></i><i></i><b>${num(i+1)}</b></div><div class="grow"><div style="font-weight:600;font-size:15.5px">${esc(s[1])}</div><div class="mut" style="font-size:12.5px">${esc(s[2])} · ${T('ayahs',{n:num(s[4].length)})} · ${s[3]==='k'?T('meccan'):T('medinan')}</div></div><div class="ar" style="font-size:22px;font-weight:700;color:var(--accent)">${s[0]}</div></button>`; };
   const draw=()=>{ const q=$('[data-q]',el).value.trim();
     if(q){ const m=q.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/); if(m){ const s=+m[1],v=+m[2]; if(D[s-1]&&D[s-1][4][v-1]) return LST.innerHTML=`<div class="card list"><button class="li" data-goto="reader" data-p='{"s":${s},"v":${v}}'><div class="grow"><b>${esc(D[s-1][1])} ${s}:${v}</b><p class="ayah" style="font-size:19px">${esc(D[s-1][4][v-1][0])}</p></div></button></div>`; }
       const ql=q.toLowerCase(), qa=stripA(q); const names=D.map((s,i)=>i).filter(i=>D[i][1].toLowerCase().includes(ql)||stripA(D[i][0]).includes(qa)||D[i][2].toLowerCase().includes(ql)||String(i+1)===q);
+      const qHits=FIND_ALIASES.filter(a=>{ const nz=findNz(q).trim(); return nz&&nz.split(/\s+/).every(x=>findNz(a.k+' '+a.t()).includes(x)); });
       const hits=[]; if(q.length>=3) for(let s=0;s<114&&hits.length<30;s++) D[s][4].forEach((a,v)=>{ if(hits.length<30&&(stripA(a[0]).includes(qa)||a[1].toLowerCase().includes(ql))) hits.push([s,v]); });
-      if(!names.length&&!hits.length){ const bad=m?(+m[1]<1||+m[1]>114?L(`لا توجد سورة رقم ${num(+m[1])}؛ السور من ١ إلى ١١٤.`,`There is no surah ${+m[1]}; surahs run from 1 to 114.`):L(`سورة ${esc(D[+m[1]-1][0])} فيها ${num(D[+m[1]-1][4].length)} آية فقط.`,`Surah ${esc(D[+m[1]-1][1])} has only ${D[+m[1]-1][4].length} ayahs.`)):''; return LST.innerHTML=`<div class="card note">${bad?bad+'<br>':''}${L(`لا توجد آيات مطابقة لـ «${esc(q.slice(0,40))}». جرّب كلمة، أو اسم سورة، أو مرجعًا مثل 2:255`,`No verses matched “${esc(q.slice(0,40))}” — try a word, surah name, or reference like 2:255`)}</div>`; }
-      LST.innerHTML=(names.length?`<div class="card list">${names.map(surahRow).join('')}</div>`:'')+(hits.length?`<div class="eyebrow" style="margin:6px 4px">${T('results',{n:num(hits.length)})}</div><div class="card list">${hits.map(([s,v])=>`<button class="li" data-goto="reader" data-p='{"s":${s+1},"v":${v+1}}'><div class="grow"><div class="tag" style="display:inline-block">${esc(D[s][1])} ${s+1}:${v+1}</div><p class="ayah" style="font-size:18px;line-height:1.9">${esc(D[s][4][v][0])}</p><p class="mut" style="font-size:12.5px">${esc(D[s][4][v][1].slice(0,140))}</p></div></button>`).join('')}</div>`:''); return; }
+      if(!names.length&&!hits.length&&!qHits.length){ const bad=m?(+m[1]<1||+m[1]>114?L(`لا توجد سورة رقم ${num(+m[1])}؛ السور من ١ إلى ١١٤.`,`There is no surah ${+m[1]}; surahs run from 1 to 114.`):L(`سورة ${esc(D[+m[1]-1][0])} فيها ${num(D[+m[1]-1][4].length)} آية فقط.`,`Surah ${esc(D[+m[1]-1][1])} has only ${D[+m[1]-1][4].length} ayahs.`)):''; return LST.innerHTML=`<div class="card note">${bad?bad+'<br>':''}${L(`لا توجد آيات مطابقة لـ «${esc(q.slice(0,40))}». جرّب كلمة، أو اسم سورة، أو مرجعًا مثل 2:255`,`No verses matched “${esc(q.slice(0,40))}” — try a word, surah name, or reference like 2:255`)}</div>`; }
+      const qAlH=qHits.length?`<div class="chips" style="flex-wrap:wrap;margin:0 0 8px">${qHits.slice(0,6).map(x=>x.qver?`<button class="chip" data-fqver="${x.qver}">${esc(x.t())}</button>`:`<button class="chip" data-goto="${x.r||'settings'}" ${x.sec?`data-p='${esc(JSON.stringify({sec:x.sec}))}'`:x.p?`data-p='${esc(JSON.stringify(x.p))}'`:''}>${esc(x.t())}</button>`).join('')}</div>`:'';
+      LST.innerHTML=qAlH+(names.length?`<div class="card list">${names.map(surahRow).join('')}</div>`:'')+(hits.length?`<div class="eyebrow" style="margin:6px 4px">${T('results',{n:num(hits.length)})}</div><div class="card list">${hits.map(([s,v])=>`<button class="li" data-goto="reader" data-p='{"s":${s+1},"v":${v+1}}'><div class="grow"><div class="tag" style="display:inline-block">${esc(D[s][1])} ${s+1}:${v+1}</div><p class="ayah" style="font-size:18px;line-height:1.9">${esc(D[s][4][v][0])}</p><p class="mut" style="font-size:12.5px">${esc(D[s][4][v][1].slice(0,140))}</p></div></button>`).join('')}</div>`:''); return; }
     if(tab==='surah') LST.innerHTML=`<div class="card list" style="padding:4px 14px">${D.map((_,i)=>surahRow(i)).join('')}</div>`;
-    else if(tab==='juz') LST.innerHTML=`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${Array.from({length:30},(_,j)=>`<button class="tile" style="min-height:64px" data-goto="printed" data-p='{"page":${JUZP(j+1)}}'><span class="ar" style="font-size:22px;color:var(--accent)">${arN(j+1)}</span></button>`).join('')}</div>`;
-    else LST.innerHTML=(S.bm.length||S.pbm.length)?`<div class="card list">${S.pbm.map(pg=>`<button class="li" data-goto="printed" data-p='{"page":${pg}}'>${ic('bookmark',18)}<div class="grow">${T('page',{n:num(pg)})}</div></button>`).join('')}${S.bm.map(([s,v])=>`<button class="li" data-goto="reader" data-p='{"s":${s},"v":${v}}'>${ic('bookmark',18)}<div class="grow"><b>${esc(D[s-1][1])} ${s}:${v}</b><div class="ayah" style="font-size:17px;line-height:1.8">${esc(D[s-1][4][v-1][0].slice(0,80))}…</div></div></button>`).join('')}</div>`:`<div class="card note">${T('nobm')}</div>`; };
+    else if(tab==='juz'){ const usePrinted=S.qLast==='printed'||S.qLast==='warsh'||S.qDef==='printed'||S.qDef==='warsh'; LST.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${Array.from({length:30},(_,j)=>{ const jn=j+1, jp=JUZP(jn), a=posAyahFor(jp), sn=D[a.s-1]?D[a.s-1][rtl()?0:1]:''; return usePrinted?`<button class="tile" style="min-height:74px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px" data-goto="printed" data-p='{"page":${jp}}'><span class="ar" style="font-size:20px;color:var(--accent);font-weight:700">${arN(jn)}</span><span style="font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sn)}</span><span class="mut" style="font-size:10.5px">${T('page',{n:num(jp)})}</span></button>`:`<button class="tile" style="min-height:74px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px" data-jz-open="${jp}"><span class="ar" style="font-size:20px;color:var(--accent);font-weight:700">${arN(jn)}</span><span style="font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sn)}</span><span class="mut" style="font-size:10.5px">${T('page',{n:num(jp)})}</span></button>`; }).join('')}</div>`; if(!window.MUSHAF_META) meta().then(()=>{ if(cur.r==='quran'&&el.isConnected&&(cur.p.tab||'surah')==='juz') draw(); }); }
+    else { try{ ubmMigrateState(S); }catch(e){}
+      const list=(S.ubm||[]).map(b=>{ const k=ubmKey(b);
+        if(b.ed==='reader'||b.ed==='majeed'){ const su=D[b.s-1], ay=su&&su[4]&&su[4][b.v-1]; if(!ay) return '';
+          const edLbl=b.ed==='majeed'?L('القرآن المجيد','Majeed'):L('المصحف النصي','Reader');
+          const nav=b.ed==='majeed'?`data-goto="majeed" data-p='{"at":[${b.s},${b.v}]}'`:`data-goto="reader" data-p='{"s":${b.s},"v":${b.v}}'`;
+          return `<div class="li bm-row"><button class="grow bm-nav" ${nav}>${ic('bookmark',18)}<div class="grow"><b>${esc(edLbl)} · ${esc(su[1])} ${b.s}:${b.v}</b><div class="ayah" style="font-size:17px;line-height:1.8">${esc(ay[0].slice(0,80))}…</div></div></button><button type="button" class="ib bm-rm" data-ubm-rm="${esc(k)}" aria-label="${esc(L('إزالة العلامة','Remove bookmark')+' '+edLbl+' '+b.s+':'+b.v)}">×</button></div>`; }
+        if(b.ed==='printed'){ const edLbl=b.riw==='W'?L('مصحف ورش','Warsh'):b.riw==='H'?L('مصحف المدينة','Madinah'):L('المصحف المطبوع','Printed');
+          return `<div class="li bm-row"><button class="grow bm-nav" data-ubm-pr="${b.riw||''}:${b.p}">${ic('bookmark',18)}<div class="grow"><b>${esc(edLbl)} · ${T('page',{n:num(b.p)})}</b></div></button><button type="button" class="ib bm-rm" data-ubm-rm="${esc(k)}" aria-label="${esc(L('إزالة العلامة','Remove bookmark')+' '+edLbl+' '+b.p)}">×</button></div>`; }
+        if(b.ed==='golden'){ const edLbl=L('القرآن الذهبي','Golden'), nm=b.cname?` · ${b.cname}`:'';
+          return `<div class="li bm-row"><button class="grow bm-nav" data-ubm-gq="${esc(b.cid||'c1')}:${b.p}">${ic('bookmark',18)}<div class="grow"><b>${esc(edLbl)}${esc(nm)} · ${T('page',{n:num(b.p)})}</b></div></button><button type="button" class="ib bm-rm" data-ubm-rm="${esc(k)}" aria-label="${esc(L('إزالة العلامة','Remove bookmark')+' '+edLbl+' '+b.p)}">×</button></div>`; }
+        return ''; }).filter(Boolean).join('');
+      LST.innerHTML=list?`<div class="card list">${list}</div>`:`<div class="card note">${T('nobm')}</div>`; } };
+  LST.onclick=e=>{ const jz=e.target.closest('[data-jz-open]'); if(jz){ const jp=+jz.dataset.jzOpen; meta().then(()=>{ const a=posAyahFor(jp); go('reader',{s:a.s,v:a.v}); }); return; }
+    const pr=e.target.closest('[data-ubm-pr]'); if(pr){ const [rw,pg]=pr.dataset.ubmPr.split(':'); if(rw==='W'||rw==='H'){ S.riw=rw; save(); } go('printed',{page:+pg}); return; }
+    const gq=e.target.closest('[data-ubm-gq]'); if(gq){ const [cid,pg]=gq.dataset.ubmGq.split(':'), p=+pg, G=GQ(); let i=G.copies.findIndex(c=>(c.id||'c1')===cid); if(i<0) i=0; G.cur=i; G.copies[i].page=p; save(); go('goldenr',{page:p}); return; }
+    const rm=e.target.closest('[data-ubm-rm]'); if(rm){ e.stopPropagation(); ubmRemove(rm.dataset.ubmRm); draw(); } };
   let tm=0; $('[data-q]',el).oninput=()=>{ clearTimeout(tm); tm=setTimeout(draw,220); }; $('[data-q]',el).onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); draw(); const f=LST.querySelector('[data-goto]'); f&&f.click(); } };
   el.querySelector('.seg').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ cur.p={tab:b.dataset.t}; render(); } };
   draw(); };
@@ -1723,6 +1945,38 @@ function mpCrop(n,svg){ /* trim blank page margins so the text fills the screen;
 function mpURL(n){ if(MPU.has(n)) return Promise.resolve(MPU.get(n)); return mpChunk(Math.floor((n-1)/20)).then(a=>{ let svg=a[(n-1)%20]; if(!/viewBox=/.test(svg.slice(0,400))) svg=svg.replace(/<svg([^>]*?)width="([\d.]+)"([^>]*?)height="([\d.]+)"/,(m,a1,w,a2,h)=>`<svg${a1}width="${w}"${a2}height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet"`); svg=mpCrop(n,svg); const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); MPU.set(n,u); if(MPU.size>10){ const k=MPU.keys().next().value; URL.revokeObjectURL(MPU.get(k)); MPU.delete(k); } return u; }); }
 let META=null; const meta=()=>META||(META=loadScript('tayiba-geom.js').catch(()=>{}).then(()=>loadScript('mushaf-meta.js')).then(()=>window.MUSHAF_META).catch(()=>{ META=null; return null; }));
 function pageVerses(p){ const M=window.MUSHAF_META; if(!M) return []; const out=[]; M.vpage.forEach((a,si)=>a.forEach((pg,vi)=>{ if(pg===p) out.push([si+1,vi+1]); })); return out; }
+
+/* ───────── ONE POSITION SERVICE (Brief 015) ───────── */
+function posPageFor(s,v){
+  const M=window.MUSHAF_META, ss=Math.max(1,Math.min(114,s|0||1));
+  const vv=Math.max(1,(D[ss-1]&&D[ss-1][4]?Math.min(D[ss-1][4].length,v|0||1):1));
+  if(M&&M.vpage&&M.vpage[ss-1]&&M.vpage[ss-1][vv-1]) return M.vpage[ss-1][vv-1];
+  return MP_SURAH[ss-1]||1;
+}
+function posAyahFor(pg){
+  const M=window.MUSHAF_META;
+  if(M&&M.vpage){ const vs=pageVerses(pg); if(vs.length) return {s:vs[0][0],v:vs[0][1]}; }
+  return {s:pageSurah(pg),v:1};
+}
+function posSet(s,v,ed,pg){
+  S.pos=S.pos||{s:1,v:1,pages:{}}; if(!S.pos.pages) S.pos.pages={};
+  const ss=Math.max(1,Math.min(114,s|0||1));
+  const vv=Math.max(1,(D[ss-1]&&D[ss-1][4]?Math.min(D[ss-1][4].length,v|0||1):1));
+  S.pos.s=ss; S.pos.v=vv;
+  if(ed&&pg>=1&&pg<=604) S.pos.pages[ed]=pg;
+}
+function posResolvePage(ed,fallbackPg){
+  if(S.pos&&S.pos.s>=1&&S.pos.v>=1&&window.MUSHAF_META) return posPageFor(S.pos.s,S.pos.v);
+  if(S.pos&&S.pos.pages&&S.pos.pages[ed]>=1&&S.pos.pages[ed]<=604) return S.pos.pages[ed];
+  return Math.max(1,Math.min(604,fallbackPg||1));
+}
+function gotoBarHTML(pg,s,j){
+  return `<div class="mp-goto" role="group" aria-label="${esc(L('انتقل إلى','Go to'))}" style="display:flex;gap:6px;align-items:center;justify-content:center;padding:4px 0">`
+    +`<select data-gt-s aria-label="${esc(L('السورة','Surah'))}" style="flex:1;min-width:0;max-width:160px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;padding:2px 6px">${D.map((x,i)=>`<option value="${i+1}" ${i+1===s?'selected':''}>${i+1}. ${esc(rtl()?x[0]:x[1])}</option>`).join('')}</select>`
+    +`<select data-gt-j aria-label="${esc(L('الجزء','Juz'))}" style="min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;padding:2px 6px">${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${i+1===j?'selected':''}>${L('ج ','J ')}${num(i+1)}</option>`).join('')}</select>`
+    +`<select data-gt-p aria-label="${esc(L('الصفحة','Page'))}" style="min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;padding:2px 6px">${Array.from({length:604},(_,i)=>`<option value="${i+1}" ${i+1===pg?'selected':''}>${num(i+1)}</option>`).join('')}</select>`
+    +`</div>`;
+}
 
 /* ───────── HIFZ (SM-2) ───────── */
 const HZ_TAGS=['forgot','wrong','tajweed','hesitate'];
@@ -1783,16 +2037,18 @@ const wIdx=()=>WIDX||(WIDX=fetch('mushaf-warsh/index.json').then(r=>{ if(!r.ok) 
 const wChunk=c=>{ if(!WC.has(c)) WC.set(c,fetch(`mushaf-warsh/w${String(c).padStart(2,'0')}.json`).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(e=>{ WC.delete(c); throw e; })); while(WC.size>3) WC.delete(WC.keys().next().value); return WC.get(c); };
 function wURL(n){ const key='W'+n; if(MPU.has(key)) return Promise.resolve(MPU.get(key)); return wIdx().then(ix=>wChunk(ix[n-1][0])).then(arr=>{ const b=atob(arr[(n-1)%20]), u8=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u8[i]=b.charCodeAt(i); const u=URL.createObjectURL(new Blob([u8],{type:'image/webp'})); MPU.set(key,u); return u; }); }
 const corner=(rot,pos)=>`<svg class="mp-corner" style="${pos};transform:rotate(${rot}deg)" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 26V8a6 6 0 0 1 6-6h18"/><path d="M6 26V12a6 6 0 0 1 6-6h14"/><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>`;
-SCREENS.printed=(el,p)=>{ const W=S.riw==='W'; let pg=Math.max(1,Math.min(604,p.page||(W?S.pageW:S.page)||1)); const pc=pageCol(); const dark=pc.bg==='#060606'||pc.bg==='#1D2433';
+SCREENS.printed=(el,p)=>{ const W=S.riw==='W'; let pg=Math.max(1,Math.min(604,p.page||posResolvePage(W?'W':'H',W?S.pageW:S.page)||1)); const pc=pageCol(); const dark=pc.bg==='#060606'||pc.bg==='#1D2433';
   const HZ={on:!!p.hifz&&!W,rev:0};
   el.innerHTML=`<div class="scr fs frame-${S.frame} ${S.fit==='fit'?'':'fill'}" data-root><div class="mp-stage" data-stage><div class="mp-page" data-pg><div class="pg"><img data-img alt=""></div>${S.frame!=='minimal'?corner(0,'left:4px;top:4px')+corner(90,'right:4px;top:4px')+corner(180,'right:4px;bottom:4px')+corner(270,'left:4px;bottom:4px'):''}</div><div data-hzl style="position:fixed;inset:0;z-index:11;pointer-events:none"></div></div>
     <div class="mp-top">${(hist.length||cur.r!==ROOT())?`<button class="ib" data-back aria-label="${T('back')}"><span class="flip">${ic('back',20)}</span></button>`:''}${S.nav==='drawer'?`<button class="ib" data-mback aria-label="${T('menu')}">${ic('grid',20)}</button>`:''}<div class="grow" style="text-align:center"><div class="ar" style="font-weight:700;font-size:18px" data-h></div><div class="mut" style="font-size:11px" data-s></div></div><button class="chip" data-rw aria-label="${T('hafs')}/${T('warsh')}" style="min-height:40px">${W?T('warsh'):T('hafs')}</button><button class="ib ${HZ.on?'on':''}" data-hz aria-pressed="${HZ.on}" aria-label="${T('hz')}">${ic('layers',20)}</button><button class="ib" data-aa aria-label="${T('display')}" style="font-weight:700">Aa</button></div>
-    <div class="mp-scrub"><input type="range" min="1" max="604" value="${pg}" data-r aria-label="${T('page',{n:''})}"></div>
+    <div class="mp-scrub">${gotoBarHTML(pg,pageSurah(pg),pageJuz(pg))}<input type="range" min="1" max="604" value="${pg}" data-r aria-label="${esc(T('page',{n:num(pg)}))}"></div>
     <div data-hzb class="card g" style="position:fixed;z-index:13;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));margin:0;padding:10px;display:none"></div>
     <div class="mp-bot" role="toolbar"><button class="ib" data-nx aria-label="Next page">${ic('prev',20)}</button><button class="ib" data-bm aria-label="${T('bm')}">${ic('bookmark',20)}</button><button class="listen" data-play>${ic('play',16)} ${T('listen')}</button><button class="ib" data-txt aria-label="${T('tr')}">${ic('type',20)}</button><button class="ib" data-pv aria-label="Previous page">${ic('next',20)}</button></div></div>`;
   const root=$('[data-root]',el), img=$('[data-img]',el), box=$('[data-pg]',el), hzl=$('[data-hzl]',el), hzb=$('[data-hzb]',el);
+  if(!window.__immHintShown){ window.__immHintShown=1; const hb=document.createElement('div'); hb.setAttribute('data-immhint',''); hb.setAttribute('role','note'); hb.style.cssText='position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);background:color-mix(in srgb,var(--cardSolid,var(--bg)) 92%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.22);pointer-events:auto'; hb.textContent=L('المس منتصف الصفحة لإخفاء أو إظهار الأزرار، أو اضغط Esc','Tap the centre to hide/show controls, or press Esc'); hb.onclick=()=>hb.remove(); root.appendChild(hb); setTimeout(()=>{ if(hb.isConnected) hb.remove(); },6000); }
   img.style.filter=dark?'invert(1) sepia(.25) brightness(.95)':S.pageColor==='sepia'?'sepia(.6) contrast(1.05)':'none';
   const chrome=on=>{ if(HZ.on) on=true; root.classList.toggle('chrome-off',!on); $('#nav').style.opacity=on?'':'0'; if(!on&&!S.hintImm){ S.hintImm=1; save(); toast(L('المس منتصف الصفحة لإظهار الأزرار، أو اضغط Esc.','Tap the middle of the page to show the controls again, or press Esc.')); } };
+  if(!S.hintImm){ S.hintImm=1; save(); setTimeout(()=>{ if(cur.r==='printed') toast(L('المس منتصف الصفحة لإخفاء أو إظهار الأزرار، أو اضغط Esc.','Tap the middle of the page to hide/show controls, or press Esc.')); },400); }
   /* image content rect (object-fit: contain) */
   const rect=()=>{ if(S.fit!=='fit') { const q=img.getBoundingClientRect(); return {x:q.left,y:q.top,w:q.width,h:q.height}; } const r=img.getBoundingClientRect(), nw=img.naturalWidth||1, nh=img.naturalHeight||1, sc=Math.min(r.width/nw,r.height/nh), w=nw*sc, h=nh*sc; return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h}; };
   const hzDraw=()=>{ hzl.innerHTML=''; hzb.style.display=HZ.on?'block':'none'; if(!HZ.on) return; const vs=pageMarks(pg); if(!vs.length||!img.naturalWidth){ hzb.innerHTML=`<p class="note">${T('loading')}</p>`; return; }
@@ -1814,12 +2070,13 @@ SCREENS.printed=(el,p)=>{ const W=S.riw==='W'; let pg=Math.max(1,Math.min(604,p.
     else if(b.hasAttribute('data-hsur')){ const s0=(vs[0]||{}).s||pageSurah(pg), n=D[s0-1][4].length; for(let v=1;v<=n;v++) S.hz.mem[s0+':'+v]=S.hz.mem[s0+':'+v]||Date.now(); save(); toast(T('hz_memd',{n:num(n)})); }
     hzDraw(); };
   img.onload=()=>hzDraw(); window.onresize=()=>{ if(cur.r==='printed') hzDraw(); };
-  const show=(n,dir=0)=>{ pg=Math.max(1,Math.min(604,n)); HZ.rev=0; clearTimeout(window.__rdT); const pp=pg; window.__rdT=setTimeout(()=>{ if(cur.r==='printed'&&pg===pp) markRead(pp); },8000); if(window.__mpZ) window.__mpZ(); if(W) S.pageW=pg; else S.page=pg; S.last={page:pg,s:pageSurah(pg)}; save();
-    const s=pageSurah(pg); $('[data-h]',el).textContent=`${D[s-1][0]} · الجزء ${arN(pageJuz(pg))}`; $('[data-s]',el).textContent=(W?(L('مصحف ورش · ','Warsh Mushaf · ')):(L('مصحف المدينة · ','Madinah Mushaf · ')))+T('page',{n:num(pg)}); $('[data-r]',el).value=pg;
-    $('[data-bm]',el).classList.toggle('on',S.pbm.includes(pg)); hzl.innerHTML='';
+  const show=(n,dir=0)=>{ pg=Math.max(1,Math.min(604,n)); HZ.rev=0; clearTimeout(window.__rdT); const pp=pg; window.__rdT=setTimeout(()=>{ if(cur.r==='printed'&&pg===pp) markRead(pp); },8000); if(window.__mpZ) window.__mpZ(); const ed=W?'W':'H'; if(W) S.pageW=pg; else S.page=pg; const curPos=S.pos&&S.pos.s>=1&&S.pos.v>=1?S.pos:null; const pa=(curPos&&window.MUSHAF_META&&posPageFor(curPos.s,curPos.v)===pg)?{s:curPos.s,v:curPos.v}:posAyahFor(pg); posSet(pa.s,pa.v,ed,pg); S.last={page:pg,s:pa.s,v:pa.v}; save();
+    const s=pageSurah(pg), j=pageJuz(pg); $('[data-h]',el).textContent=`${D[s-1][0]} · الجزء ${arN(j)}`; $('[data-s]',el).textContent=(W?(L('مصحف ورش · ','Warsh Mushaf · ')):(L('مصحف المدينة · ','Madinah Mushaf · ')))+T('page',{n:num(pg)}); const rg=$('[data-r]',el); rg.value=pg; rg.setAttribute('aria-label',T('page',{n:num(pg)})); const gs=$('[data-gt-s]',el), gj=$('[data-gt-j]',el), gp=$('[data-gt-p]',el); if(gs) gs.value=s; if(gj) gj.value=j; if(gp) gp.value=pg;
+    const prEd=W?'W':'H', prOn=(S.ubm||[]).some(b=>b.ed==='printed'&&b.p===pg&&b.riw===prEd)||(!(S.ubm||[]).some(b=>b.ed==='printed'&&b.p===pg&&b.riw)&&S.pbm.includes(pg));
+    $('[data-bm]',el).classList.toggle('on',prOn); hzl.innerHTML='';
     if(dir){ box.style.transition='none'; box.style.transform=`translateX(${-dir*45}%)`; box.style.opacity='0'; requestAnimationFrame(()=>{ box.style.transition=''; box.style.transform=''; box.style.opacity='1'; setTimeout(hzDraw,260); }); }
     (W?wURL(pg).then(u=>cropURL('w'+pg,u)):mpURL(pg)).then(u=>{ if((W?S.pageW:S.page)===pg){ img.src=u; try{ let sn=1; MP_SURAH.forEach((st,i)=>{ if(st<=pg) sn=i+1; }); img.alt=L(`صفحة المصحف ${num(pg)}، سورة ${D[sn-1][0]}`,`Mushaf page ${pg}, ${D[sn-1][1]}`); }catch(e){ img.alt=L(`صفحة المصحف ${num(pg)}`,`Mushaf page ${pg}`); } } }).catch(()=>{ img.removeAttribute('src'); toast(T('err')); });
-    if(!W) [pg+1,pg-1].forEach(x=>{ if(x>=1&&x<=604) mpChunk(Math.floor((x-1)/20)).catch(()=>{}); }); };
+    if(!W) [pg+1,pg-1].forEach(x=>{ if(x>=1&&x<=604) mpChunk(Math.floor((x-1)/20)).catch(()=>{}); }); else [pg+1,pg-1].forEach(x=>{ if(x>=1&&x<=604) wChunk(Math.floor((x-1)/20)).catch(()=>{}); }); };
   meta().then(()=>hzDraw()); show(pg);
   /* gestures: swipe = turn page (RTL), tap = toggle bars, pinch / double-tap = zoom, drag = pan when zoomed */
   const st=$('[data-stage]',el), Z={s:1,x:0,y:0}, pts=new Map(); let g=null, lastTap=0;
@@ -1850,20 +2107,35 @@ SCREENS.printed=(el,p)=>{ const W=S.riw==='W'; let pg=Math.max(1,Math.min(604,p.
   st.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); Z.s=Math.max(1,Math.min(4,Z.s*(e.deltaY<0?1.1:.9))); applyZ(); setTimeout(hzDraw,60); },{passive:false});
   $('[data-nx]',el).onclick=()=>show(pg+1,1); $('[data-pv]',el).onclick=()=>show(pg-1,-1);
   $('[data-r]',el).onchange=e=>show(+e.target.value);
-  $('[data-bm]',el).onclick=()=>{ const i=S.pbm.indexOf(pg); i<0?S.pbm.unshift(pg):S.pbm.splice(i,1); save(); show(pg); toast(i<0?T('saved'):'—'); };
+  const gts=$('[data-gt-s]',el), gtj=$('[data-gt-j]',el), gtp=$('[data-gt-p]',el);
+  if(gts) gts.onchange=e=>show(MP_SURAH[+e.target.value-1]||1);
+  if(gtj) gtj.onchange=e=>show(JUZP(+e.target.value));
+  if(gtp) gtp.onchange=e=>show(+e.target.value);
+  $('[data-bm]',el).onclick=()=>{ const prEd=W?'W':'H', hasEd=(S.ubm||[]).some(b=>b.ed==='printed'&&b.p===pg&&b.riw===prEd), hasLeg=!hasEd&&(S.ubm||[]).some(b=>b.ed==='printed'&&b.p===pg&&!b.riw); let on=false; if(hasEd) ubmRemove({ed:'printed',p:pg,riw:prEd}); else if(hasLeg) ubmRemove({ed:'printed',p:pg}); else { ubmAdd({ed:'printed',p:pg,riw:prEd}); on=true; } show(pg); toast(on?T('saved'):'—'); };
   const mb=$('[data-mback]',el); mb&&(mb.onclick=()=>{ chrome(true); openMenu(); });
-  $('[data-rw]',el).onclick=()=>{ S.riw=W?'H':'W'; save(); hapt(10); cur.p={}; render(); };
+  $('[data-rw]',el).onclick=()=>{ const curEd=W?'W':'H', nextEd=W?'H':'W', curPos=S.pos&&S.pos.s>=1&&S.pos.v>=1?S.pos:null; const pa=(curPos&&window.MUSHAF_META&&posPageFor(curPos.s,curPos.v)===pg)?{s:curPos.s,v:curPos.v}:posAyahFor(pg); posSet(pa.s,pa.v,curEd,pg); S.riw=nextEd; save(); hapt(10); meta().then(()=>{ cur.p={page:posPageFor(pa.s,pa.v)}; render(); }); };
   $('[data-hz]',el).onclick=()=>{ if(W){ toast(T('hz_hafs')); return; } HZ.on=!HZ.on; HZ.rev=0; $('[data-hz]',el).classList.toggle('on',HZ.on); chrome(true); if(HZ.on) toast(T('hz_hint')); hzDraw(); };
   $('[data-txt]',el).onclick=()=>{ const [s,v]=(pageVerses(pg)[0]||[pageSurah(pg),1]); chrome(true); go('reader',{s,v}); };
   $('[data-aa]',el).onclick=()=>pageSheet();
   $('[data-play]',el).onclick=()=>{ meta().then(()=>{ const vs=pageVerses(pg); if(!vs.length) return toast(T('err')); playList(vs,$('[data-play]',el)); }); };
+  if(!window.__immEscBound){ window.__immEscBound=1; document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||cur.r!=='printed') return; const ly=document.getElementById('layer'); if(ly&&ly.children.length) return; const rt=document.querySelector('#app [data-root]'); if(!rt) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if(rt.classList.contains('chrome-off')){ rt.classList.remove('chrome-off'); const nv=document.getElementById('nav'); if(nv) nv.style.opacity=''; } },true); }
   document.onkeydown=e=>{ if(cur.r!=='printed') return; if(e.key==='ArrowLeft') show(pg+1,1); if(e.key==='ArrowRight') show(pg-1,-1); };
   };
-function pageSheet(){ const w=sheet(T('display'),`<div class="eyebrow" style="margin-bottom:8px">${T('pagecol')}</div><div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:16px">${['auto',...Object.keys(PAGE_COLORS)].map(k=>{ const c=k==='auto'?PAGE_COLORS[th().pageAuto]:PAGE_COLORS[k]; return `<button data-pc="${k}" aria-label="${k}" style="width:42px;height:42px;border-radius:50%;background:${c.bg};border:${S.pageColor===k?'3px solid var(--accent)':'1px solid var(--line)'};font-size:10px;color:${c.ink}">${k==='auto'?'A':''}</button>`; }).join('')}</div>
-  <div class="eyebrow" style="margin-bottom:8px">${L('حجم الصفحة','Page size')}</div><div class="seg" style="margin-bottom:14px"><button data-fit="fill" class="${S.fit!=='fit'?'on':''}">${L('ملء الشاشة','Fill screen')}</button><button data-fit="fit" class="${S.fit==='fit'?'on':''}">${L('بدون تمديد','Keep proportions')}</button></div>
-  <div class="eyebrow" style="margin-bottom:8px">${T('frame')}</div><div class="seg" style="margin-bottom:14px">${['ornate','classic','minimal'].map(k=>`<button data-fr="${k}" class="${S.frame===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-  <p class="note">${L('مصحف المدينة النبوية · مجمع الملك فهد · رواية حفص عن عاصم','Madinah Mushaf · King Fahd Complex · Hafs ʿan ʿAsim. Page images are vector SVGs (licence in mushaf/LICENSE-quran-svg.txt).')}</p>`);
-  w.addEventListener('click',e=>{ const a=e.target.closest('[data-pc]'), f=e.target.closest('[data-fr]'), fi=e.target.closest('[data-fit]'); if(fi) S.fit=fi.dataset.fit; if(a) S.pageColor=a.dataset.pc; if(f) S.frame=f.dataset.fr; if(a||f||fi){ save(); w.close(); render(); } }); }
+function pageSheet(){ const w=sheet(T('display'),`<div class="eyebrow" style="margin-bottom:8px">${T('pagecol')}</div><div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:16px">${['auto',...Object.keys(PAGE_COLORS)].map(k=>{ const c=k==='auto'?PAGE_COLORS[th().pageAuto]:PAGE_COLORS[k]; return `<button type="button" data-pc="${k}" aria-label="${k}" aria-pressed="${S.pageColor===k}" style="width:42px;height:42px;border-radius:50%;background:${c.bg};border:${S.pageColor===k?'3px solid var(--accent)':'1px solid var(--line)'};font-size:10px;color:${c.ink}">${k==='auto'?'A':''}</button>`; }).join('')}</div>
+  <div class="eyebrow" style="margin-bottom:8px">${L('حجم الصفحة','Page size')}</div><div class="seg" style="margin-bottom:14px"><button type="button" data-fit="fill" class="${S.fit!=='fit'?'on':''}">${L('ملء الشاشة','Fill screen')}</button><button type="button" data-fit="fit" class="${S.fit==='fit'?'on':''}">${L('بدون تمديد','Keep proportions')}</button></div>
+  <div class="eyebrow" style="margin-bottom:8px">${T('frame')}</div><div class="seg" style="margin-bottom:14px">${['ornate','classic','minimal'].map(k=>`<button type="button" data-fr="${k}" class="${S.frame===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  <p class="note">${L('مصحف المدينة النبوية · مجمع الملك فهد · رواية حفص عن عاصم','Madinah Mushaf · King Fahd Complex · Hafs ʿan ʿAsim. Page images are vector SVGs (licence in mushaf/LICENSE-quran-svg.txt).')}</p>
+  <button type="button" class="btn w" data-ps-done style="margin-top:14px">${L('تم','Done')}</button>`);
+  w.addEventListener('click',e=>{
+    if(e.target.closest('[data-ps-done]')){ w.close(); return; }
+    const a=e.target.closest('[data-pc]'), f=e.target.closest('[data-fr]'), fi=e.target.closest('[data-fit]');
+    if(fi){ S.fit=fi.dataset.fit; $$('[data-fit]',w).forEach(b=>b.classList.toggle('on',b===fi)); }
+    if(a){ S.pageColor=a.dataset.pc; $$('[data-pc]',w).forEach(b=>{ const on=b===a; b.setAttribute('aria-pressed',String(on)); b.style.border=on?'3px solid var(--accent)':'1px solid var(--line)'; }); }
+    if(f){ S.frame=f.dataset.fr; $$('[data-fr]',w).forEach(b=>b.classList.toggle('on',b===f)); }
+    if(a||f||fi){ save(); const app=document.getElementById('app'), rt=app&&app.querySelector('[data-root]'), im=app&&app.querySelector('[data-img]');
+      if(rt){ rt.classList.toggle('fill',S.fit!=='fit'); rt.classList.remove('frame-ornate','frame-classic','frame-minimal'); rt.classList.add('frame-'+S.frame); }
+      if(im){ const pc=pageCol(), dark=pc.bg==='#060606'||pc.bg==='#1D2433'; im.style.filter=dark?'invert(1) sepia(.25) brightness(.95)':S.pageColor==='sepia'?'sepia(.6) contrast(1.05)':'none'; } }
+  }); }
 
 /* ───────── audio (EveryAyah) ───────── */
 const RECITERS=[
@@ -1914,46 +2186,157 @@ const RECITERS=[
  ['warsh/warsh_yassin_al_jazaery_64kbps','Yassin Al-Jazaery (Warsh)','ياسين الجزائري (ورش)',''],
  ['warsh/warsh_Abdul_Basit_128kbps','Abdul Basit (Warsh)','عبد الباسط (ورش)','']];
 window.ATHAR_RECITERS=RECITERS;
+const validReciter=k=>(RECITERS.find(x=>x[0]===k)||RECITERS[0])[0];
 const recName=k=>{ const r=RECITERS.find(x=>x[0]===k); return r?(rtl()?r[2]:r[1]):k; };
 /* ayah audio: EveryAyah first; if it fails, the same reciter from cdn.islamic.network (global ayah number) */
-const AYOFF=(()=>{ const o=[0]; for(let i=0;i<114;i++) o.push(o[i]+((D[i]&&D[i][4])||[]).length); return o; })();
-const ayahURL2=(rec,s,v)=>{ const r=RECITERS.find(x=>x[0]===rec), ed=r&&r[3]; return ed?`https://cdn.islamic.network/quran/audio/128/${ed}/${AYOFF[s-1]+v}.mp3`:''; };
+let _AYOFF=null;
+function _ayOff(){ if(_AYOFF) return _AYOFF; if(!(D&&D.length)) return null; const o=[0]; for(let i=0;i<114;i++) o.push(o[i]+((D[i]&&D[i][4])||[]).length); _AYOFF=o; return o; }
+const ayahURL2=(rec,s,v)=>{ const rk=validReciter(rec), r=RECITERS.find(x=>x[0]===rk), ed=r&&r[3], ao=_ayOff(); return ed&&ao?`https://cdn.islamic.network/quran/audio/128/${ed}/${ao[s-1]+v}.mp3`:''; };
 const ONCLAUDE=/claude\.(ai|site)|claudeusercontent/.test(location.hostname); window.__ATHAR_ONCLAUDE=ONCLAUDE;
 function audioFallback(au,rec,s,v){ au.onerror=()=>{ au.onerror=null; const u2=ayahURL2(rec,s,v); if(u2&&au.src!==u2){ au.src=u2; au.play().catch(()=>{}); } else if(ONCLAUDE) toast(L('التلاوة تعمل في تطبيق أثر المثبّت (الجوال وWindows)، ولا يسمح claude.ai بتشغيل صوت من مواقع خارجية.','Recitation plays in the installed ATHAR app (mobile and Windows); claude.ai does not allow audio from outside sites.')); else toast(L('تعذّر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.','Recitation could not play. Check your internet connection.')); }; }
-let AU=null, AUQ=[], AUBtn=null, AUon=null;
-const ayahURL=(s,v)=>`https://everyayah.com/data/${S.reciter}/${String(s).padStart(3,'0')}${String(v).padStart(3,'0')}.mp3`;
-function playList(list,btn,onEach){ if(AU&&!AU.paused){ stopAudio(); return; } AUQ=list.slice(); AUBtn=btn; AUon=onEach; AU=AU||new Audio(); playNext(); if(btn) btn.innerHTML=`${ic('pause',16)} ${T('listen')}`; }
-function playNext(){ const n=AUQ.shift(); if(!n){ stopAudio(); return; } AUon&&AUon(n); audioSrc(n[0],n[1]).then(u=>{ AU.src=u; AU.onended=playNext; { const fb=AU.onerror; AU.onerror=e=>{ const u2=ayahURL2(S.reciter,n[0],n[1]); if(u2&&AU.src!==u2){ AU.src=u2; AU.play().catch(()=>{}); return; } fb&&fb(e); stopAudio(); }; } AU.play().catch(()=>{ toast(T('err')); stopAudio(); }); }); }
-function stopAudio(r){ if(r&&AU&&!AU.paused&&(r==='printed'||r==='reader')&&cur.r===r) return; if(AU){ AU.pause(); } AUQ=[]; if(AUBtn&&AUBtn.isConnected) AUBtn.innerHTML=`${ic('play',16)} ${T('listen')}`; AUon&&AUon(null); AUon=null; }
+/* audio globals hoisted to top (Brief 022) */
+const ayahURL=(s,v,rec)=>`https://everyayah.com/data/${validReciter(rec||S.reciter)}/${String(s).padStart(3,'0')}${String(v).padStart(3,'0')}.mp3`;
+/* Brief 019: Unified mini-player state & controller */
+const MP={active:false,playing:false,loading:false,error:null,s:1,v:1,list:[],idx:0,repeat:'off',userScrolled:false,progScroll:0,blobUrl:null};
+function mpSetBtnState(btn,playing){ if(!btn||!btn.isConnected) return; btn.innerHTML=`${ic(playing?'pause':'play',16)} ${playing?L('إيقاف مؤقت','Pause'):T('listen')}`; btn.setAttribute('aria-pressed',String(!!playing)); }
+function mpClearHL(){ $$('.mp-playing').forEach(x=>{ x.classList.remove('mp-playing'); if(x.dataset.mpSel){ x.classList.remove('sel'); delete x.dataset.mpSel; } }); }
+function mpHighlight(scrollIfAllowed){ mpClearHL(); if(!MP.active||cur.r!=='reader'||(cur.p&&cur.p.s||1)!==MP.s) return; const a=document.getElementById('a'+MP.v); if(!a) return; a.classList.add('mp-playing'); if(!a.classList.contains('sel')){ a.classList.add('sel'); a.dataset.mpSel='1'; }
+  if(scrollIfAllowed&&!MP.userScrolled){ const appEl=document.getElementById('app'); if(!appEl) return; const r=a.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
+    const mpEl=document.getElementById('athar-mp'), mpH=mpEl?mpEl.offsetHeight+28:180, topPad=80, maxBottom=vh-mpH;
+    if(r.top<topPad||r.bottom>maxBottom){ MP.progScroll=Date.now(); const avail=Math.max(80,maxBottom-topPad);
+      const delta=r.height<=avail?(r.bottom>maxBottom?r.bottom-maxBottom:r.top-topPad):(r.top-topPad);
+      try{ appEl.scrollBy({top:delta,behavior:'smooth'}); }catch(e){ appEl.scrollTop+=delta; } } } }
+function mpBindScroll(){ if(window.__mpScrollBound) return; window.__mpScrollBound=1; const appEl=document.getElementById('app'); if(!appEl) return;
+  const mark=()=>{ if(!MP.active||Date.now()-MP.progScroll<650) return; if(!MP.userScrolled){ MP.userScrolled=true; mpRender(); } };
+  appEl.addEventListener('wheel',mark,{passive:true}); appEl.addEventListener('touchmove',mark,{passive:true}); }
+function mpLoadAyah(s,v,autoPlay){ MP.s=s; MP.v=v; MP.error=null; MP.loading=true; AU=AU||new Audio();
+  if(MP.blobUrl){ try{ URL.revokeObjectURL(MP.blobUrl); }catch(e){} MP.blobUrl=null; }
+  AU.playbackRate=+S.aRate||1;
+  AU.onended=()=>{ if(!MP.active) return; if(MP.repeat==='ayah'){ mpLoadAyah(MP.s,MP.v,true); return; } if(MP.idx+1<MP.list.length){ MP.idx++; const nx=MP.list[MP.idx]; mpLoadAyah(nx[0],nx[1],true); } else { MP.playing=false; MP.loading=false; mpRender(); mpSetBtnState(AUBtn,false); } };
+  AU.onerror=()=>{ if(!MP.active) return; const u2=ayahURL2(S.reciter,s,v); if(u2&&AU.src!==u2){ AU.src=u2; AU.play().catch(()=>mpFail(s,v)); return; } mpFail(s,v); };
+  mpRender(); mpHighlight(true);
+  audioSrc(s,v).then(u=>{ if(!MP.active||MP.s!==s||MP.v!==v) return; if(u&&u.startsWith('blob:')) MP.blobUrl=u; AU.src=u; AU.playbackRate=+S.aRate||1;
+    if(!autoPlay){ MP.loading=false; MP.playing=false; mpRender(); return; }
+    AU.play().then(()=>{ if(!MP.active||MP.s!==s||MP.v!==v) return; MP.loading=false; MP.playing=true; MP.error=null; mpRender(); mpSetBtnState(AUBtn,true); }).catch(()=>mpFail(s,v));
+  }).catch(()=>mpFail(s,v)); }
+function mpFail(s,v){ if(!MP.active||MP.s!==s||MP.v!==v) return; MP.loading=false; MP.playing=false;
+  const off=navigator.onLine===false;
+  MP.error=ONCLAUDE?L('التلاوة تعمل في تطبيق أثر المثبّت (الجوال وWindows).','Recitation plays in the installed ATHAR app (mobile and Windows).')
+    :off?L('أنت غير متصل وهذه السورة غير محفوظة.','You are offline and this surah is not downloaded.')
+    :L('تعذّر تشغيل التلاوة. تحقق من الاتصال وحاول مجدداً.','Could not play recitation. Check your connection and retry.');
+  mpSetBtnState(AUBtn,false); mpRender(); }
+function mpToggle(){ if(!MP.active) return; if(MP.playing){ AU&&AU.pause(); MP.playing=false; MP.loading=false; mpSetBtnState(AUBtn,false); mpRender(); }
+  else if(MP.error){ mpLoadAyah(MP.s,MP.v,true); }
+  else if(AU&&AU.src){ AU.playbackRate=+S.aRate||1; AU.play().then(()=>{ MP.playing=true; MP.error=null; mpSetBtnState(AUBtn,true); mpRender(); }).catch(()=>mpFail(MP.s,MP.v)); }
+  else { mpLoadAyah(MP.s,MP.v,true); } }
+function mpStartFrom(s,v,btn,onEach){ const su=D[s-1]; if(!su) return; const list=su[4].map((_,i)=>[s,i+1]); const idx=Math.max(0,Math.min(list.length-1,(v||1)-1));
+  if(MP.active&&MP.s===s&&MP.v===list[idx][1]&&MP.playing){ mpToggle(); return; }
+  MP.active=true; MP.list=list; MP.idx=idx; MP.userScrolled=false; AUBtn=btn||AUBtn; AUon=onEach||null; document.body.classList.add('has-mp'); mpBindScroll(); mpLoadAyah(s,list[idx][1],true); }
+function mpRender(){ let el=document.getElementById('athar-mp'); if(!MP.active){ if(el) el.remove(); document.body.classList.remove('has-mp','mp-in-printed','mp-in-reader'); return; }
+  document.body.classList.add('has-mp');
+  document.body.classList.toggle('mp-in-printed',cur.r==='printed');
+  document.body.classList.toggle('mp-in-reader',cur.r==='reader');
+  if(!el){ el=document.createElement('div'); el.id='athar-mp'; el.setAttribute('role','region'); el.setAttribute('aria-label',L('مشغل التلاوة','Audio player')); document.body.appendChild(el);
+    el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+      if('ampToggle' in b.dataset){ mpToggle(); return; }
+      if('ampStop' in b.dataset){ stopAudio(); return; }
+      if('ampPrev' in b.dataset){ if(MP.idx>0){ MP.idx--; MP.userScrolled=false; const nx=MP.list[MP.idx]; mpLoadAyah(nx[0],nx[1],true); } return; }
+      if('ampNext' in b.dataset){ if(MP.idx+1<MP.list.length){ MP.idx++; MP.userScrolled=false; const nx=MP.list[MP.idx]; mpLoadAyah(nx[0],nx[1],true); } return; }
+      if('ampRate' in b.dataset){ const rs=[0.75,1,1.25,1.5], curR=+S.aRate||1, i=(rs.indexOf(curR)+1)%rs.length; S.aRate=rs[i]; save(); if(AU) AU.playbackRate=S.aRate; mpRender(); return; }
+      if('ampRep' in b.dataset){ MP.repeat=MP.repeat==='ayah'?'off':'ayah'; mpRender(); return; }
+      if('ampFollow' in b.dataset){ MP.userScrolled=false; mpHighlight(true); mpRender(); return; }
+      if('ampRetry' in b.dataset){ mpLoadAyah(MP.s,MP.v,true); return; }
+      if('ampDl' in b.dataset){ go('audio'); return; }
+    });
+    el.addEventListener('change',e=>{ if(e.target.matches('[data-amp-rc]')){ S.reciter=validReciter(e.target.value); save(); if(MP.active) mpLoadAyah(MP.s,MP.v,MP.playing); } });
+  }
+  const su=D[MP.s-1]||['',''], rk=validReciter(S.reciter), rate=+S.aRate||1;
+  el.innerHTML=`<div class="amp-row">
+    <button type="button" class="amp-btn pri" data-amp-toggle aria-pressed="${MP.playing}" aria-label="${MP.playing?L('إيقاف مؤقت','Pause'):L('تشغيل','Play')}">${ic(MP.playing?'pause':'play',15)} <span>${MP.playing?L('إيقاف مؤقت','Pause'):L('تشغيل','Play')}</span></button>
+    <div class="amp-info"><div class="amp-ref">${esc(rtl()?su[0]:su[1])} · ${MP.s}:${MP.v}</div></div>
+    <button type="button" class="amp-btn" data-amp-prev aria-label="${L('الآية السابقة','Previous ayah')}" ${MP.idx<=0?'disabled':''}>‹</button>
+    <button type="button" class="amp-btn" data-amp-next aria-label="${L('الآية التالية','Next ayah')}" ${MP.idx+1>=MP.list.length?'disabled':''}>›</button>
+    <button type="button" class="amp-btn" data-amp-stop aria-label="${L('إغلاق المشغل','Close player')}">${ic('close',14)}</button>
+  </div>
+  <div class="amp-ctrl">
+    <select class="amp-rc" data-amp-rc aria-label="${esc(L('القارئ','Reciter'))}">${RECITERS.map(([k,n,ar])=>`<option value="${k}" ${rk===k?'selected':''}>${esc(rtl()?ar:n)}</option>`).join('')}</select>
+    <button type="button" class="amp-btn" data-amp-rate aria-label="${L('السرعة','Speed')}">${rate}×</button>
+    <button type="button" class="amp-btn ${MP.repeat==='ayah'?'on':''}" data-amp-rep aria-pressed="${MP.repeat==='ayah'}" aria-label="${L('تكرار الآية','Repeat ayah')}">${L('تكرار','Repeat')}${MP.repeat==='ayah'?' 1':''}</button>
+    ${MP.userScrolled?`<button type="button" class="amp-btn on" data-amp-follow>${L('متابعة','Follow')}</button>`:''}
+  </div>
+  ${MP.error?`<div class="amp-err" role="alert"><span>${esc(MP.error)}</span><span style="display:flex;gap:6px"><button type="button" class="amp-btn pri" data-amp-retry>${T('retry')}</button><button type="button" class="amp-btn" data-amp-dl>${L('التنزيلات','Offline')}</button></span></div>`:''}`;
+}
+function playList(list,btn,onEach){ if(!list||!list.length) return; if(MP.active&&MP.playing){ mpToggle(); return; } if(MP.active&&!MP.playing&&MP.s===list[0][0]){ mpToggle(); return; }
+  MP.active=true; MP.list=list.slice(); MP.idx=0; MP.userScrolled=false; AUBtn=btn||null; AUon=onEach||null; document.body.classList.add('has-mp'); mpBindScroll(); mpLoadAyah(list[0][0],list[0][1],true); }
+function playNext(){ if(!MP.active) return; if(MP.idx+1<MP.list.length){ MP.idx++; const n=MP.list[MP.idx]; mpLoadAyah(n[0],n[1],true); } else stopAudio(); }
+function stopAudio(r){ if(r&&AU&&!AU.paused&&(r==='printed'||r==='reader')&&cur.r===r) return; if(AU){ AU.pause(); } AUQ=[]; MP.active=false; MP.playing=false; MP.loading=false; MP.error=null; MP.userScrolled=false; if(MP.blobUrl){ try{ URL.revokeObjectURL(MP.blobUrl); }catch(e){} MP.blobUrl=null; } mpClearHL(); mpSetBtnState(AUBtn,false); mpRender(); AUon&&AUon(null); AUon=null; }
 
 /* ───────── TEXT READER + TAFSIR ───────── */
 SCREENS.reader=(el,p)=>{ const s=Math.max(1,Math.min(114,p.s||1)), su=D[s-1], mode=S.mode==='text'?'tr':'mushaf';
-  if(mode==='tr'&&trKey()!=='en'&&TRL[trKey()]===undefined){ el.innerHTML=`<div class="scr"><p class="note" style="padding:40px 10px">${T('loading')}</p></div>`; trLoad().then(()=>{ if(cur.r==='reader') render(); }); return; }
+  if(mode==='tr'&&trKey()!=='en'&&trKey()!=='ar'&&TRL[trKey()]===undefined){ el.innerHTML=`<div class="scr"><p class="note" style="padding:40px 10px">${T('loading')}</p></div>`; trLoad().then(()=>{ if(cur.r==='reader') render(); }); return; }
   if(S.tj&&!window.TAJWEED_DATA){ el.innerHTML=`<div class="scr"><p class="note" style="padding:40px 10px">${T('loading')}</p></div>`; loadTJ().then(()=>{ if(cur.r==='reader') render(); }).catch(()=>{ S.tj=false; render(); }); return; } if(S.tj) tjCSS();
-  const ay=su[4].map((a,i)=>mode==='tr'?`<div class="card" id="a${i+1}" data-v="${i+1}" style="padding:14px"><div class="between"><span class="tag">${s}:${i+1}</span><button class="ib" style="width:36px;height:36px" data-ay="${i+1}" aria-label="${T('tafsir')}">${ic('menu',16)}</button></div><p class="ayah" style="font-size:${S.fs}px;margin:8px 0">${tjHTML(s,i+1,a[0])} <span class="mark">${arN(i+1)}</span></p><p style="font-size:14.5px;line-height:1.6" class="mut" ${trAttr()}>${esc(trT(s,i+1))}</p></div>`
-      :`<span class="a" id="a${i+1}" data-ay="${i+1}">${tjHTML(s,i+1,a[0])}</span> <span class="mark">${arN(i+1)}</span> `).join('');
-  el.innerHTML=`<div class="scr fs" style="background:var(--bg);min-height:100%"><div class="mp-top" style="position:sticky;top:0;z-index:6"><button class="ib" data-back aria-label="${T('back')}"><span class="flip">${ic('back',20)}</span></button><div class="grow" style="text-align:center"><div class="ar" style="font-weight:700;font-size:18px">${su[0]}</div><div class="mut" style="font-size:11px">${esc(su[1])} · ${T('ayahs',{n:num(su[4].length)})}</div></div><button class="ib" data-aa aria-label="${T('display')}" style="font-weight:700">Aa</button></div>
-    <div style="padding:12px 16px calc(190px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto"><div class="seg" style="margin:4px 0 12px"><button data-md="mushaf" class="${mode==='mushaf'?'on':''}">${T('mushaf')}</button><button data-md="text" class="${mode==='tr'?'on':''}">${T('tr')}</button></div>
+  const bmOn=v=>S.bm.some(b=>b[0]===s&&b[1]===v), bmLbl=(v,on)=>`${on?L('إزالة العلامة','Remove bookmark'):T('bm')} ${s}:${v}`;
+  const ayHTML=(i)=>{ const a=su[4][i]; return mode==='tr'?`<div class="card" id="a${i+1}" data-v="${i+1}" style="padding:14px"><div class="between"><span class="tag">${s}:${i+1}</span><div class="row" style="gap:6px"><button type="button" class="ib bm-btn${bmOn(i+1)?' on':''}" style="width:36px;height:36px;min-width:36px;min-height:36px" data-bm="${i+1}" aria-pressed="${bmOn(i+1)}" aria-label="${esc(bmLbl(i+1,bmOn(i+1)))}">${ic('bookmark',16)}</button><button class="ib" style="width:36px;height:36px;min-width:36px;min-height:36px" data-ay="${i+1}" aria-label="${T('tafsir')}">${ic('menu',16)}</button></div></div><p class="ayah" style="font-size:${S.fs}px;margin:8px 0">${tjHTML(s,i+1,a[0])} <span class="mark">${arN(i+1)}</span></p><p style="font-size:14.5px;line-height:1.6" class="mut" ${trAttr()}>${esc(trT(s,i+1))}</p></div>`
+      :`<span class="a" id="a${i+1}" data-ay="${i+1}">${tjHTML(s,i+1,a[0])}</span> <button type="button" class="mark bm-mark${bmOn(i+1)?' on':''}" data-bm="${i+1}" aria-pressed="${bmOn(i+1)}" aria-label="${esc(bmLbl(i+1,bmOn(i+1)))}">${arN(i+1)}</button> `; };
+  const totalAy=su[4].length, CHUNK=totalAy>50, tv=Math.max(1,Math.min(totalAy,+p.v||1));
+  const w0=CHUNK?Math.max(0,tv-1-15):0, w1=CHUNK?Math.min(totalAy,w0+40):totalAy;
+  const rangeHTML=(a,b)=>{ let h=''; for(let i=a;i<b;i++) h+=ayHTML(i); return h; };
+  const ay=rangeHTML(w0,w1);
+  const preTag=CHUNK?(mode==='mushaf'?'<span id="rPre"></span>':'<div id="rPre"></div>'):'';
+  const postTag=CHUNK?(mode==='mushaf'?'<span id="rPost"></span>':'<div id="rPost"></div>'):'';
+  el.innerHTML=`<div class="scr fs" style="background:var(--bg);min-height:100%"><div class="mp-top" style="position:sticky;top:0;z-index:6"><button class="ib" data-back aria-label="${T('back')}"><span class="flip">${ic('back',20)}</span></button><div class="grow" style="text-align:center"><div class="ar" style="font-weight:700;font-size:18px">${su[0]}</div><div class="mut" style="font-size:11px">${esc(su[1])} · ${T('ayahs',{n:num(totalAy)})}</div></div><button class="ib" data-aa aria-label="${T('display')}" style="font-weight:700">Aa</button></div>
+    <div style="padding:12px 16px calc(190px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto">${gotoBarHTML(posPageFor(s,p.v||1),s,pageJuz(posPageFor(s,p.v||1)))}<div class="seg" style="margin:4px 0 12px"><button data-md="mushaf" class="${mode==='mushaf'?'on':''}">${T('mushaf')}</button><button data-md="text" class="${mode==='tr'?'on':''}">${T('tr')}</button></div>
     <div class="cartouche">سورة ${su[0]}</div>${s!==1&&s!==9?`<div class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`:''}
-    ${mode==='mushaf'?`<div class="card ${['#060606','#1D2433'].includes(pageCol().bg)?'':'pagelight'}" style="background:var(--pageBg);border-color:var(--frame);--quranInk:var(--pageInk)"><p class="ayah" style="font-size:${S.fs}px">${ay}</p></div>`:ay}
+    ${mode==='mushaf'?`<div class="card ${['#060606','#1D2433'].includes(pageCol().bg)?'':'pagelight'}" style="background:var(--pageBg);border-color:var(--frame);--quranInk:var(--pageInk)"><p class="ayah" style="font-size:${S.fs}px">${preTag}${ay}${postTag}</p></div>`:preTag+ay+postTag}
     <div class="grid2" style="margin-top:8px">${s<114?`<button class="btn s2" data-goto="reader" data-p='{"s":${s+1}}'>${esc(D[s][1])} ›</button>`:'<span></span>'}${s>1?`<button class="btn s2" data-goto="reader" data-p='{"s":${s-1}}'>‹ ${esc(D[s-2][1])}</button>`:''}</div></div>
     <div class="mp-bot"><button class="listen" data-play>${ic('play',16)} ${T('listen')}</button><button class="ib" data-pr aria-label="${T('mushaf')}">${ic('book',20)}</button></div></div>`;
-  S.last={s,v:p.v||1}; save();
-  if(p.v) setTimeout(()=>{ const a=$('#a'+p.v,el); if(a){ a.scrollIntoView({block:'center'}); a.classList.add('sel'); } },60);
+  if(CHUNK){ const rPre=$('#rPre',el), rPost=$('#rPost',el), appEl=$('#app'); let nextPost=w1, nextPre=w0; const STEP=30;
+    const alive=()=>cur.r==='reader'&&(cur.p&&cur.p.s||1)===s&&el.isConnected;
+    const pump=()=>{ if(!alive()) return; if(nextPost<totalAy&&rPost){ const end=Math.min(totalAy,nextPost+STEP); rPost.insertAdjacentHTML('beforebegin',rangeHTML(nextPost,end)); nextPost=end; }
+      else if(nextPre>0&&rPre){ const start=Math.max(0,nextPre-STEP), h0=appEl?appEl.scrollHeight:0, st0=appEl?appEl.scrollTop:0; rPre.insertAdjacentHTML('afterend',rangeHTML(start,nextPre)); nextPre=start; if(appEl&&st0>0) appEl.scrollTop=st0+(appEl.scrollHeight-h0); }
+      else{ rPre&&rPre.remove(); rPost&&rPost.remove(); return; } requestAnimationFrame(()=>setTimeout(pump,0)); };
+    requestAnimationFrame(()=>setTimeout(pump,0)); }
+  S.last={s,v:p.v||1}; posSet(s,p.v||1); save();
+  const rgts=$('[data-gt-s]',el), rgtj=$('[data-gt-j]',el), rgtp=$('[data-gt-p]',el);
+  if(rgts) rgts.onchange=e=>go('reader',{s:+e.target.value,v:1});
+  if(rgtj) rgtj.onchange=e=>meta().then(()=>{ const a=posAyahFor(JUZP(+e.target.value)); go('reader',{s:a.s,v:a.v}); });
+  if(rgtp) rgtp.onchange=e=>meta().then(()=>{ const a=posAyahFor(+e.target.value); go('reader',{s:a.s,v:a.v}); });
+  if(!window.MUSHAF_META) meta().then(()=>{ if(cur.r==='reader'&&(cur.p&&cur.p.s||1)===s&&el.isConnected){ const pg=posPageFor(s,p.v||1), j=pageJuz(pg); if(rgtj) rgtj.value=j; if(rgtp) rgtp.value=pg; } });
+  if(p.v){ const pv=+p.v; let userMoved=false; const timers=[]; const appEl=$('#app'); const stop=()=>{ userMoved=true; timers.forEach(clearTimeout); timers.length=0; ['wheel','touchstart','pointerdown','keydown'].forEach(ev=>window.removeEventListener(ev,stop)); };
+    ['wheel','touchstart','pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,stop,{passive:true,once:true}));
+    const scrollAy=()=>{ if(userMoved||!el.isConnected||cur.r!=='reader'||!(cur.p&&+cur.p.v===pv)) return stop(); const a=$('#a'+pv,el); if(!a) return; a.classList.add('sel');
+      const r=a.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
+      if(r.top<72||r.bottom>vh-72){ if(appEl){ const top=r.top-appEl.getBoundingClientRect().top+appEl.scrollTop-(appEl.clientHeight/2)+(a.offsetHeight/2); appEl.scrollTop=Math.max(0,top); } try{ a.scrollIntoView({block:'center',behavior:'instant'}); }catch(e){ a.scrollIntoView({block:'center'}); } } };
+    requestAnimationFrame(scrollAy); [60,180,360,650,1000,1500,2000].forEach(ms=>timers.push(setTimeout(scrollAy,ms))); timers.push(setTimeout(stop,2200)); }
   el.onclick=e=>{ const m=e.target.closest('[data-md]'); if(m){ S.mode=m.dataset.md; save(); render(); return; }
-    const a=e.target.closest('[data-ay]'); if(a){ hapt(8); $$('.sel',el).forEach(x=>x.classList.remove('sel')); a.classList.add('sel'); S.last={s,v:+a.dataset.ay}; save(); ayahSheet(s,+a.dataset.ay); } };
-  $('[data-aa]',el).onclick=()=>{ const w=sheet(T('display'),`<div class="between"><button class="btn s2" data-f="-2">A−</button><b>${S.fs}px</b><button class="btn s2" data-f="2">A+</button></div><label class="between" style="min-height:48px;margin-top:10px"><span>${T('tj_toggle')}</span><input type="checkbox" data-tj ${S.tj?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label><button class="chip" data-goto="tajweed">${ic('list',14)} ${T('tj_title')}</button><div class="eyebrow" style="margin:14px 0 8px">${T('tr')}</div><select class="field" data-trs>${TRS.map(([k,n])=>`<option value="${k}" ${trKey()===k?'selected':''}>${n}</option>`).join('')}</select><div class="eyebrow" style="margin:14px 0 8px">Reciter</div><select class="field" data-rc>${RECITERS.map(([k,n,ar])=>`<option value="${k}" ${S.reciter===k?'selected':''}>${rtl()?ar:n}</option>`).join('')}</select>`);
-    w.addEventListener('click',e=>{ const f=e.target.closest('[data-f]'); if(f){ S.fs=Math.max(20,Math.min(40,S.fs+ +f.dataset.f)); save(); w.close(); render(); } }); $('[data-rc]',w).onchange=e=>{ S.reciter=e.target.value; save(); }; $('[data-tj]',w).onchange=e=>{ S.tj=e.target.checked; save(); w.close(); render(); }; $('[data-trs]',w).onchange=e=>{ S.trl=e.target.value; save(); w.close(); trLoad().then(render); }; };
-  $('[data-pr]',el).onclick=()=>meta().then(M=>go('printed',{page:M?M.vpage[s-1][(S.last&&S.last.s===s?S.last.v:1)-1]:MP_SURAH[s-1]}));
-  $('[data-play]',el).onclick=()=>{ const from=S.last&&S.last.s===s?S.last.v:1; playList(su[4].map((_,i)=>[s,i+1]).slice(from-1),$('[data-play]',el),n=>{ $$('.sel',el).forEach(x=>x.classList.remove('sel')); if(n){ const a=$('#a'+n[1],el); if(a){ a.classList.add('sel'); a.scrollIntoView({block:'center',behavior:'smooth'}); } } }); }; };
+    const bm=e.target.closest('[data-bm]'); if(bm){ e.stopPropagation(); hapt(8); const v=+bm.dataset.bm, on=!S.bm.some(b=>b[0]===s&&b[1]===v); on?ubmAdd({ed:'reader',s,v}):ubmRemove({ed:'reader',s,v}); bm.classList.toggle('on',on); bm.setAttribute('aria-pressed',on); bm.setAttribute('aria-label',bmLbl(v,on)); toast(T('saved')); return; }
+    const a=e.target.closest('[data-ay]'); if(a){ hapt(8); $$('.sel',el).forEach(x=>x.classList.remove('sel')); a.classList.add('sel'); S.last={s,v:+a.dataset.ay}; posSet(s,+a.dataset.ay); save(); ayahSheet(s,+a.dataset.ay); } };
+  $('[data-aa]',el).onclick=()=>{ const w=sheet(T('display'),`<div class="between" role="group" aria-label="${esc(L('حجم الخط','Text size'))}"><button type="button" class="btn s2" data-f="-2" aria-label="${esc(L('تصغير الخط','Decrease text size'))}">A−</button><b data-fsval>${S.fs}px</b><button type="button" class="btn s2" data-f="2" aria-label="${esc(L('تكبير الخط','Increase text size'))}">A+</button></div>
+    <div class="eyebrow" style="margin:14px 0 6px">${esc(L('إضافات الطبعة','Edition extras'))}</div>
+    <div class="between" style="min-height:48px"><span>${T('tj_toggle')}</span><button type="button" class="chip ${S.tj?'on':''}" data-tj aria-pressed="${!!S.tj}">${S.tj?L('مفعّل','On'):L('مغلق','Off')}</button></div>
+    <button type="button" class="chip" data-goto="tajweed" style="margin-top:6px">${ic('list',14)} ${T('tj_title')}</button>
+    <div class="eyebrow" style="margin:14px 0 8px">${T('tr')}</div><select class="field" data-trs aria-label="${esc(T('tr'))}">${TRS.map(([k,n])=>`<option value="${k}" ${trKey()===k?'selected':''}>${n}</option>`).join('')}</select>
+    <div class="eyebrow" style="margin:14px 0 8px">${L('القارئ','Reciter')}</div><select class="field" data-rc aria-label="${esc(L('القارئ','Reciter'))}">${RECITERS.map(([k,n,ar])=>`<option value="${k}" ${S.reciter===k?'selected':''}>${rtl()?ar:n}</option>`).join('')}</select>
+    <button type="button" class="btn w" data-aa-done style="margin-top:16px">${L('تم','Done')}</button>`);
+    w.addEventListener('click',e=>{
+      const f=e.target.closest('[data-f]');
+      if(f){ S.fs=Math.max(20,Math.min(40,S.fs+ +f.dataset.f)); save(); const fv=$('[data-fsval]',w); if(fv) fv.textContent=S.fs+'px'; $$('.ayah',el).forEach(a=>{ a.style.fontSize=S.fs+'px'; }); return; }
+      const tj=e.target.closest('[data-tj]');
+      if(tj){ S.tj=!S.tj; save(); tj.classList.toggle('on',!!S.tj); tj.setAttribute('aria-pressed',String(!!S.tj)); tj.textContent=S.tj?L('مفعّل','On'):L('مغلق','Off'); if(S.tj&&!window.TAJWEED_DATA) loadTJ().then(()=>{ if(cur.r==='reader') render(); }).catch(()=>{ S.tj=false; }); else { if(S.tj) tjCSS(); if(cur.r==='reader'){ const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; } } return; }
+      if(e.target.closest('[data-aa-done]')){ w.close(); return; }
+    });
+    $('[data-rc]',w).onchange=e=>{ S.reciter=e.target.value; save(); };
+    $('[data-trs]',w).onchange=e=>{ S.trl=e.target.value; save(); trLoad().then(()=>{ if(cur.r==='reader'&&S.mode==='text'){ $$('[data-v]',el).forEach(card=>{ const v=+card.dataset.v, mp=card.querySelector('p.mut'); if(mp){ mp.textContent=trT(s,v); } }); } }); }; };
+  $('[data-pr]',el).onclick=()=>meta().then(()=>go('printed',{page:posPageFor(s,S.last&&S.last.s===s?S.last.v:1)}));
+  $('[data-play]',el).onclick=()=>{ const btn=$('[data-play]',el); if(MP.active&&MP.s===s){ mpToggle(); return; } const from=S.last&&S.last.s===s?S.last.v:1; mpStartFrom(s,from,btn); }; };
 
 /* Qur'an translations: English built in; Urdu & Indonesian from the library */
 const TRS=[['en','English — Saheeh International','en'],['ur_jal','اردو — فتح محمد جالندھری','ur'],['ur_jun','اردو — محمد جوناگڑھی','ur'],['id_kemenag','Indonesia — Kementerian Agama','id']];
 const TRL={};
-const trKey=()=>S.trl||(S.lang==='ur'?'ur_jal':S.lang==='id'?'id_kemenag':'en');
-const trLoad=()=>{ const k=trKey(); if(k==='en'||TRL[k]) return Promise.resolve(); return libChunk(`lib/tr/${k}.json`).then(d=>{ TRL[k]=d; }).catch(()=>{ TRL[k]=false; }); };
-const trT=(s,v)=>{ const k=trKey(); return k!=='en'&&TRL[k]?TRL[k][s-1][v-1]:D[s-1][4][v-1][1]; };
-const trAttr=()=>{ const k=trKey(), l=k==='en'||!TRL[k]?'en':k.slice(0,2); return l==='ur'?'dir="rtl" lang="ur" class="urdu"':`dir="ltr" lang="${l}"`; };
+const trKey=()=>S.trl||(S.lang==='ur'?'ur_jal':S.lang==='id'?'id_kemenag':S.lang==='ar'?'ar':'en');
+const trLoad=()=>{ const k=trKey(); if(k==='en'||k==='ar'||TRL[k]) return Promise.resolve(); return libChunk(`lib/tr/${k}.json`).then(d=>{ TRL[k]=d; }).catch(()=>{ TRL[k]=false; }); };
+const trT=(s,v)=>{ const k=trKey(); if(k==='ar') return D[s-1][4][v-1][0]; return k!=='en'&&TRL[k]?TRL[k][s-1][v-1]:D[s-1][4][v-1][1]; };
+const trAttr=()=>{ const k=trKey(), l=k==='ar'?'ar':k==='en'||!TRL[k]?'en':k.slice(0,2); return l==='ur'?'dir="rtl" lang="ur" class="urdu"':l==='ar'?'dir="rtl" lang="ar"':`dir="ltr" lang="${l}"`; };
 /* library loader (worker + cache), reused from v61 */
 const LIBC={}; let LIBW=null,LIBN=0; const LIBP={};
 function libW(){ if(LIBW!==null) return LIBW; try{ LIBW=new Worker('lib-worker.js'); LIBW.onmessage=e=>{ const r=LIBP[e.data.id]; if(!r) return; delete LIBP[e.data.id]; e.data.err?r[1](e.data.err):r[0](e.data.ok); }; LIBW.onerror=()=>{ LIBW=false; }; }catch(e){ LIBW=false; } return LIBW; }
@@ -1968,22 +2351,23 @@ function tfText(k,s,v){ if(TF_OLD[k]) return loadScript(`tafsir-${k}.js`).then((
   return libIdx().then(L=>libChunk(`lib/tf/${k}/${L.tf[k].map[s-1]}.json`)).then(C=>{ const r=C[s]; if(!r) return ''; const i=r[1][v-1]; return i==null||i<0?'':r[0][i]; }); }
 const tfLang=k=>TF_OLD[k]?TF_OLD[k][2]:(window.LIB_INDEX&&LIB_INDEX.tf[k]?LIB_INDEX.tf[k].lang:'ar');
 function ayahSheet(s,v){ const a=D[s-1][4][v-1];
-  trLoad().then(()=>libIdx()).catch(()=>null).then(L=>{ const books=[...Object.entries(TF_OLD).map(([k,x])=>[k,rtl()?x[0]:x[1]]),...(L?Object.entries(L.tf).map(([k,b])=>[k,rtl()?b.ar:b.en]):[])];
+  trLoad().then(()=>libIdx()).catch(()=>null).then(idx=>{ const books=[...Object.entries(TF_OLD).map(([k,x])=>[k,rtl()?x[0]:x[1]]),...(idx?Object.entries(idx.tf).map(([k,b])=>[k,rtl()?b.ar:b.en]):[])];
     const w=sheet(`${D[s-1][1]} ${s}:${v}`,`<p class="ayah" style="font-size:24px">${esc(a[0])} <span class="mark">${arN(v)}</span></p><p class="mut" style="margin:6px 0 12px;line-height:1.6" ${trAttr()}>${esc(trT(s,v))}</p>
-      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="chip" data-aqt="${s}:${v}">${ic('book',16)} ${L('تفاسير وترجمات QUL','QUL tafsirs & translations')}</button><button class="chip" data-awbw="${s}:${v}">${ic('book',16)} ${L('كلمة بكلمة','Word by word')}</button><button class="chip" data-anote="${s}:${v}">${ic('pen',16)} ${L('ملاحظة وتلوين','Note & highlight')}</button><button class="chip" data-apin="${s}:${v}">${ic('pin',16)} ${L('قارِن','Compare')}</button><button class="chip" data-c>${ic('copy',16)} ${T('copy')}</button><button class="chip ${S.bm.some(b=>b[0]===s&&b[1]===v)?'on':''}" data-k>${ic('bookmark',16)} ${T('bm')}</button><button class="chip" data-pl>${ic('play',16)} ${T('listen')}</button><button class="chip" data-rc>${ic('mic',14)} ${T('rc_title')}</button><button class="chip" data-scard>${ic('image',16)} ${T('share')}</button><button class="btn s2 sm" data-scard data-tfx="1">${ic('image',16)} ${L('الآية مع التفسير','Ayah + tafsir')}</button></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="chip" data-aqt="${s}:${v}">${ic('book',16)} ${L('تفاسير وترجمات QUL','QUL tafsirs & translations')}</button><button class="chip" data-awbw="${s}:${v}">${ic('book',16)} ${L('كلمة بكلمة','Word by word')}</button><button class="chip" data-anote="${s}:${v}">${ic('pen',16)} ${L('ملاحظة وتلوين','Note & highlight')}</button><button class="chip" data-apin="${s}:${v}">${ic('pin',16)} ${L('قارِن','Compare')}</button><button class="chip" data-ahifz="${s}:${v}">${ic('layers',14)} ${T('hz')}</button><button class="chip" data-c>${ic('copy',16)} ${T('copy')}</button><button class="chip ${S.bm.some(b=>b[0]===s&&b[1]===v)?'on':''}" data-k>${ic('bookmark',16)} ${T('bm')}</button><button class="chip" data-pl>${ic('play',16)} ${T('listen')}</button><button class="chip" data-rc>${ic('mic',14)} ${T('rc_title')}</button><button class="chip" data-scard>${ic('image',16)} ${T('share')}</button><button class="btn s2 sm" data-scard data-tfx="1">${ic('image',16)} ${L('الآية مع التفسير','Ayah + tafsir')}</button></div>
       <div class="eyebrow" style="margin-bottom:6px">${T('tafsir')}</div><select class="field" data-tf style="margin-bottom:10px">${books.map(([k,n])=>`<option value="${k}" ${S.tf===k?'selected':''}>${esc(n)}</option>`).join('')}</select><div data-tt class="note">${T('loading')}</div>
       <p class="note" style="margin-top:12px">${T('draft')}</p>`);
     const load=()=>{ const k=S.tf, box=$('[data-tt]',w); box.textContent=T('loading'); tfText(k,s,v).then(t=>{ const l=tfLang(k); box.className=''; box.setAttribute('dir',l==='ar'||l==='ur'?'rtl':'ltr'); box.style.cssText=`white-space:pre-line;line-height:${l==='ar'?2:1.65};font-size:${l==='ar'?18:14.5}px;${l==='ar'?"font-family:Amiri,'Noto Naskh Arabic',serif":''}`; box.innerHTML=esc(t||'—').replace(/\[\[([\s\S]*?)\]\]/g,'<span class="mut" style="font-size:.8em">[$1]</span>'); }).catch(()=>{ box.innerHTML=`${T('err')} <button class="chip" data-rt>${T('retry')}</button>`; }); };
     w.addEventListener('click',e=>{ if(e.target.closest('[data-c]')) copy(`${a[0]}\n${trT(s,v)}\n— ${D[s-1][1]} ${s}:${v}`);
-      if(e.target.closest('[data-k]')){ const i=S.bm.findIndex(b=>b[0]===s&&b[1]===v); i<0?S.bm.unshift([s,v]):S.bm.splice(i,1); save(); e.target.closest('[data-k]').classList.toggle('on'); toast(T('saved')); }
-      if(e.target.closest('[data-pl]')){ AU=AU||new Audio(); audioSrc(s,v).then(u=>{ AU.src=u; AU.play().catch(()=>toast(T('err'))); }); (0||Promise.resolve()).catch(()=>toast(T('err'))); }
+      if(e.target.closest('[data-k]')){ const on=!S.bm.some(b=>b[0]===s&&b[1]===v); on?ubmAdd({ed:'reader',s,v}):ubmRemove({ed:'reader',s,v}); e.target.closest('[data-k]').classList.toggle('on',on); const rb=document.querySelector(`[data-bm="${v}"]`); if(rb){ rb.classList.toggle('on',on); rb.setAttribute('aria-pressed',on); rb.setAttribute('aria-label',`${on?L('إزالة العلامة','Remove bookmark'):T('bm')} ${s}:${v}`); } toast(T('saved')); }
+      if(e.target.closest('[data-pl]')){ w.close(); mpStartFrom(s,v); }
       if(e.target.closest('[data-rt]')) load();
+      if(e.target.closest('[data-ahifz]')){ w.close(); meta().then(()=>go('printed',{page:posPageFor(s,v),hifz:1})); }
       if(e.target.closest('[data-rc]')){ w.close(); reciteSheet(s,v); }
       if(e.target.closest('[data-scard]')){ w.close(); shareAyah(s,v,!!e.target.closest('[data-scard]').dataset.tfx); } });
     $('[data-tf]',w).onchange=e=>{ S.tf=e.target.value; save(); load(); }; load(); }); }
 
 /* ───────── ATHAR (istighfar) ───────── */
-function ring(n,goal,label){ const r=112,c=2*Math.PI*r, f=Math.min(1,goal?n/goal:0); return `<div class="ring" data-ring role="button" tabindex="0" aria-label="${esc(label)}"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="${r}" fill="var(--card)" stroke="var(--soft)" stroke-width="12"/><circle cx="125" cy="125" r="${r}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" style="transition:stroke-dashoffset .3s"/></svg><div style="text-align:center;position:relative"><div class="n" data-n>${num(n)}</div><div class="mut" style="font-size:13px">/ ${num(goal)}</div></div></div>`; }
+function ring(n,goal,label){ const r=112,c=2*Math.PI*r, f=Math.min(1,goal?n/goal:0); return `<div class="ring" data-ring role="button" tabindex="0" aria-label="${esc(label)} — ${num(n)} / ${num(goal)}"><svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="${r}" fill="var(--card)" stroke="var(--soft)" stroke-width="12"/><circle cx="125" cy="125" r="${r}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" style="transition:stroke-dashoffset .3s"/></svg><div style="text-align:center;position:relative"><div class="n" data-n>${num(n)}</div><div class="mut" style="font-size:13px">/ ${num(goal)}</div></div></div>`; }
 SCREENS.athar=el=>{ if(S.niyAsk&&!cur.p.niy){ cur.p.niy=1; S.niyNow=null; setTimeout(()=>withNiyyah(()=>render()),50); } const k=dayKey(), td=S.ist.day[k]||0, g=S.ist.goal;
   const days=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return S.ist.day[dayKey(d)]||0; }), mx=Math.max(g,...days);
   el.innerHTML=`<div class="scr">${title(T('ist'),L('رحلة العمر','Your lifetime journey'),'',false)}
@@ -1995,7 +2379,7 @@ SCREENS.athar=el=>{ if(S.niyAsk&&!cur.p.niy){ cur.p.niy=1; S.niyNow=null; setTim
     <div class="card between"><span>${T('goal')}</span><div class="row" style="gap:6px">${[33,100,300,1000].map(x=>`<button class="chip ${g===x?'on':''}" data-g="${x}">${num(x)}</button>`).join('')}</div></div>
     <p class="note" style="padding:0 4px">${L('العدّ محفوظ على جهازك فقط. لا ترتيب ولا مقارنة.','Counts stay on this device. No leaderboards, no comparisons.')}</p></div>`;
   const tap=()=>{ tallyAdd(phNow().ar,1); S.ist.day[k]=(S.ist.day[k]||0)+1; S.ist.total++; window.__lgTap&&__lgTap(); S.ist.hour=S.ist.hour||{}; const hh=S.ist.hour[k]=S.ist.hour[k]||Array(24).fill(0); hh[new Date().getHours()]++; Object.keys(S.ist.hour).forEach(d=>{ if(d!==k&&Date.now()-new Date(d)>8*864e5) delete S.ist.hour[d]; }); const n=S.ist.day[k]; hapt(n===g?[20,40,20,40,60]:8); save();
-    const r=112,c=2*Math.PI*r; $('[data-n]',el).textContent=num(n); $('[data-ring] circle+circle',el).setAttribute('stroke-dashoffset',c*(1-Math.min(1,n/g))); $('[data-td]',el).textContent=num(n); $('[data-lt]',el).textContent=num(S.ist.total); if(n===g) toast(T('done')); };
+    const r=112,c=2*Math.PI*r; $('[data-n]',el).textContent=num(n); $('[data-ring] circle+circle',el).setAttribute('stroke-dashoffset',c*(1-Math.min(1,n/g))); $('[data-ring]',el).setAttribute('aria-label',`${T('ist')} — ${num(n)} / ${num(g)}`); $('[data-td]',el).textContent=num(n); $('[data-lt]',el).textContent=num(S.ist.total); if(n===g) toast(T('done')); };
   $('[data-ring]',el).onclick=tap; $('[data-ring]',el).onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tap(); } };
   el.onclick=e=>{ const b=e.target.closest('[data-g]'); if(b){ S.ist.goal=+b.dataset.g; save(); render(); } const p=e.target.closest('[data-ph]'); if(p){ S.ph=p.dataset.ph; save(); hapt(8); render(); } }; };
 
@@ -2013,8 +2397,8 @@ SCREENS.tasbih=el=>{ const RS=allRout(); if(S.tas.chain>=RS.length) S.tas.chain=
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">${T('tb_hist')}</div><div style="display:flex;gap:6px;align-items:flex-end;height:70px">${days.map(([d,n])=>`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,n/mx*56)}px;background:var(--accent);opacity:${n?1:.25};border-radius:6px"></div><div class="note">${d.toLocaleDateString(LOC(),{weekday:'narrow'})}</div></div>`).join('')}</div>
       <div class="list" style="margin-top:8px">${H.slice(0,5).map(h=>`<div class="li" style="min-height:44px"><div class="grow">${esc(h.n)}</div><span class="note">${num(h.total)} · ${new Date(h.at).toLocaleString(LOC(),{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||`<p class="note">${T('tb_nohist')}</p>`}</div></div>
     <p class="note" style="padding:0 6px">${L('العدّ ينتقل تلقائيًا إلى الذكر التالي عند بلوغ العدد.','The counter moves on to the next dhikr by itself when each count is complete.')}</p></div>`;
-  const tap=()=>{ tallyAdd(R.steps[S.tas.step][0],1); S.tasDay=S.tasDay||{}; S.tasDay[dayKey()]=(S.tasDay[dayKey()]||0)+1; S.tas.n++; hapt(8); fsLight(el,S.tas.n,goal); if(S.tas.n>=goal){ hapt([20,40,20]); fsBloom(); if(S.tas.step<R.steps.length-1){ S.tas.step++; S.tas.n=0; toast(T('next',{x:R.steps[S.tas.step][1]||R.steps[S.tas.step][0]})); } else { S.tas.step=0; S.tas.n=0; (S.tas.hist=S.tas.hist||[]).unshift({n:R.n,at:Date.now(),total:R.steps.reduce((a,x)=>a+ +x[2],0)}); S.tas.hist.length=Math.min(S.tas.hist.length,200); toast(T('done')); } save(); render(); return; } save(); $('[data-n]',el).textContent=num(S.tas.n); const r=112,c=2*Math.PI*r; $('[data-ring] circle+circle',el).setAttribute('stroke-dashoffset',c*(1-S.tas.n/goal)); };
-  $('[data-ring]',el).onclick=tap;
+  const tap=()=>{ tallyAdd(R.steps[S.tas.step][0],1); S.tasDay=S.tasDay||{}; S.tasDay[dayKey()]=(S.tasDay[dayKey()]||0)+1; S.tas.n++; hapt(8); fsLight(el,S.tas.n,goal); if(S.tas.n>=goal){ hapt([20,40,20]); fsBloom(); if(S.tas.step<R.steps.length-1){ S.tas.step++; S.tas.n=0; toast(T('next',{x:R.steps[S.tas.step][1]||R.steps[S.tas.step][0]})); } else { S.tas.step=0; S.tas.n=0; (S.tas.hist=S.tas.hist||[]).unshift({n:R.n,at:Date.now(),total:R.steps.reduce((a,x)=>a+ +x[2],0)}); S.tas.hist.length=Math.min(S.tas.hist.length,200); toast(T('done')); } save(); render(); return; } save(); $('[data-n]',el).textContent=num(S.tas.n); const r=112,c=2*Math.PI*r; $('[data-ring] circle+circle',el).setAttribute('stroke-dashoffset',c*(1-S.tas.n/goal)); $('[data-ring]',el).setAttribute('aria-label',`${en||ar} — ${num(S.tas.n)} / ${num(goal)}`); };
+  $('[data-ring]',el).onclick=tap; $('[data-ring]',el).onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tap(); } };
   el.onclick=e=>{ const c=e.target.closest('[data-ch]'); if(c){ S.tas={...S.tas,chain:+c.dataset.ch,step:0,n:0}; save(); render(); } if(e.target.closest('[data-rs]')){ S.tas.step=0; S.tas.n=0; save(); render(); }
     if(e.target.closest('[data-allx]')){ const cs=S.tas.solo&&S.tas.solo.id; msbPicker(x=>{ S.tas.solo={n:x.ar.replace(/[،,:].*$/,'').split(/\s+/).slice(0,3).join(' ')+(x.ar.split(/\s+/).length>3?'…':''),id:x.id,steps:[[x.ar,x.en||'',x.n||33]]}; S.tas.chain=allRout().length-1; S.tas.step=0; S.tas.n=0; save(); render(); },cs); return; } if(e.target.closest('[data-new]')) routineSheet(-1); if(e.target.closest('[data-ed]')) routineSheet(S.tas.chain-ROUT.length);
     if(e.target.closest('[data-delr]')){ S.tas.custom.splice(S.tas.chain-ROUT.length,1); S.tas.chain=0; S.tas.step=0; S.tas.n=0; save(); render(); } }; };
@@ -2099,7 +2483,7 @@ function reciteSheet(s,v,onDone){ const ref=D[s-1][4][v-1][0].split(/\s+/); let 
     if(e.target.closest('[data-done]')){ const r=w._r, k=s+':'+v; if(r.score>=.9){ const g=hzGrade(k,true); toast(T('hz_nextrev',{d:num(g.iv)})); } else { hzGrade(k,false,r.res.includes('wrong')?'wrong':'forgot'); toast(T('hz_saved')); } w.close(); onDone&&onDone(r); } }); }
 
 /* ───────── PRAYER ALERTS ───────── */
-let alertT=[];
+/* alertT hoisted to top (Brief 022) */
 async function scheduleAlerts(){ alertT.forEach(clearTimeout); alertT=[]; const on=PKEYS.filter(k=>k!=='sunrise'&&S.alerts[k]); if(!ADH||(!on.length&&!(S.iplan&&S.iplan.alerts)&&!(S.rems||[]).some(r=>r.on!==false))) return;
   const LN=window.Capacitor?.Plugins?.LocalNotifications, list=[];
   for(let d=0;d<7;d++){ const day=new Date(); day.setDate(day.getDate()+d); const L=ptimes(day); if(!L) continue; L.forEach(([k,t])=>{ if(!on.includes(k)) return; const at=new Date(t-S.alertMin*60000); if(at>new Date()) list.push([k,at,t]); }); }
@@ -2136,24 +2520,28 @@ SCREENS.plan=el=>{ const P=S.plan=S.plan||{goal:4}, tot=Object.keys(S.done||{}).
 
 /* ───────── OFFLINE AUDIO ───────── */
 const AUD='athar-audio-v1'; const JOBS={};
-async function audioSrc(s,v){ AU=AU||new Audio(); audioFallback(AU,S.reciter,s,v); const u=ayahURL(s,v); try{ if((S.audioDl[S.reciter]||{})[s]&&self.caches){ const r=await (await caches.open(AUD)).match(u); if(r) return URL.createObjectURL(await r.blob()); } }catch(e){} return u; }
-async function audioDownload(s,onp){ const r=S.reciter, n=D[s-1][4].length, c=await caches.open(AUD); let bytes=0; JOBS[r+s]={stop:false};
-  for(let v=1;v<=n;v++){ if(JOBS[r+s].stop) throw new Error('stopped'); const u=ayahURL(s,v); let res=await c.match(u);
-    if(!res){ const CH=window.Capacitor?.Plugins?.CapacitorHttp; let f;
-      if(CH){ const r2=await CH.get({url:u,responseType:'blob'}); if(r2.status!==200) throw new Error('HTTP '+r2.status); const bin=Uint8Array.from(atob(r2.data),x=>x.charCodeAt(0)); f=new Response(bin,{headers:{'content-type':'audio/mpeg'}}); }
-      else { f=await fetch(u,{mode:'cors'}); if(!f.ok) throw new Error('HTTP '+f.status); }
-      await c.put(u,f.clone()); res=f; }
-    bytes+=(await res.clone().blob()).size; onp&&onp(v,n); }
-  (S.audioDl[r]=S.audioDl[r]||{})[s]=bytes; save(); delete JOBS[r+s]; return bytes; }
-async function audioDelete(s){ const r=S.reciter, c=await caches.open(AUD); for(let v=1;v<=D[s-1][4].length;v++) await c.delete(ayahURL(s,v)); delete (S.audioDl[r]||{})[s]; save(); }
+async function audioSrc(s,v,rec){ AU=AU||new Audio(); const r=validReciter(rec||S.reciter), u=ayahURL(s,v,r); try{ if((S.audioDl[r]||{})[s]&&self.caches){ const res=await (await caches.open(AUD)).match(u); if(res) return URL.createObjectURL(await res.blob()); } }catch(e){} return u; }
+async function audioDownload(s,onp,rec,signal){ const r=validReciter(rec||S.reciter), n=D[s-1][4].length, c=await caches.open(AUD); let bytes=0; const ac=new AbortController(); const job={stop:false,ac}; JOBS[r+s]=job; const onAbort=()=>{ job.stop=true; try{ ac.abort(); }catch(_){} }; if(signal){ if(signal.aborted){ delete JOBS[r+s]; const e=new Error('stopped'); e.name='AbortError'; throw e; } signal.addEventListener('abort',onAbort,{once:true}); }
+  try{ if(typeof dlSetState==='function') dlSetState(`audio:${r}:${s}`,{status:'downloading',done:0,total:n,bytes:0,err:''});
+    for(let v=1;v<=n;v++){ if(!JOBS[r+s]||job.stop||ac.signal.aborted){ const err=new Error('stopped'); err.name='AbortError'; throw err; } const u=ayahURL(s,v,r); let res=await c.match(u);
+      if(!res){ const CH=window.Capacitor?.Plugins?.CapacitorHttp; let f;
+        if(CH){ const r2=await CH.get({url:u,responseType:'blob'}); if(r2.status!==200) throw new Error('HTTP '+r2.status); const bin=Uint8Array.from(atob(r2.data),x=>x.charCodeAt(0)); f=new Response(bin,{headers:{'content-type':'audio/mpeg'}}); }
+        else { f=await fetch(u,{mode:'cors',signal:ac.signal}); if(!f.ok) throw new Error('HTTP '+f.status); }
+        if(job.stop||ac.signal.aborted){ const err=new Error('stopped'); err.name='AbortError'; throw err; }
+        await c.put(u,f.clone()); res=f; }
+      bytes+=(await res.clone().blob()).size; onp&&onp(v,n); }
+    (S.audioDl[r]=S.audioDl[r]||{})[s]=bytes; save(); if(typeof dlSetState==='function') dlSetState(`audio:${r}:${s}`,{status:'ready',done:n,total:n,bytes,err:''}); delete JOBS[r+s]; return bytes;
+  }catch(err){ delete JOBS[r+s]; if(err&&(err.name==='AbortError'||err.message==='stopped')){ if(typeof dlSetState==='function') dlSetState(`audio:${r}:${s}`,{status:'cancelled',done:0,total:n,bytes:0,err:''}); } else { if(typeof dlSetState==='function') dlSetState(`audio:${r}:${s}`,{status:'failed',done:0,total:n,bytes:0,err:String(err&&err.message||err)}); } throw err; }finally{ if(signal) signal.removeEventListener('abort',onAbort); } }
+async function audioDelete(s,rec){ const r=validReciter(rec||S.reciter), c=await caches.open(AUD); for(let v=1;v<=D[s-1][4].length;v++) await c.delete(ayahURL(s,v,r)); delete (S.audioDl[r]||{})[s]; if(typeof dlSetState==='function') dlSetState(`audio:${r}:${s}`,{status:'idle',done:0,total:D[s-1][4].length,bytes:0,err:''}); save(); }
 SCREENS.audio=el=>{ const dl=S.audioDl[S.reciter]||{}, tot=Object.values(dl).reduce((a,b)=>a+b,0);
   el.innerHTML=`<div class="scr">${title(T('au_title'),`${num((tot/1048576).toFixed(1))} MB · ${num(Object.keys(dl).length)} ${T('surah')}`)}
+    <button class="btn s2 sm" data-goto="downloads" style="width:100%;margin-bottom:10px">${ic('download',16)} ${L('مدير التنزيلات الموحّد','Unified downloads manager')}</button>
     <div class="card"><div class="eyebrow" style="margin-bottom:8px">Reciter</div><select class="field" data-rc>${RECITERS.map(([k,n])=>`<option value="${k}" ${S.reciter===k?'selected':''}>${n}</option>`).join('')}</select><p class="note" style="margin-top:8px">${T('au_note')}</p></div>
-    <div class="card list" style="padding:4px 14px">${D.map((x,i)=>{ const s=i+1, has=dl[s]; return `<div class="li"><div class="badge"><i></i><i></i><b>${num(s)}</b></div><div class="grow"><b>${esc(x[1])}</b><div class="note" data-pr="${s}">${has?num((has/1048576).toFixed(1))+' MB ✓':T('ayahs',{n:num(x[4].length)})}</div></div>${has?`<button class="ib" data-del="${s}" aria-label="${T('au_del')}">${ic('close',18)}</button>`:`<button class="ib" data-dl="${s}" aria-label="${T('au_dl')}">${ic('download',18)}</button>`}</div>`; }).join('')}</div></div>`;
+    <div class="card list" style="padding:4px 14px">${D.map((x,i)=>{ const s=i+1, has=dl[s], st=(typeof dlGetState==='function'?dlGetState(`audio:${S.reciter}:${s}`):null); const sub=has?num((has/1048576).toFixed(1))+' MB ✓':st&&st.status==='failed'?L('فشل التنزيل — أعد المحاولة','Download failed — retry'):st&&st.status==='cancelled'?L('أُلغي — غير محفوظ','Cancelled — not saved'):T('ayahs',{n:num(x[4].length)})+' · '+L('الحجم غير معروف','size unknown'); return `<div class="li"><div class="badge"><i></i><i></i><b>${num(s)}</b></div><div class="grow"><b>${esc(x[1])}</b><div class="note" data-pr="${s}">${sub}</div></div>${has?`<button class="ib" data-del="${s}" aria-label="${T('au_del')}">${ic('close',18)}</button>`:`<button class="ib" data-dl="${s}" aria-label="${T('au_dl')}">${ic('download',18)}</button>`}</div>`; }).join('')}</div></div>`;
   $('[data-rc]',el).onchange=e=>{ S.reciter=e.target.value; save(); render(); };
   el.onclick=async e=>{ const d=e.target.closest('[data-dl]'), x=e.target.closest('[data-del]');
-    if(d){ const s=+d.dataset.dl, pr=$(`[data-pr="${s}"]`,el); if(JOBS[S.reciter+s]){ JOBS[S.reciter+s].stop=true; return; } d.innerHTML=ic('pause',18);
-      audioDownload(s,(v,n)=>pr.textContent=`${num(v)}/${num(n)}…`).then(()=>{ toast(T('saved')); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; }).catch(()=>{ delete JOBS[S.reciter+s]; pr.textContent=T('err'); d.innerHTML=ic('download',18); }); }
+    if(d){ const s=+d.dataset.dl, pr=$(`[data-pr="${s}"]`,el); if(JOBS[S.reciter+s]){ JOBS[S.reciter+s].stop=true; try{ JOBS[S.reciter+s].ac.abort(); }catch(_){} return; } d.innerHTML=ic('close',18); d.setAttribute('aria-label',L('إلغاء','Cancel'));
+      audioDownload(s,(v,n)=>pr.textContent=`${num(v)}/${num(n)}…`).then(()=>{ toast(T('saved')); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; }).catch(err=>{ if(err&&(err.name==='AbortError'||err.message==='stopped')){ pr.textContent=L('أُلغي — غير محفوظ','Cancelled — not saved'); } else { pr.textContent=T('err'); } d.innerHTML=ic('download',18); d.setAttribute('aria-label',T('au_dl')); }); }
     if(x){ await audioDelete(+x.dataset.del); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; } }; };
 
 /* ───────── SHARE CARDS ───────── */
@@ -2212,7 +2600,7 @@ SCREENS.prayers=el=>{ const st=pstate(), k=dayKey(), tk=S.trk[k]||{};
     const am=e.target.closest('[data-am]'); if(am){ S.alertMin=+am.dataset.am; save(); scheduleAlerts(); render(); } };
   $('[data-m]',el).onchange=e=>{ S.method=e.target.value; save(); render(); }; $('[data-lcd]',el).onchange=e=>{ S.liveCd=e.target.checked; save(); try{ askNotify(); }catch(x){} widgetSync(true); }; el.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{ S.padj=S.padj||{}; S.padj[b.dataset.pa]=Math.max(-30,Math.min(30,(+S.padj[b.dataset.pa]||0)+(+b.dataset.d))); save(); try{ scheduleAlerts(); widgetSync&&widgetSync(true); }catch(x){} render(); }); const a2=$('[data-asr2]',el); a2&&(a2.onchange=e=>{ S.asr2=e.target.checked; save(); render(); }); const ta=$('[data-testadhan]',el); ta&&(ta.onclick=testAlert); $('[data-hl]',el).onchange=e=>{ S.highLat=e.target.value; save(); try{ scheduleAlerts(); }catch(x){} render(); }; el.addEventListener('click',e=>{ const b=e.target.closest('[data-snd]'); if(b){ S.alertSnd=b.dataset.snd; save(); if(b.dataset.snd==='chime') fsChime(); render(); } }); $('[data-h]',el).onchange=e=>{ S.asrHanafi=e.target.checked; save(); render(); }; };
 function locate(){ if(!navigator.geolocation) return toast(T('locerr',{c:S.loc.city}));
-  navigator.geolocation.getCurrentPosition(p=>{ wxFetch&&setTimeout(()=>wxFetch(true),300); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:nearCity(p.coords.latitude,p.coords.longitude)}; save(); render(); toast(T('saved')); },()=>toast(T('locerr',{c:S.loc.city})),{timeout:10000}); }
+  navigator.geolocation.getCurrentPosition(p=>{ wxFetch&&setTimeout(()=>wxFetch(true),300); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:nearCity(p.coords.latitude,p.coords.longitude)}; S.locSet=true; save(); render(); toast(T('saved')); },()=>toast(T('locerr',{c:S.loc.city})),{timeout:10000}); }
 
 /* ───────── QIBLA ───────── */
 const qiblaDeg=()=>{ const r=Math.PI/180, la=S.loc.lat*r, lo=S.loc.lng*r, kla=21.4225*r, klo=39.8262*r; const y=Math.sin(klo-lo), x=Math.cos(la)*Math.tan(kla)-Math.sin(la)*Math.cos(klo-lo); return (Math.atan2(y,x)/r+360)%360; };
@@ -2266,16 +2654,20 @@ SCREENS.more=el=>{ const GOLD=[...(typeof P280!=='undefined'?P280:[]),['feedback
   const grp=r=>{ for(const g of MG) if(g[2].test(r)) return g[0]; for(const g of G) if(g[2].test(r)) return g[0]; return 'tools'; };
   G[0][1]=L('أدوات القرآن','Qur’an tools'); G[1][1]=L('أدوات الصلاة','Prayer tools'); G[2][1]=L('أدوات الذكر','Dhikr tools'); G[3][1]=L('تعلّم','Learn');
   const simple=S.uiMode==='simple'&&!el._all;
-  const sections=[...MG.map(g=>[g[0],g[1]]),...(simple?[]:[...G.map(g=>[g[0],g[1]]),['tools',L('أدوات أخرى','Other tools')]])];
-  const draw=q=>{ const ql=(q||'').trim().toLowerCase(); const nz=s=>String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').split(/\s+/).map(w=>w.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/,'')).join(' '); const qw=nz(ql).split(' ').filter(Boolean); const list=items.filter(x=>!qw.length||qw.every(w=>nz(x[2]+' '+x[0]).includes(w)));
-    $('[data-ml]',el).innerHTML=list.length?sections.map(([k,t])=>{ const xs=list.filter(x=>grp(x[0])===k); return xs.length?`<div class="eyebrow" style="margin:16px 4px 8px">${t}</div><div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr))">${xs.map(([r,i,n])=>`<button class="tile" data-goto="${r}">${ic(i,26)}<span>${esc(n)}</span></button>`).join('')}</div>`:''; }).join(''):`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; };
+  const SIMPLE_ORDER=['quran','printed','prayers','adhkar','library','qibla','tasbih','athar','khatmah','review','mistakes','audio','plan','timetable','reminders','hcal','ramadan','tracker','salah','salahdua','names','rabbana','dualist','heartdua','calm','tajweed','roots','seerah','stories','kids','qaida','zakat','gsadaqa','journal','settings','account'];
+  const sections=simple?[['core',L('الأساسيات','Essentials')]]:[...G.map(g=>[g[0],g[1]]),...MG.filter(g=>g[0]!=='m_prog').map(g=>[g[0],g[1]]),['m_prog',MG[0][1]],['tools',L('أدوات أخرى','Other tools')]];
+  const draw=q=>{ const ql=(q||'').trim().toLowerCase(); const nz=s=>String(s).toLowerCase().replace(/[\u2018\u2019\u02bc\u2032`]/g,"'").replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').split(/\s+/).map(w=>w.replace(/^(وال|بال|فال|كال|لل|ال)(?=..)/,'')).join(' '); const qw=nz(ql).split(' ').filter(Boolean); const list=items.filter(x=>!qw.length||qw.every(w=>nz(x[2]+' '+x[0]).includes(w)));
+    const tile=([r,i,n])=>`<button class="tile" data-goto="${r}">${ic(i,26)}<span>${esc(n)}</span></button>`;
+    if(simple&&!qw.length){ const byR=new Map(list.map(x=>[x[0],x])); const core=SIMPLE_ORDER.map(r=>byR.get(r)).filter(Boolean); $('[data-ml]',el).innerHTML=core.length?`<div class="eyebrow" style="margin:16px 4px 8px">${L('الأساسيات','Essentials')}</div><div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr))">${core.map(tile).join('')}</div>`:''; return; }
+    if(qw.length){ $('[data-ml]',el).innerHTML=list.length?`<div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px">${list.map(tile).join('')}</div>`:`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; return; }
+    $('[data-ml]',el).innerHTML=list.length?sections.map(([k,t])=>{ const xs=list.filter(x=>grp(x[0])===k); return xs.length?`<div class="eyebrow" style="margin:16px 4px 8px">${t}</div><div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr))">${xs.map(tile).join('')}</div>`:''; }).join(''):`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; };
   el.innerHTML=`<div class="scr">${title(T('more'),'','',false)}<input class="field" type="search" data-ms placeholder="${L('ابحث في الأدوات…','Search tools…')}" aria-label="${L('ابحث في الأدوات','Search tools')}" style="margin-bottom:4px"><div data-ml></div></div>`;
   $('[data-ms]',el).oninput=e=>{ if(e.target.value&&simple){ el._all=1; } draw(e.target.value); }; draw('');
   if(simple){ const b=document.createElement('button'); b.className='btn s2'; b.style.cssText='width:100%;margin-top:12px'; b.textContent=L('عرض كل الأدوات','Show all tools'); b.onclick=()=>{ el._all=1; SCREENS.more(el); }; $('[data-ml]',el).after(b); } };
 SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===k);
   el.innerHTML=`<div class="scr">${title(T('gallery'),L('اختر صورة للرئيسية والخلفية','Choose the image for Today and backgrounds'))}
     <label class="card between" style="min-height:56px"><span>${T('artbg')}</span><input type="checkbox" data-bgon ${S.artBg?'checked':''} style="width:22px;height:22px;accent-color:var(--accent)"></label>
-    ${S.artBg?`<div class="card"><div class="between"><span>${T('dimm')}</span><b>${Math.round(S.dim*100)}%</b></div><input type="range" min="0" max="0.9" step="0.05" value="${S.dim}" data-dim style="width:100%;accent-color:var(--accent)"></div>`:''}
+    ${S.artBg?`<div class="card"><div class="between"><span>${T('dimm')}</span><b>${Math.round(S.dim*100)}%</b></div><input type="range" min="0" max="0.9" step="0.05" value="${S.dim}" data-dim aria-label="${esc(T('dimm'))}" style="width:100%;accent-color:var(--accent)"></div>`:''}
     ${['dusk','study','night'].map(k=>`<div class="eyebrow" style="margin:14px 4px 8px">${T(k)}</div><div class="art-grid">${sec(k).map(a=>`<button class="art-tile ${S.art===a.id?'on':''}" data-a="${a.id}" aria-pressed="${S.art===a.id}"><img src="${a.src}" alt="${esc(artName(a.name))}" loading="lazy" style="object-position:${a.pos||'50% 60%'}"><span class="cap">${esc(artName(a.name))}</span>${artLocked(a.id)?`<span class="lockb">${ic('lock',12)} ${artPrice(a.id)}</span>`:''}${S.art===a.id?`<span class="tick">${ic('check',16,2.4)}</span>`:''}</button>`).join('')}</div>`).join('')}
     <div class="eyebrow" style="margin:14px 4px 8px">${T('svg')}</div><button class="art-tile ${S.art==='svg'?'on':''}" data-a="svg" style="width:50%">${skylineSVG(th())}<span class="cap">${T('svg')}</span></button>
     <p class="note" style="margin-top:12px">${L('صور المستخدم من مجلده الخاص.','Images from your Islamic Mosques design folder, plus the four design-bundle paintings.')}</p></div>`;
@@ -2285,7 +2677,7 @@ SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===
 SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; const chipsSet=(key,opts)=>`<div class="chips" style="flex-wrap:wrap">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="chip ${(S[key]??(key==='scene'?'art':undefined))===v?'on':''}">${l}</button>`).join('')}</div>`; const segs=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${key}" data-v="${v}" class="${(key==='arDigits'?!!S[key]:S[key])===v?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(route,icon,label,sub)=>`<button class="set-row" data-goto="${route}"><span style="color:var(--accent)">${ic(icon,20)}</span><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
   const tog=(attr,on,label,sub)=>`<label class="set-row" style="cursor:pointer"><span class="grow"><b>${label}</b>${sub?`<span class="note">${sub}</span>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--accent)"></label>`;
-  const APP_VER=window.ATHAR_VER='2.94.0';
+  const APP_VER=window.ATHAR_VER='2.95.0';
   const SEC=[['look',L('المظهر','Appearance'),'image'],['read',L('القرآن والصلاة','Qur’an & prayer'),'book'],['rem',L('التذكيرات','Reminders'),'bell'],['lang',T('lang'),'type'],['data',L('البيانات والخصوصية','Data & privacy'),'lock'],['about',T('about'),'sparkle']];
   let h='';
   if(sec==='look'){ requestAnimationFrame(fontPreview); } if(sec==='look') h=uiModeCard()+fontsCard()+liveSkyCard()+`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('preset')}</div><div class="grid2">${['fiveskies','noor_emerald','noor_mushaf','noor_midnight'].filter(k=>PRESETS[k]).map(k=>`<button class="card tap ${S.preset===k?'on':''}" data-pre="${k}" style="text-align:start;padding:12px;${S.preset===k?'outline:2px solid var(--accent)':''}"><b>${esc(pLabel(PRESETS[k].label))}</b><span class="note" style="display:block">${{fiveskies:L('السماء الحية فوق المسجد (الافتراضي)','Living sky over the mosque (default)'),noor_emerald:L('هادئ كلاسيكي','Calm, classic'),noor_mushaf:L('ورق المصحف للقراءة','Mushaf paper for reading'),noor_midnight:L('لليل والقيام','For night and qiyam')}[k]}</span></button>`).join('')}</div>
@@ -2295,14 +2687,14 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
     <div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('layout')}</div>${chipsSet('home',[['living',L('السماء الحية','Living sky')],['hero',T('hy_hero')],['skies',T('hy_skies')],['dashboard',T('hy_dash')],['timeline',L('الخط الزمني','Timeline')],['grid',L('شبكة','Grid')],['bento',L('بينتو','Bento')],['dial',L('القرص','Dial')],['editorial',L('صحيفة','Editorial')],['stories',L('قصص','Stories')],['orb',L('الكرة','Orb')],['cover',L('الغلاف','Cover')]])}
       <div class="eyebrow" style="margin:14px 0 8px">${L('مشهد اليوم','Today scene')}</div>${chipsSet('scene',[['art',L('المسجد المختار يتبع الوقت','Your mosque, living with the time')],['live',L('مشهد مرسوم','Drawn scene')],['still',L('صورة ثابتة','Still picture')]])}<p class="note" style="margin-top:4px">${L('تتغير السماء والضوء مع موقع الشمس في مدينتك، وتظهر الطيور نهارًا والنجوم ليلًا، ويمشي الناس إلى المسجد قبل كل صلاة بعشر دقائق.','The sky and light follow the sun at your location, birds fly by day and stars come out at night, and people walk to the mosque from ten minutes before each prayer.')}</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px;margin-top:10px">${tog('data-tfull',S.todayFull!==false,L('المسجد بملء الشاشة في اليوم','Full-screen mosque on Today'),L('المواقيت والأزرار فوق المسجد، والمزيد بالتمرير','Times and buttons sit on the mosque; scroll for more'))}${tog('data-navauto',S.navAuto!==false,L('إخفاء الشريط السفلي تلقائيًا','Auto-hide the bottom bar'),L('يختفي عند التمرير للأسفل ويعود عند التمرير للأعلى أو بلمس المقبض','Hides as you scroll down; returns when you scroll up or tap the handle'))}${tog('data-amb',!!S.ambient,L('أصوات الطبيعة','Ambient sounds'),L('طيور في النهار وصراصير في الليل ونسيم خفيف، تُولَّد على الجهاز','Birds by day, crickets at night, a soft breeze, made on the device'))}
-       ${S.ambient?`<div class="set-row"><span class="grow"><b>${L('مستوى الصوت','Volume')}</b></span><input type="range" min="5" max="100" step="5" value="${S.ambVol??40}" data-ambv style="width:140px;accent-color:var(--accent)"></div>`:''}
+       ${S.ambient?`<div class="set-row"><span class="grow"><b>${L('مستوى الصوت','Volume')}</b></span><input type="range" min="5" max="100" step="5" value="${S.ambVol??40}" data-ambv aria-label="${L('مستوى الصوت','Volume')}" style="width:140px;accent-color:var(--accent)"></div>`:''}
        <div style="padding:10px 4px"><b>${L('مؤثرات المشهد','Scene effects')}</b><p class="note" style="margin:2px 0 8px">${L('اختر ما يظهر فوق المسجد','Choose what appears over the mosque')}</p>${fxPanel('s')}</div>
        ${S.ambient?`<div style="padding:4px 4px 10px"><b>${L('الأصوات','Sounds')}</b><div style="margin-top:8px">${sndPanel('s')}</div></div>`:''}
        <div class="set-row" style="flex-wrap:wrap"><span class="grow"><b>${L('الحركة','Animation')}</b><span class="note">${L('الطيور والمشاة والنجوم','Birds, walkers and stars')}</span></span>${segs('motion',[['on',L('تعمل','On')],['auto',L('حسب الجهاز','Follow device')],['off',L('متوقفة','Off')]])}</div></div>
       <div class="eyebrow" style="margin:14px 0 8px">${L('أساس كل الأنماط','The base of every style')}</div><div class="set-row" style="flex-wrap:wrap"><span class="grow"><b>${L('صورة المسجد هي الأساس','Mosque picture as the main part')}</b><span class="note">${L('افتراضي: المسجد واضح في الثلثين العلويين لكل صفحة ومع كل نمط. اختر «حسب النمط» لاستعمال تصميم النمط نفسه.','Default: the mosque stays clear in the top two thirds of every page, with every style. Choose “Style’s own” to use each style’s design instead.')}</span></span>${segs('masjidMain',[['on',L('المسجد (افتراضي)','Mosque (default)')],['off',L('حسب النمط','Style’s own')]])}</div><div class="eyebrow" style="margin:14px 0 8px">${L('المسجد في كل صفحة','Mosque on each page')}</div><button class="card tap row" data-goto="mosques" style="width:100%;text-align:start;margin:0 0 6px"><span class="grow"><b>${L('اختر المسجد والصفحات','Choose mosques and pages')}</b><span class="note" style="display:block">${SCENE_PAGES.filter(([r])=>pageArt(r)).map(([r,k])=>T(k)+': '+esc(String((artOf(pageArt(r))||{}).name||'').split(' · ')[0])).join(' · ')||L('لا شيء بعد','None yet')}</span></span><span class="flip">${ic('chev',18)}</span></button>
       <p class="note" style="margin-top:4px">${L('صفحات المصحف تبقى بلا خلفية لتسهيل القراءة.','Mushaf pages stay plain so they are easy to read.')}</p>
       <div class="eyebrow" style="margin:14px 0 8px">${L('البطاقات فوق المسجد','Cards over the mosque')}</div>${segs('cardStyle',[['solid',L('مصمتة','Solid')],['glass',L('زجاجية','Glass')],['clear',L('شفافة','Clear')]])}
-      ${(S.cardStyle||'glass')!=='solid'?`<div class="set-row"><span class="grow"><b>${L('العتامة','Opacity')}</b></span><input type="range" min="10" max="100" step="5" value="${S.cardOp??((S.cardStyle||'glass')==='clear'?38:70)}" data-cop style="width:150px;accent-color:var(--accent)"></div><div class="set-row"><span class="grow"><b>${L('التمويه','Blur')}</b></span><input type="range" min="0" max="30" step="2" value="${S.cardBlur??14}" data-cblur style="width:150px;accent-color:var(--accent)"></div>`:''}
+      ${(S.cardStyle||'glass')!=='solid'?`<div class="set-row"><span class="grow"><b>${L('العتامة','Opacity')}</b></span><input type="range" min="10" max="100" step="5" value="${S.cardOp??((S.cardStyle||'glass')==='clear'?38:70)}" data-cop aria-label="${L('العتامة','Opacity')}" style="width:150px;accent-color:var(--accent)"></div><div class="set-row"><span class="grow"><b>${L('التمويه','Blur')}</b></span><input type="range" min="0" max="30" step="2" value="${S.cardBlur??14}" data-cblur aria-label="${L('التمويه','Blur')}" style="width:150px;accent-color:var(--accent)"></div>`:''}
       <div class="eyebrow" style="margin:14px 0 8px">${T('nav')}</div>${chipsSet('nav',[['drawer',T('nv_drawer')],['skies',T('nv_dock')],['floating',T('nv_pill')],['classic',T('nv_classic')]])}
       <div class="eyebrow" style="margin:14px 0 8px">${T('tabset')}</div>${segs('tabs',[['athar','Athar'],['skies','Five Skies'],['sky5',L('الملاذ','Sanctuary')],['tayiba','Tayiba']])}<p class="note" style="margin-top:6px">${L('«الملاذ»: اليوم · الصلاة · القبلة · القرآن · البطاقات','Sanctuary: Today · Prayers · Qibla · Quran · Cards')}</p>${''}</div>`;
   else if(sec==='read') h=`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('pagecol')} · ${T('frame')}</div><div class="chips">${['auto',...Object.keys(PAGE_COLORS)].map(k=>`<button class="chip ${S.pageColor===k?'on':''}" data-set="pageColor" data-v="${k}">${k==='auto'?'Auto':PAGE_COLORS[k].name}</button>`).join('')}</div>${segs('frame',[['ornate','Ornate'],['classic','Classic'],['minimal','Minimal']])}</div>
@@ -2315,7 +2707,7 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
   else if(sec==='lang') h=`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('lang')}</div>${segs('lang',[['en','English'],['ar','العربية'],['ur','اردو (beta)'],['id','Indonesia (beta)']])}<div class="eyebrow" style="margin:14px 0 8px">${L('الأرقام','Numbers')}</div>${segs('arDigits',[[false,L('إنجليزية 123 (افتراضي)','English 123 (default)')],[true,L('عربية <span data-keepdig>١٢٣</span>','Arabic <span data-keepdig>١٢٣</span>')]])}<p class="note" style="margin-top:10px">${L('الترجمات الأردية والإندونيسية مسودات بانتظار مراجعة متحدثين أصليين.','Urdu and Indonesian translations are drafts pending native-speaker review.')}</p></div>`;
   else if(sec==='data') h=`<div class="card" style="padding-top:4px;padding-bottom:4px">${row('account','users',L('الحساب والنسخ الاحتياطي','Account and backup'))}${window.atharDesktop&&window.atharDesktop.packs?row('packs','download',L('تنزيل المحتوى (مصاحف ومكتبة)','Downloadable content (mushafs & library)')):''}${row('privacy','lock',TV('pv_title'))}${row('reports','bell',TV('tb_list'),(S.reports||[]).length?FX('tb_list_s',{n:num(S.reports.length)}):'')}${row('legacy','heart',TV('lg_t'))}${row('kids','users',TV('kd_t'),S.kd&&S.kd.h?TV('kd_go'):'')}</div>
     <div class="card"><div class="eyebrow" style="margin-bottom:6px">${T('im_title')}</div><p class="note" style="margin-bottom:10px">${T('im_how')}</p><label class="btn s2 w" style="cursor:pointer">${ic('download',18)} ${T('im_pick')}<input type="file" accept="application/json,.json" data-imp hidden></label></div>`;
-  else h=`<div class="card"><b style="font-size:17px">${L('الإصدار','Version')} ${(window.atharDesktop&&window.atharDesktop.version)||APP_VER}</b><p class="note">ATHAR v2 · ${L('نسخة جديدة كليًا بدون مشاهد ثلاثية الأبعاد','fresh rebuild, no 3D')}.<br>Qur'an text: Tanzil (CC BY 3.0) · English: Saheeh International · Mushaf pages: Madinah Mushaf SVG · Prayer times: adhan.js · Audio: EveryAyah · Tafsir: spa5k/tafsir_api · Hadith: fawazahmed0/hadith-api · Adhkar: Hisn al-Muslim.<br>${T('draft')}</p></div>`;
+  else h=`<div class="card"><b style="font-size:17px">${L('الإصدار','Version')} ${(window.atharDesktop&&window.atharDesktop.version)||APP_VER}</b><p class="note">ATHAR · ${L('نسخة جديدة كليًا بدون مشاهد ثلاثية الأبعاد','fresh rebuild, no 3D')}.<br>Qur'an text: Tanzil (CC BY 3.0) · English: Saheeh International · Mushaf pages: Madinah Mushaf SVG · Prayer times: adhan.js · Audio: EveryAyah · Tafsir: spa5k/tafsir_api · Hadith: fawazahmed0/hadith-api · Adhkar: Hisn al-Muslim.<br>${T('draft')}</p></div>`;
   el.innerHTML=`<div class="scr">${title(T('settings'))}<div class="set-tabs" role="tablist">${SEC.map(([k,l,i])=>`<button class="chip ${sec===k?'on':''}" role="tab" aria-selected="${sec===k}" data-sec="${k}">${ic(i,15)} ${l}</button>`).join('')}</div>${h}</div>`;
   { const scr=el.querySelector('.scr'), tabs=scr.querySelector('.set-tabs');
     const sb=document.createElement('input'); sb.className='field'; sb.type='search'; sb.placeholder=L('ابحث في الإعدادات…','Search settings…'); sb.setAttribute('aria-label',L('ابحث في الإعدادات','Search settings')); sb.style.margin='0 0 10px'; tabs.after(sb);
@@ -2333,7 +2725,7 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
   const av=$('[data-ambv]',el); av&&(av.oninput=()=>{ S.ambVol=+av.value; save(); if(AMB.master) AMB.master.gain.value=S.ambVol/100*.6; });
   const me=$('[data-meth]',el); me&&(me.onchange=e=>{ S.method=e.target.value; save(); try{ scheduleAlerts(); }catch(x){} toast(T('saved')); render(); });
   $$('[data-pa]',el).forEach(x=>x.onchange=()=>{ const v=Math.max(10,Math.min(22,+x.value||18)); S.pa=S.pa||{}; S.pa[x.dataset.pa]=v; save(); try{ scheduleAlerts(); }catch(e){} toast(T('saved')); });
-  const im=$('[data-imp]',el); im&&(im.onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ const r=importV61(JSON.parse(t)); toast(T('im_done',{i:num(r.ist),b:num(r.bm+r.pg),h:num(r.hz)})); render(); }).catch(err=>toast(String(err.message||err))); });
+  const im=$('[data-imp]',el); im&&(im.onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>IMPORT_MAX_BYTES) return toast(S.lang==='ar'?'الملف كبير جدًا (الحد الأقصى 10 ميجابايت)':'File too large (max 10 MB)'); f.text().then(t=>{ let j; try{ j=JSON.parse(t); }catch(_){ throw new Error(T('im_bad')); } const r=importV61(j); toast(T('im_done',{i:num(r.ist),b:num(r.bm+r.pg),h:num(r.hz)})); render(); }).catch(err=>toast(String(err.message||err))); });
   const ny=$('[data-niy]',el); ny&&(ny.onchange=e=>{ S.niyAsk=e.target.checked; save(); });
   const nd=$('[data-nd]',el); nd&&(nd.onchange=e=>{ S.nudges=e.target.checked; save(); });
   el.onclick=e=>{ const fb=e.target.closest('[data-sfx]'),sb=e.target.closest('[data-ssnd]'); if(fb||sb){ fb?fxToggle(fb.dataset.sfx):sndToggle(sb.dataset.ssnd); hapt(8); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; return; } const so=e.target.closest('[data-son]'); if(so){ let on=[...(S.sceneOn||['today'])]; const r=so.dataset.son; if(r==='all') on=on.includes('all')?['today']:['all']; else { on=on.filter(x=>x!=='all'); on=on.includes(r)?on.filter(x=>x!==r):[...on,r]; } S.sceneOn=on; save(); const y=$('#app').scrollTop; render(); $('#app').scrollTop=y; return; } const sc=e.target.closest('[data-sec]'); if(sc){ el._sec=sc.dataset.sec; render(); $('#app').scrollTop=0; return; }
@@ -2349,10 +2741,10 @@ SCREENS.zakat=el=>{ const f=['cash','gold','inv','debt']; S.zk=S.zk||{};
    ${(S.zk.basis||'gold')==='manual'?fld('nisab',T('zk_nisab')):fld('ppg',(S.zk.basis==='silver'?L('سعر غرام الفضة اليوم','Today’s silver price per gram'):L('سعر غرام الذهب عيار ٢٤ اليوم','Today’s 24k gold price per gram')),L('بالعملة نفسها التي أدخلت بها أموالك. تجده لدى محل ذهب أو مصرف.','In the same currency as your amounts. A jeweller or bank can tell you today’s price.'))}
    <div class="between" style="margin:2px 0 8px"><span class="mut">${L('النصاب المحسوب','Nisab used')}</span><b data-nis>—</b></div>
    <div class="between" style="margin-top:8px"><b>${T('zk_due')}</b><span class="disp" style="font-size:28px;color:var(--accent)" data-out>—</span></div></div><p class="note">${T('zk_note')}</p></div>`;
-  const calc=()=>{ const v=k=>parseFloat(String(S.zk[k]||'0').replace(/,/g,''))||0; const net=v('cash')+v('gold')+v('inv')-v('debt'); const b=S.zk.basis||'gold';
+  const calc=()=>{ const norm=s=>String(s||'0').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/,/g,''); const v=k=>{ const n=parseFloat(norm(S.zk[k])); return Number.isFinite(n)&&n>0?n:0; }; const net=Math.max(0,v('cash')+v('gold')+v('inv')-v('debt')); const b=S.zk.basis||'gold';
     const nis=b==='manual'?v('nisab'):v('ppg')*(b==='silver'?595:85); const f2=x=>x.toLocaleString(LOC(),{maximumFractionDigits:2});
     $('[data-nis]',el).textContent=nis?f2(nis):L('أدخل السعر أعلاه','Enter the price above'); const o=$('[data-out]',el);
-    o.textContent=!nis?'—':net>=nis?f2(net*0.025):T('zk_below'); };
+    o.textContent=!nis?L('أدخل سعر اليوم أعلاه','Enter today’s price above'):net>=nis?f2(net*0.025):T('zk_below'); };
   el.oninput=e=>{ const i=e.target.closest('[data-z]'); if(i){ S.zk[i.dataset.z]=i.value; save(); calc(); } };
   el.onclick=e=>{ const b=e.target.closest('[data-zb]'); if(b){ S.zk.basis=b.dataset.zb; save(); render(); } }; calc(); };
 
@@ -2363,11 +2755,14 @@ SCREENS.zakat=el=>{ const f=['cash','gold','inv','debt']; S.zk=S.zk||{};
   const ap=applyTheme; applyTheme=function(){ ap(); sb(); }; })();
 /* ───────── boot ───────── */
 trLoad().then(()=>{ if(cur.r==='today') render(); });
+const syncHash=()=>{ try{ const t=parseHash(location.hash); if(!t) return false; if(t.r==='__qver'){ $('#layer').innerHTML=''; openDeepQVer(t.p); $('#app').scrollTop=0; return true; } if(SCREENS[t.r]&&(cur.r!==t.r||JSON.stringify(cur.p)!==JSON.stringify(t.p))){ $('#layer').innerHTML=''; cur=t; render(); if(!(t.r==='reader'&&t.p&&t.p.v)) $('#app').scrollTop=0; return true; } return false; }catch(e){ return false; } };
+window.addEventListener('hashchange',syncHash);
 if(!localStorage.getItem(KEY)) setPreset('fiveskies');
 if(!S.v204){ S.v204=true; S.frame='minimal'; save(); }
 if(!S.v278){ S.v278=true; if(!S.presetPicked) setPreset('fiveskies'); save(); }
-if(!S.v203){ S.v203=true; if(S.nav==='drawer'||S.preset==='golden') setPreset('noor_emerald'); save(); cur={r:'today',p:{}}; }
-queueMicrotask(()=>render()); /* after the whole module (incl. live sky and packs) is defined */
+if(!S.v203){ S.v203=true; if(S.nav==='drawer'||S.preset==='golden') setPreset('noor_emerald'); save(); }
+queueMicrotask(()=>{ if(!syncHash()) render(); }); /* after the whole module (incl. live sky and packs) is defined */
+if(!S.locSet&&navigator.geolocation){ try{ navigator.geolocation.getCurrentPosition(p=>{ const c=nearCity(p.coords.latitude,p.coords.longitude); S.loc={lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),city:c}; S.locSet=true; save(); try{ wxFetch&&wxFetch(true); }catch(e){} if(cur.r==='today') render(); },()=>{},{timeout:8000}); }catch(e){} }
 if(!S.seenWelcome){ S.seenWelcome=true; save(); setTimeout(()=>{ const w=sheet(T('welcome'),`<p class="mut" style="line-height:1.6;margin-bottom:14px">${T('welcome_b')}</p><button class="btn w" data-qs>${T('qs_title')}</button><button class="btn s2 w" data-x style="margin-top:8px">${T('qs_skip')}</button>`); w.addEventListener('click',e=>{ if(e.target.closest('[data-qs]')){ w.close(); quickSetup(); } }); },400); }
 
 /* ═════════ ATHAR GOLDEN — merged from the Ather-Golden repo (github.com/mamerm77/Ather-Golden).
@@ -2455,7 +2850,7 @@ function gqReaderOld(el,p){ const G=GQ(), c=G.copies[G.cur], W=c.riw==='W'; let 
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); g=null; top.style.transform=''; });
   const tick=()=>{ const k=$('[data-clk]',el); if(!k||!k.isConnected) return clearInterval(st._ck); k.textContent=new Date().toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'}); }; st._ck=setInterval(tick,15e3); tick();
   el.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-    if('bm' in b.dataset){ const i=c.bm.indexOf(pg); i<0?c.bm.unshift(pg):c.bm.splice(i,1); save(); paint(); toast(i<0?L(`أُضيفت علامة في صفحة ${num(pg)}`,`Bookmark added on page ${pg}`):L('أُزيلت العلامة','Bookmark removed')); }
+    if('bm' in b.dataset){ const on=!c.bm.includes(pg); on?ubmAdd({ed:'golden',cid:c.id||'c1',cname:c.name||'',p:pg}):ubmRemove({ed:'golden',cid:c.id||'c1',p:pg}); paint(); toast(on?L(`أُضيفت علامة في صفحة ${num(pg)}`,`Bookmark added on page ${pg}`):L('أُزيلت العلامة','Bookmark removed')); }
     if('ix' in b.dataset) gqIndex(c,n=>show(n));
     if('sn' in b.dataset) gqIndex(c,n=>show(n),'s');
     if('aa' in b.dataset) gqLook(()=>render()); }; }
@@ -2628,7 +3023,7 @@ SCREENS.greet=(el,p)=>{ const O0=[['fitr',L('عيد الفطر','Eid al-Fitr'),'
    Data comes from that repo (golden-data.js), loaded only when one of these screens opens. ═════════ */
 const GD=()=>window.GOLDEN?Promise.resolve(window.GOLDEN):loadScript('golden-data.js').then(()=>window.GOLDEN);
 const gdWait=(el,fn)=>{ if(window.GOLDEN) return fn(window.GOLDEN); el.innerHTML=`<div class="scr"><p class="note">${T('loading')}</p></div>`; GD().then(()=>{ if(el.isConnected) render(); }).catch(()=>{ el.innerHTML=`<div class="scr">${title('ATHAR Golden')}<div class="card note">${T('err')}</div></div>`; }); };
-const gRow=(r,i,t,s,p)=>`<button class="set-row card" data-goto="${r}" ${p?`data-p='${JSON.stringify(p)}'`:''} style="margin-bottom:8px"><span style="color:var(--accent)">${ic(i,22)}</span><span class="grow"><b>${t}</b>${s?`<span class="note">${s}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
+const gRow=(r,i,t,s,p)=>`<button class="set-row card" data-goto="${r}" ${p?`data-p='${esc(JSON.stringify(p))}'`:''} style="margin-bottom:8px"><span style="color:var(--accent)">${ic(i,22)}</span><span class="grow"><b>${t}</b>${s?`<span class="note">${s}</span>`:''}</span><span class="flip">${ic('chev',18)}</span></button>`;
 const gFetch=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
 const gMetrics=()=>({pages:Object.keys(S.done||{}).length,athkar:(S.adTotal||0)+((S.ad&&S.ad.doneN)||0),misbaha:Object.values(S.dtally||{}).reduce((a,x)=>a+(x.total||0),0)+((S.ist&&S.ist.total)||0),
   prayers:Object.values(S.trk||{}).reduce((a,d)=>a+(d&&typeof d==='object'?Object.values(d).filter(v=>v===1||v==='on'||v===true).length:0),0),fasts:Object.keys(S.fastLog||{}).length,bookmarks:(S.bm||[]).length+(S.pbm||[]).length+(((S.gq||{}).copies||[]).reduce((a,c)=>a+(c.bm||[]).length,0)),
@@ -2669,7 +3064,7 @@ SCREENS.gcat=(el,p)=>gdWait(el,X=>{ const c=X.golden.BOOK_CATEGORIES.find(x=>x.i
   el.innerHTML=`<div class="scr">${title(esc(gCatName(c)),L(`${num(B.length)} كتابًا`,`${B.length} books`))}${B.map(b=>{ const d=X.real.bookData(b.id)||{}; return `<button class="card set-row" data-bk="${b.id}" style="margin-bottom:8px;text-align:start"><span class="grow"><b>${esc(b.title)}</b><span class="note">${esc(b.author)} · ${esc(b.era||'')} · ${esc(b.language||'')}</span><span class="tag" style="margin-top:4px;display:inline-block;${d.status==='licence-pending'?'background:#d98a1f22;color:#b06a10':''}">${esc(X.real.STATUS_LABEL[d.status]||d.status||'')}</span></span><span class="flip">${ic('chev',18)}</span></button>`; }).join('')}</div>`;
   el.onclick=e=>{ const b=e.target.closest('[data-bk]'); if(b) go('gbook',{id:b.dataset.bk}); }; });
 const GROUTE={Reader:'quran',TafsirPicker:'quran',Hadith:'library',Athkar:'dhikr',Foundations:'seerah',Search:'search'};
-SCREENS.gbook=(el,p)=>gdWait(el,X=>{ const b=X.lib.LIBRARY_BOOKS.find(x=>x.id===p.id); if(!b){ el.innerHTML=`<div class="scr">${title('—')}</div>`; return; } const d=X.real.bookData(b.id)||{}, A=X.booksApi, P=X.parsers;
+SCREENS.gbook=(el,p={})=>gdWait(el,X=>{ const b=X.lib.LIBRARY_BOOKS.find(x=>x.id===(p&&p.id)); if(!b){ el.innerHTML=`<div class="scr">${title(L('الكتب','Books'))}<div class="card"><p class="note">${L('اختر كتابًا من المكتبة لعرض تفاصيله.','Choose a book from the Library to view its details.')}</p></div></div>`; return; } const d=X.real.bookData(b.id)||{}, A=X.booksApi, P=X.parsers;
   const surahSel=`<select class="field" data-su>${D.map((x,i)=>`<option value="${i+1}" ${(p.s|0)===i+1?'selected':''}>${num(i+1)}. ${esc(x[1])}</option>`).join('')}</select>`;
   el.innerHTML=`<div class="scr">${title(esc(b.title),esc(b.author))}<div class="card"><p style="margin:0 0 8px;line-height:1.6">${esc(b.about||'')}</p>${(b.contents||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px">${b.contents.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
     <p class="note" style="margin-top:10px">${esc(d.sourceName||'')} · ${esc(d.coverage||'')}</p><p class="note">${esc(d.licence||'')}</p></div>
@@ -2910,13 +3305,13 @@ function gqReader(el,p){ const G=GQ(), c=G.copies[G.cur]; c.bm=c.bm||[]; c.notes
   const MAXP=pr.pages||604; let pg=Math.max(1,Math.min(MAXP,p.page||c.page||1)), browse=!!p.browse, zoom=1;
   el.innerHTML=`${gqStyle}<div class="gq" data-root style="position:fixed;inset:0;overflow:hidden;z-index:5">
    <div data-stage style="position:absolute;inset:0;touch-action:none;overflow:hidden"></div><div data-rf class="gqrf" style="display:none"></div>
-   <div data-rt style="position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:3;transition:opacity .3s">
-    <button class="gpill" data-sn style="font-family:Amiri,serif;font-size:16px"><span class="flip">${ic('back',14)}</span> <span data-snn></span></button><button class="gico" data-ix>${ic('grid',18)}</button><button class="gico" data-kh aria-label="${L('الختمة','Khatmah')}">${ic('book',18)}</button><span class="grow"></span><button class="gpill" data-bm><span data-bmi>${ic('bookmark',16)}</span> <span data-jz></span></button></div>
+   <div data-rt style="position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;row-gap:4px;align-items:center;z-index:3;transition:opacity .3s">
+    <button class="gpill" data-sn aria-label="${esc(L('السورة والفهرس','Surah and index'))}" style="font-family:Amiri,serif;font-size:15px;white-space:nowrap;flex:0 0 auto"><span class="flip">${ic('back',14)}</span> <span data-snn></span></button><button class="gico" data-ix aria-label="${esc(L('الفهرس','Index'))}" style="width:36px;height:36px;flex:0 0 auto">${ic('grid',17)}</button><button class="gico" data-kh aria-label="${L('الختمة','Khatmah')}" style="width:36px;height:36px;flex:0 0 auto">${ic('book',17)}</button><span class="grow"></span><button class="gpill" data-bm aria-label="${esc(T('bm'))}" style="white-space:nowrap;flex:0 0 auto"><span data-bmi>${ic('bookmark',15)}</span> <span data-jz></span></button><span class="gpill" style="font-size:11px;min-height:24px;padding:0 10px;opacity:.92;order:10;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" data-edname>${esc(L(pr.ar,pr.en))}</span></div>
    <div data-bt style="position:absolute;top:0;left:0;right:0;z-index:4;display:none;background:${GQC.bg}ee;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px">
-    <div style="display:flex;gap:8px;align-items:center"><button class="gico" data-x><span class="flip">${ic('back',18)}</span></button><button class="gico" data-se>${ic('search',18)}</button><button class="gico" data-set>${ic('settings',18)}</button><b class="grow" style="text-align:center">${L('وضع التصفح','Browse mode')}</b><button class="gico" data-vm>${ic('menu',18)}</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="gico" data-x aria-label="${esc(T('back'))}"><span class="flip">${ic('back',18)}</span></button><button class="gico" data-se aria-label="${esc(L('بحث','Search'))}">${ic('search',18)}</button><button class="gico" data-set aria-label="${esc(T('display'))}">${ic('settings',18)}</button><b class="grow" style="text-align:center">${L('وضع التصفح','Browse mode')}</b><button class="gico" data-vm aria-label="${esc(L('طريقة العرض','View'))}">${ic('menu',18)}</button></div>
     <div style="display:flex;justify-content:space-between;margin-top:6px;background:${GQC.card};border-radius:14px;padding:5px 12px;font-size:12.5px"><span data-since></span><span data-clk></span></div></div>
    <button data-th style="position:absolute;inset-inline-end:6px;top:44%;z-index:4;display:none;border:0;background:#fff;padding:2px;border-radius:4px;box-shadow:0 2px 8px #0003;width:44px"><img data-thi alt="" style="width:100%;display:block"><span data-thn style="font-size:10px;color:${GQC.ink}"></span></button>
-   <div data-zm style="position:absolute;inset-inline-start:10px;top:40%;z-index:4;display:none;background:#fff;border-radius:16px;padding:6px 4px;text-align:center;font-size:11px;width:34px"><div data-zp>100%</div><button class="gico" data-zi style="width:26px;height:26px;margin:4px auto">+</button><input type="range" min="100" max="400" value="100" data-zr orient="vertical" style="writing-mode:vertical-lr;direction:rtl;height:90px;width:20px"><button class="gico" data-zo style="width:26px;height:26px;margin:4px auto">−</button></div>
+   <div data-zm style="position:absolute;inset-inline-start:10px;top:40%;z-index:4;display:none;background:#fff;border-radius:16px;padding:6px 4px;text-align:center;font-size:11px;width:34px"><div data-zp>100%</div><button class="gico" data-zi aria-label="${L('تكبير','Zoom in')}" style="width:26px;height:26px;margin:4px auto">+</button><input type="range" min="100" max="400" value="100" data-zr orient="vertical" aria-label="${L('زوم','Zoom')}" style="writing-mode:vertical-lr;direction:rtl;height:90px;width:20px"><button class="gico" data-zo aria-label="${L('تصغير','Zoom out')}" style="width:26px;height:26px;margin:4px auto">−</button></div>
    <div data-bb style="position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:4">
     <div data-bro style="display:none;gap:8px;align-items:center;margin-bottom:8px"><button class="gpill" data-sn2 style="font-family:Amiri,serif">▮▮ <span data-snn2></span></button><span class="grow"></span><button class="gpill" data-pgp><span data-pgn></span></button><span class="grow"></span><button class="gico" data-more>…</button><button class="gico" data-tafs style="font-family:Amiri,serif">ع</button></div>
     <div data-mp style="display:none;background:#fff;border-radius:22px;padding:6px 10px;align-items:center;gap:6px;box-shadow:0 4px 14px #0002"><button class="gico" data-mpx style="width:30px;height:30px" aria-label="${L('رفع','Expand')}">⌃</button><span class="grow" style="font-size:12.5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"><b data-rn></b><div style="font-size:11px;color:${GQC.mut}" data-rs></div></span><button class="gico" data-nx2 style="width:32px;height:32px" aria-label="${L('التالي','Next')}">${ic('next',15)}</button><button class="gico" data-play style="width:40px;height:40px;background:${GQC.brown};color:#fff" aria-label="${L('تشغيل','Play')}">${ic('play',16)}</button><button class="gico" data-pv2 style="width:32px;height:32px" aria-label="${L('السابق','Previous')}">${ic('prev',15)}</button><button class="gico" data-rep style="width:32px;height:32px" aria-label="${L('تكرار','Repeat')}">${ic('undo',15)}</button><button class="gico" data-stop style="width:32px;height:32px;color:#c0392b" aria-label="${L('إيقاف','Stop')}">■</button></div>
@@ -2934,7 +3329,7 @@ function gqReader(el,p){ const G=GQ(), c=G.copies[G.cur]; c.bm=c.bm||[]; c.notes
       if(G.mode==='vtr') meta().then(()=>$$('[data-trv]',stage).forEach(b=>{ b.innerHTML=pageVerses(+b.dataset.trv).map(([s,v])=>`<p><b>${gqAr(v)}.</b> ${esc(trT(s,v))}</p>`).join(''); })); setTimeout(()=>{ const t=$(`[data-vp="${pg}"]`,stage); t&&t.scrollIntoView(); },60);
       stage.onscroll=()=>{ const vp=$$('[data-vp]',stage).find(x=>x.getBoundingClientRect().bottom>innerHeight/2); if(vp&&+vp.dataset.vp!==pg){ pg=+vp.dataset.vp; paint(); } }; }
     fillImgs(stage); paint(); };
-  let peekT=0; const peek=ms=>{ clearTimeout(peekT); const rt=$$q('[data-rt]'), rp=$$q('[data-rpg]'); if(!rt) return; rt.style.opacity=1; rt.style.pointerEvents=''; rp.style.opacity=1; peekT=setTimeout(()=>{ rt.style.opacity=0; rt.style.pointerEvents='none'; rp.style.opacity=0; },ms||2600); };
+  let peekT=0; const peek=ms=>{ clearTimeout(peekT); const rt=$$q('[data-rt]'), rp=$$q('[data-rpg]'); if(!rt) return; rt.style.opacity=1; rt.style.pointerEvents=''; rp.style.opacity=1; if(XP) return; peekT=setTimeout(()=>{ rt.style.opacity=0; rt.style.pointerEvents='none'; rp.style.opacity=0; },ms||2600); };
   const chrome=()=>{ let tb=el.querySelector('.gtabs'); if(!tb){ const rt=el.querySelector('[data-root]'); if(!rt) return; rt.insertAdjacentHTML('beforeend',gTabBar('goldenr')); tb=el.querySelector('.gtabs'); } tb.style.display=browse?'flex':'none'; const bb=$$q('[data-bb]'); if(bb) bb.style.bottom=browse?'calc(env(safe-area-inset-bottom) + 84px)':''; $$q('[data-rt]').style.display=browse?'none':'flex'; $$q('[data-bt]').style.display=browse?'block':'none'; $$q('[data-bro]').style.display=browse?'flex':'none'; $$q('[data-mp]').style.display=browse||el._playing?'flex':'none'; $$q('[data-rpg]').style.display=browse?'none':'flex'; $$q('[data-th]').style.display=browse&&!TXT?'block':'none'; $$q('[data-zm]').style.display=browse&&G.mode==='pages'?'block':'none'; stage.style.opacity=browse?.55:1;
     const sl=sinceLast(); $$q('[data-since]').textContent=sl||''; $$q('[data-clk]').textContent=new Date().toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'}); };
   const setZoom=z=>{ zoom=Math.max(1,Math.min(4,z)); if(pr.kind==='pdf'&&zoom>=1.4&&!stage._hi){ stage._hi=pg; pdfImg(pr.pid,pg,true).then(u=>{ const im=$('[data-pi]',stage); if(im&&stage._hi===pg) im.src=u; }).catch(()=>{}); } if(zoom<1.4) stage._hi=0; const cu=$('[data-cur]',stage); if(zoom>=1.6&&G.mode==='pages'){ if(cu) cu.style.transform=''; reflow(); } else { rfOff(); if(cu){ cu.style.transition='transform .15s'; cu.style.transform=zoom>1?`scale(${zoom})`:''; } } $$q('[data-zp]').textContent=gqAr(Math.round(zoom*100))+'%'; $$q('[data-zr]').value=zoom*100; };
@@ -2969,7 +3364,7 @@ function gqReader(el,p){ const G=GQ(), c=G.copies[G.cur]; c.bm=c.bm||[]; c.notes
     rf.addEventListener('pointercancel',e=>{ rp.delete(e.pointerId); rg=null; }); }
   let playing=false, repeat=false; el._playing=false; const playPage=()=>meta().then(()=>{ const vs=pageVerses(pg); let i=0; AU=AU||new Audio(); playing=true; el._playing=true; $$q('[data-play]').innerHTML=ic('pause',16); chrome(); const nx=()=>{ if(!playing||!el.isConnected) return; if(i>=vs.length){ if(repeat) return playPage(); if(pg<MAXP){ pg++; draw(); return playPage(); } playing=false; el._playing=false; chrome(); return; } const [s,v]=vs[i++]; audioSrc(s,v).then(u=>{ AU.src=u; AU.onended=nx; AU.play().catch(()=>{ playing=false; toast(T('err')); }); }); }; nx(); });
   el.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-    if('x' in b.dataset) return back(); if('bm' in b.dataset){ const i=c.bm.indexOf(pg); i<0?c.bm.unshift(pg):c.bm.splice(i,1); save(); paint(); return toast(i<0?L(`أُضيفت علامة مرجعية في الصفحة ${gqAr(pg)}`,`Bookmark added on page ${pg}`):L('أُزيلت العلامة المرجعية','Bookmark removed')); }
+    if('x' in b.dataset) return back(); if('bm' in b.dataset){ const on=!c.bm.includes(pg); on?ubmAdd({ed:'golden',cid:c.id||'c1',cname:c.name||'',p:pg}):ubmRemove({ed:'golden',cid:c.id||'c1',p:pg}); paint(); return toast(on?L(`أُضيفت علامة مرجعية في الصفحة ${gqAr(pg)}`,`Bookmark added on page ${pg}`):L('أُزيلت العلامة المرجعية','Bookmark removed')); }
     if('ix' in b.dataset||'sn' in b.dataset||'sn2' in b.dataset) return gqIndex2(c,n=>{ pg=n; draw(); });
     if('pgp' in b.dataset||'th' in b.dataset) return gqOverview(pg,pr,TXT,n=>{ pg=n; draw(); });
     if('kh' in b.dataset) return KHs(); if('se' in b.dataset) return gqSearch(n=>{ pg=n; draw(); });
@@ -3050,22 +3445,30 @@ async function pdfImg(id,n,hi){ const key='pdf:'+id+':'+n+(hi?':hi':''); if(MPU.
     const row=y=>{ let c=0; for(let x=0;x<w;x++) if(ink(x,y)) c++; return c>w*.006; }, col=x=>{ let c=0; for(let y=0;y<h;y++) if(ink(x,y)) c++; return c>h*.006; }; let T0=0,B=h-1,L0=0,R=w-1; while(T0<B&&!row(T0)) T0++; while(B>T0&&!row(B)) B--; while(L0<R&&!col(L0)) L0++; while(R>L0&&!col(R)) R--;
     if(R-L0>w*.4&&B-T0>h*.4){ const X=Math.max(0,L0/s-4),Y=Math.max(0,T0/s-4),W2=Math.min(cv.width-X,(R-L0)/s+8),H2=Math.min(cv.height-Y,(B-T0)/s+8); out=document.createElement('canvas'); out.width=Math.round(W2); out.height=Math.round(H2); out.getContext('2d').drawImage(cv,X,Y,W2,H2,0,0,out.width,out.height); } }catch(e){}
   const u=await new Promise(r=>out.toBlob(b=>r(URL.createObjectURL(b)),'image/webp',.95)); MPU.set(key,u); if(MPU.size>14){ const k=MPU.keys().next().value; URL.revokeObjectURL(MPU.get(k)); MPU.delete(k); } return u; }
-async function pdfDownload(x,onp){ const url=pdfSrcURL(x), c=await caches.open(PDFC); let buf;
-  const CH=window.Capacitor?.Plugins?.CapacitorHttp;
-  try{ const r=await fetch(url,{mode:'cors'}); if(!r.ok) throw new Error('HTTP '+r.status); const tot=+r.headers.get('content-length')||x.bytes||0; const rd=r.body.getReader(), parts=[]; let got=0;
-    for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; onp&&onp(tot?got/tot:0); } buf=new Blob(parts); }
-  catch(e){ if(!CH) throw e; onp&&onp(-1); const r2=await CH.get({url,responseType:'blob'}); if(r2.status!==200) throw new Error('HTTP '+r2.status); buf=new Blob([Uint8Array.from(atob(r2.data),z=>z.charCodeAt(0))]); }
-  await c.put('/mushaf-pdf/'+x.id,new Response(buf,{headers:{'content-type':'application/pdf'}}));
-  const m=await pdfLib(); const doc=await m.getDocument({data:new Uint8Array(await buf.arrayBuffer())}).promise;
-  const L2=S.pdfm=S.pdfm||[]; if(!L2.find(z=>z.id===x.id)) L2.push({id:x.id,ar:x.arabic||x.title,en:x.title,pages:doc.numPages,off:0,cat:x.category,bytes:buf.size,at:Date.now()}); save(); return doc.numPages; }
+async function pdfDownload(x,onp,signal){ const url=pdfSrcURL(x), c=await caches.open(PDFC); let buf;
+  const CH=window.Capacitor?.Plugins?.CapacitorHttp; const key='pdf:'+x.id;
+  if(typeof dlSetState==='function') dlSetState(key,{status:'downloading',done:0,total:x.bytes||0,bytes:x.bytes||0,err:''});
+  try{
+    try{ const r=await fetch(url,{mode:'cors',signal}); if(!r.ok) throw new Error('HTTP '+r.status); const tot=+r.headers.get('content-length')||x.bytes||0; const rd=r.body.getReader(), parts=[]; let got=0;
+      for(;;){ if(signal&&signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; } const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; onp&&onp(tot?got/tot:0,got,tot); } buf=new Blob(parts); }
+    catch(e){ if(e&&e.name==='AbortError') throw e; if(!CH) throw e; onp&&onp(-1,0,x.bytes||0); const r2=await CH.get({url,responseType:'blob'}); if(r2.status!==200) throw new Error('HTTP '+r2.status); buf=new Blob([Uint8Array.from(atob(r2.data),z=>z.charCodeAt(0))]); }
+    if(signal&&signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; }
+    if(x.bytes&&buf.size!==x.bytes){ const err=new Error(L('عدم تطابق حجم الملف — قد يكون غير مكتمل أو تالفًا.','File size mismatch — the download may be incomplete or corrupted.')); err.name='IntegrityError'; throw err; }
+    await c.put('/mushaf-pdf/'+x.id,new Response(buf,{headers:{'content-type':'application/pdf'}}));
+    const m=await pdfLib(); const doc=await m.getDocument({data:new Uint8Array(await buf.arrayBuffer())}).promise;
+    const L2=S.pdfm=S.pdfm||[]; if(!L2.find(z=>z.id===x.id)) L2.push({id:x.id,ar:x.arabic||x.title,en:x.title,pages:doc.numPages,off:0,cat:x.category,bytes:buf.size,at:Date.now()}); save();
+    if(typeof dlSetState==='function') dlSetState(key,{status:'ready',done:doc.numPages,total:doc.numPages,bytes:buf.size,err:''});
+    return doc.numPages;
+  }catch(e){ try{ await c.delete('/mushaf-pdf/'+x.id); }catch(_){} if(typeof dlSetState==='function') dlSetState(key,{status:e&&e.name==='AbortError'?'cancelled':'failed',done:0,total:0,bytes:x.bytes||0,err:String(e&&e.message||e)}); throw e; } }
 function openPdfMushaf(id){ const G=GQ(), m=(S.pdfm||[]).find(z=>z.id===id); if(!m) return; let i=G.copies.findIndex(c=>c.print==='pdf:'+id); if(i<0){ G.copies.push({id:'c'+Date.now(),name:S.lang==='ar'?m.ar:m.en,riw:'H',print:'pdf:'+id,page:1,bm:[],notes:{}}); i=G.copies.length-1; } G.cur=i; save(); go('goldenr',{page:G.copies[i].page||1}); }
-async function pdfRemove(id){ try{ (await caches.open(PDFC)).delete('/mushaf-pdf/'+id); }catch(e){} PDFDOC.delete(id); S.pdfm=(S.pdfm||[]).filter(z=>z.id!==id); const G=GQ(); G.copies=G.copies.filter(c=>c.print!=='pdf:'+id); if(!G.copies.length) G.copies=[{id:'c1',name:L('مصحفي','My Mushaf'),riw:'H',print:'h2001',page:1,bm:[]}]; G.cur=0; save(); }
-function pdfGet(x,btn){ const dlg=document.createElement('div'); dlg.style.cssText='position:fixed;inset:0;z-index:70;background:#0006;display:grid;place-items:center';
-  dlg.innerHTML=`<div style="background:#fff;color:#3a2d18;border-radius:22px;padding:20px;width:min(84vw,320px);text-align:center"><div style="width:44px;height:44px;border-radius:50%;background:#7a4f12;color:#fff;display:grid;place-items:center;margin:0 auto 10px">${ic('download',22)}</div><b style="font-size:14px">${esc(x.arabic||x.title)}</b><div style="height:5px;background:#0001;border-radius:3px;margin:14px 0 6px;overflow:hidden"><i data-bar style="display:block;height:100%;width:0;background:#7a4f12"></i></div><div data-pc style="font-size:13px">0%</div><div style="font-size:11px;color:#8a7a5c;margin-top:4px">${L('جارٍ التحميل إلى أثر — يُحفظ على جهازك ويُفتح داخل التطبيق','Downloading into ATHAR — saved on your device and opened inside the app')}</div><button class="btn s2 sm" data-cx style="margin-top:12px">${L('إلغاء','Cancel')}</button></div>`;
-  document.body.appendChild(dlg); let cancelled=false; dlg.onclick=e=>{ if(e.target.closest('[data-cx]')){ cancelled=true; dlg.remove(); } };
-  pdfDownload(x,f=>{ if(f<0){ $('[data-pc]',dlg).textContent=L('جارٍ التحميل…','Downloading…'); return; } $('[data-bar]',dlg).style.width=Math.round(f*100)+'%'; $('[data-pc]',dlg).textContent=num(Math.round(f*100))+'%'; })
+async function pdfRemove(id){ try{ (await caches.open(PDFC)).delete('/mushaf-pdf/'+id); }catch(e){} PDFDOC.delete(id); S.pdfm=(S.pdfm||[]).filter(z=>z.id!==id); if(typeof dlSetState==='function') dlSetState('pdf:'+id,{status:'idle',done:0,total:0,bytes:0,err:''}); const G=GQ(); G.copies=G.copies.filter(c=>c.print!=='pdf:'+id); if(!G.copies.length) G.copies=[{id:'c1',name:L('مصحفي','My Mushaf'),riw:'H',print:'h2001',page:1,bm:[]}]; G.cur=0; save(); }
+async function pdfGet(x,btn){ const ok=await dlConfirm(x.arabic||x.title,x.bytes||0,true); if(!ok) return;
+  const dlg=document.createElement('div'); dlg.style.cssText='position:fixed;inset:0;z-index:70;background:#0006;display:grid;place-items:center';
+  dlg.innerHTML=`<div style="background:#fff;color:#3a2d18;border-radius:22px;padding:20px;width:min(84vw,320px);text-align:center"><div style="width:44px;height:44px;border-radius:50%;background:#7a4f12;color:#fff;display:grid;place-items:center;margin:0 auto 10px">${ic('download',22)}</div><b style="font-size:14px">${esc(x.arabic||x.title)}</b><div style="height:5px;background:#0001;border-radius:3px;margin:14px 0 6px;overflow:hidden"><i data-bar style="display:block;height:100%;width:0;background:#7a4f12"></i></div><div data-pc style="font-size:13px">0%</div><div style="font-size:11px;color:#8a7a5c;margin-top:4px">${esc(dlFmtSize(x.bytes||0))} · ${L('جارٍ التحميل إلى أثر — يُحفظ على جهازك ويُفتح داخل التطبيق','Downloading into ATHAR — saved on your device and opened inside the app')}</div><button class="btn s2 sm" data-cx style="margin-top:12px">${L('إلغاء','Cancel')}</button></div>`;
+  document.body.appendChild(dlg); const ac=new AbortController(); let cancelled=false; dlg.onclick=e=>{ if(e.target.closest('[data-cx]')){ cancelled=true; try{ ac.abort(); }catch(_){} dlg.remove(); toast(L('أُلغي التحميل — لم يُحفظ كملف مكتمل','Download cancelled — partial content was not marked ready')); } };
+  pdfDownload(x,f=>{ if(cancelled) return; if(f<0){ $('[data-pc]',dlg).textContent=L('جارٍ التحميل…','Downloading…'); return; } $('[data-bar]',dlg).style.width=Math.round(f*100)+'%'; $('[data-pc]',dlg).textContent=num(Math.round(f*100))+'%'; },ac.signal)
    .then(n=>{ if(cancelled) return; dlg.remove(); toast(L(`أصبح المصحف جاهزًا داخل أثر (${num(n)} صفحة)`,`The Mushaf is ready inside ATHAR (${n} pages)`)); openPdfMushaf(x.id); })
-   .catch(()=>{ if(cancelled) return; dlg.remove(); const w=sheet(L('تعذّر التحميل','Download failed'),`<p style="line-height:1.7">${window.ATHAR_MUSHAF_SERVER?L('تعذّر الوصول إلى خادم أثر. تحقق من الاتصال ثم حاول مرة أخرى.','ATHAR’s server could not be reached. Check your connection and try again.'):L('تحميل هذا المصحف غير متاح في هذه النسخة بعد، ويعمل في تطبيق أثر على الجوال وWindows.','Downloading this mushaf is not available in this version yet; it works in the ATHAR mobile and Windows apps.')}</p>`); }); }
+   .catch(err=>{ if(cancelled||(err&&err.name==='AbortError')) return; dlg.remove(); const msg=err&&err.name==='IntegrityError'?err.message:(window.ATHAR_MUSHAF_SERVER?L('تعذّر الوصول إلى خادم أثر. تحقق من الاتصال ثم حاول مرة أخرى.','ATHAR’s server could not be reached. Check your connection and try again.'):L('تحميل هذا المصحف غير متاح في هذه النسخة بعد، ويعمل في تطبيق أثر على الجوال وWindows.','Downloading this mushaf is not available in this version yet; it works in the ATHAR mobile and Windows apps.')); const w=sheet(L('تعذّر التحميل','Download failed'),`<p style="line-height:1.7">${esc(msg)}</p><button class="btn sm" data-retry style="margin-top:12px">${L('إعادة المحاولة','Retry')}</button>`); w.querySelector('[data-retry]').onclick=()=>{ w.remove(); pdfGet(x,btn); }; }); }
 const pdfPrints=()=>(S.pdfm||[]).map((m,i)=>({id:'pdf:'+m.id,pid:m.id,riw:'H',kind:'pdf',ar:m.ar,en:m.en,pages:m.pages,col:['green','maroon','navy'][i%3],n:i+7}));
 
 
@@ -3084,11 +3487,12 @@ function cropURL(key,url){ if(CROPC.has(key)) return CROPC.get(key); const pr=ne
 let WSYNC=0;
 function widgetData(){ const now=new Date(), times=[], nm={fajr:L('الفجر','Fajr'),sunrise:L('الشروق','Sunrise'),dhuhr:L('الظهر','Dhuhr'),asr:L('العصر','Asr'),maghrib:L('المغرب','Maghrib'),isha:L('العشاء','Isha')};
   for(let d=0;d<4;d++){ const day=new Date(now); day.setDate(now.getDate()+d); const Lx=ptimes(day); if(Lx) Lx.forEach(([k,t])=>times.push([nm[k]||k,t.getTime(),k])); }
-  const n=Math.floor(Date.now()/864e5)%6236; let k=n, ay=[1,1]; for(let s=0;s<114;s++){ const l=D[s][4].length; if(k<l){ ay=[s+1,k+1]; break; } k-=l; }
-  const at=D[ay[0]-1][4][ay[1]-1][0], K=S.kh;
+  let at='', ayRef='';
+  if(D&&D.length){ const n=Math.floor(Date.now()/864e5)%6236; let k=n, ay=[1,1]; for(let s=0;s<114;s++){ const l=D[s][4].length; if(k<l){ ay=[s+1,k+1]; break; } k-=l; } at=D[ay[0]-1][4][ay[1]-1][0]; ayRef=`${S.lang==='ar'?D[ay[0]-1][0]:D[ay[0]-1][1]} ${ay[0]}:${ay[1]}`; }
+  const K=S.kh;
   return { today:S.ist.day[dayKey()]||0, goal:Math.max(1,S.ist.goal|0), title:'ATHAR | أثر', line:hstr(now), next:L('اختر مدينة في التطبيق','Set a location in the app'), times:JSON.stringify(times), rtl:rtl(),
     city:S.loc&&S.loc.city||'', hijri:hstr(now), dhikr:((S.tasDay||{})[dayKey()]||0)+((S.adDay||{})[dayKey()]||0), khatmah:K&&K.on?Math.round((K.pos||0)/6.04):-1,
-    ayah:at.length>170?at.slice(0,170)+'…':at, ayahRef:`${S.lang==='ar'?D[ay[0]-1][0]:D[ay[0]-1][1]} ${ay[0]}:${ay[1]}`, pages:((S.pread||{})[dayKey()]||[]).length, pageGoal:planGoal() }; }
+    ayah:at.length>170?at.slice(0,170)+'…':at, ayahRef, pages:((S.pread||{})[dayKey()]||[]).length, pageGoal:planGoal() }; }
 function widgetSync(force){ const P=window.Capacitor?.Plugins?.AtharWidget; if(!P) return; const t=Date.now(); if(!force&&t-WSYNC<20000) return; WSYNC=t; try{ P.update(widgetData()).catch(()=>{}); }catch(e){} try{ const st=pstate(); P.countdown&&P.countdown({on:!!S.liveCd&&!!st,at:st?+st.next[1]:0,title:st?L(`${T(st.next[0])} بعد`,`${T(st.next[0])} in`):'ATHAR',text:cityName()}).catch(()=>{}); }catch(e){} }
 setTimeout(()=>widgetSync(true),1500); setInterval(()=>widgetSync(),60000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) widgetSync(true); });
 { const _save=save; }
@@ -3116,7 +3520,7 @@ applyFonts();
 let FD=null; /* draft font settings: shown in the preview only until Apply */
 const FW=v=>({400:L('عادي','Regular'),500:L('متوسط','Medium'),600:L('سميك','Semi-bold'),700:L('عريض','Bold')})[v];
 function fontsCard(){ const F=FD||(FD={...S.fonts,fs:S.fs}), ch=(k,list)=>`<div class="chips" style="flex-wrap:wrap">${list.map(([v,a,e])=>`<button class="chip ${F[k]===v?'on':''}" data-fk="${k}" data-fv="${esc(v)}" style="${v?`font-family:'${v}'`:''}">${L(a,e)}</button>`).join('')}</div>`,
-  rng=(k,lab,min,max,step,show)=>`<label style="display:block;margin:10px 0"><div class="between"><span>${lab}</span><b>${show(F[k])}</b></div><input type="range" min="${min}" max="${max}" step="${step}" value="${F[k]}" data-fr="${k}" style="width:100%"></label>`;
+  rng=(k,lab,min,max,step,show)=>`<label style="display:block;margin:10px 0"><div class="between"><span>${lab}</span><b>${show(F[k])}</b></div><input type="range" min="${min}" max="${max}" step="${step}" value="${F[k]}" data-fr="${k}" aria-label="${esc(lab)}" style="width:100%"></label>`;
   const changed=JSON.stringify(F)!==JSON.stringify({...S.fonts,fs:S.fs});
   return `<div class="card" data-fonts><div class="eyebrow" style="margin-bottom:8px">${L('الخطوط','Fonts')}</div>
    <div data-fpv style="position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:5;border:1px solid var(--accent);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg);max-height:42vh;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18)">
@@ -3159,16 +3563,16 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
 
 /* U9: Escape closes an open sheet, brings back hidden reader controls, else goes back */
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const ly=document.getElementById('layer');
-  if(ly&&ly.children.length){ const x=ly.querySelector('[data-x]'); x?x.click():(ly.innerHTML=''); return; }
+  if(ly&&ly.children.length){ const ss=ly.querySelectorAll('.sheet'), top=ss.length?ss[ss.length-1]:null; if(top){ if(typeof top.close==='function') top.close(); else top.remove(); } else { const x=ly.querySelector('[data-x]'); x?x.click():(ly.innerHTML=''); } return; }
   const off=document.querySelector('.chrome-off'); if(off){ off.classList.remove('chrome-off'); const n=document.getElementById('nav'); if(n) n.style.opacity=''; return; }
-  if(document.querySelector('#qmjsheet,#qtsheet')) return; if(typeof back==='function'&&cur.r!=='today') back(); });
+  if(document.querySelector('#qmjsheet,#qtsheet')) return; if(cur.r==='printed'){ const rt=document.querySelector('#app [data-root]'); if(rt&&rt.classList.contains('chrome-off')){ rt.classList.remove('chrome-off'); const n=document.getElementById('nav'); if(n) n.style.opacity=''; } return; } if(typeof back==='function'&&cur.r!=='today') back(); });
 
 
 /* ───────── CONTENT PACKS (Windows app): optional mushafs and library, downloaded inside the app ───────── */
-const PK=window.atharDesktop&&window.atharDesktop.packs; let PKS={}, PKON=false, PKIMP=[];
+var PK=window.atharDesktop&&window.atharDesktop.packs, PKS={}, PKON=false, PKIMP=[];
 const QVER_PACK={warsh:'warsh',warsh2:'warsh2',shubah:'shubah',tajweed:'tajweed'};
-const libPack=p=>{ const m=/^lib\/(tf|hd|tr)\/([^/.]+)/.exec(p); if(!m) return null; if(m[1]==='hd') return 'hadith'; if(/_ur$|^ur_/.test(m[2])) return 'lang-ur'; if(/_id$|^id_/.test(m[2])) return 'lang-id'; return m[1]==='tf'?'tafsir':null; };
-const packReady=id=>!PK||!PKS[id]||PKS[id].state==='installed'||PKS[id].state==='update';
+function libPack(p){ const m=/^lib\/(tf|hd|tr)\/([^/.]+)/.exec(p); if(!m) return null; if(m[1]==='hd') return 'hadith'; if(/_ur$|^ur_/.test(m[2])) return 'lang-ur'; if(/_id$|^id_/.test(m[2])) return 'lang-id'; return m[1]==='tf'?'tafsir':null; }
+function packReady(id){ return !PK||!PKS[id]||PKS[id].state==='installed'||PKS[id].state==='update'; }
 const mb=b=>num(Math.max(1,Math.round(b/1048576)))+' MB';
 async function packsRefresh(online){ if(!PK) return; try{ const r=await PK.status(online); PKON=r.packs.some(p=>p.online); PKS=Object.fromEntries(r.packs.map(p=>[p.id,p])); if(r.imported&&r.imported.length&&!S.pkImpTold){ S.pkImpTold=1; save(); PKIMP=r.imported; toast(L(`نُقلت ${num(r.imported.length)} حزم من مجلد content بجانب ATHAR.exe إلى بياناتك. يمكنك حذف ذلك المجلد الآن.`,`${r.imported.length} packs were moved from the content folder beside ATHAR.exe into your data. You can delete that folder now.`)); } }catch(e){} }
 if(PK){ packsRefresh(false); PK.onEvent(ev=>{ const p=PKS[ev.id]; if(!p) return; if(ev.state==='downloading'){ p.state='downloading'; p.got=ev.got; } else if(ev.state==='installed'){ p.state='installed'; toast(L(`اكتمل تنزيل ${p.ar}`,`${p.en} is ready`)); } else if(ev.state==='none'){ p.state='none'; } else if(ev.state==='error'){ p.state='none'; p.err=ev.code; } else p.state=ev.state; document.dispatchEvent(new CustomEvent('athar:pack',{detail:ev})); }); }
@@ -3214,9 +3618,9 @@ const ASTRO=(()=>{ const R=Math.PI/180, E=R*23.4397, toD=d=>d.valueOf()/864e5-0.
       return {...P, frac:(1+Math.cos(inc))/2, phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI}; } }; })();
 /* sky dome → screen: the viewer faces the equator (south in the northern hemisphere); horizon sits behind the skyline */
 const skyXY=(az,alt)=>{ const face=(S.loc&&S.loc.lat<0)?0:180, R=Math.PI/180; return {x:Math.max(10,Math.min(88,50+42*Math.sin((az-face)*R))), y:Math.max(5,56-alt*0.56)}; };
-function moonDisc(sz,frac,rot){ const r=sz/2-2, c=sz/2, k=(1-2*frac)*r; // terminator ellipse; lit part drawn on the right, then rotated toward the sun
-  const lit=`M${c} ${c-r} A${r} ${r} 0 0 1 ${c} ${c+r} A${Math.abs(k)} ${r} 0 0 ${k>0?0:1} ${c} ${c-r}Z`;
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs><radialGradient id="mg${sz}" cx="40%" cy="38%"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#efe3c2"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="${r}" fill="rgba(200,210,235,.10)"/><g transform="rotate(${rot.toFixed(1)} ${c} ${c})"><path d="${lit}" fill="url(#mg${sz})"/></g></svg>`; }
+function moonDisc(sz,frac,rot){ const fr=Math.max(0,Math.min(1,Number.isFinite(frac)?frac:0.5)), rt=Number.isFinite(rot)?rot:0, r=sz/2-2, c=sz/2, k=(1-2*fr)*r, rx=Math.max(0.01,Math.abs(k)); // terminator ellipse; lit part drawn on the right, then rotated toward the sun
+  const lit=`M${c} ${c-r} A${r} ${r} 0 0 1 ${c} ${c+r} A${rx} ${r} 0 0 ${k>0?0:1} ${c} ${c-r}Z`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs><radialGradient id="mg${sz}" cx="38%" cy="35%"><stop offset="0" stop-color="#fffef6"/><stop offset="0.72" stop-color="#f2e6c8"/><stop offset="1" stop-color="#d8c8a2"/></radialGradient><clipPath id="ml${sz}"><path d="${lit}"/></clipPath></defs><circle cx="${c}" cy="${c}" r="${r}" fill="rgba(180,192,218,.16)" stroke="rgba(255,250,235,.14)" stroke-width="0.6"/><g transform="rotate(${rt.toFixed(1)} ${c} ${c})"><g clip-path="url(#ml${sz})"><circle cx="${c}" cy="${c}" r="${r}" fill="url(#mg${sz})"/><circle cx="${(c-r*.2).toFixed(1)}" cy="${(c-r*.16).toFixed(1)}" r="${(r*.24).toFixed(1)}" fill="rgba(130,118,96,.18)"/><circle cx="${(c+r*.25).toFixed(1)}" cy="${(c+r*.1).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="rgba(130,118,96,.15)"/><circle cx="${(c-r*.06).toFixed(1)}" cy="${(c+r*.32).toFixed(1)}" r="${(r*.16).toFixed(1)}" fill="rgba(130,118,96,.13)"/></g></g></svg>`; }
 function skyState(at){ const t=at||skyT(), lat=S.loc?.lat??25.2, lng=S.loc?.lng??55.3, m=ASTRO.moon(t,lat,lng), s=ASTRO.sun(t,lat,lng), R=Math.PI/180;
   // direction from the moon to the sun on screen, so the lit side faces the sun (a lying crescent in the Gulf, an upright one farther north)
   const dAz=(s.az-m.az)*R, th=Math.atan2(Math.sin(dAz)*Math.cos(s.alt*R),Math.cos(m.alt*R)*Math.sin(s.alt*R)-Math.sin(m.alt*R)*Math.cos(s.alt*R)*Math.cos(dAz))/R;
@@ -3361,9 +3765,9 @@ SCREENS.gaudio=(el,p)=>{ const fav=S.gfav=S.gfav||[S.reciter];
    <div class="gsec">${L('القرّاء المفضّلون لديّ','My favourite reciters')}</div><div class="gcard" style="padding:4px 12px">${RECITERS.filter(r=>fav.includes(r[0])).map(row).join('')||`<p class="note">${L('لا يوجد بعد.','None yet.')}</p>`}</div>
    <div class="gsec">${L('كل التلاوات','All recitations')} · ${num(RECITERS.length)}</div><div class="gcard" style="padding:4px 12px" data-gl>${RECITERS.map(row).join('')}</div></div>${gTabBar('gaudio')}</div>`;
   $('[data-gs]',el).oninput=e=>{ const q=e.target.value.trim().toLowerCase(); $('[data-gl]',el).innerHTML=RECITERS.filter(r=>!q||(r[1]+' '+r[2]).toLowerCase().includes(q)).map(row).join(''); }; };
-const AUDIO_CACHE='athar-audio-v1';
-async function surahCached(rec,s){ try{ const c=await caches.open(AUDIO_CACHE); return !!(await c.match(`https://everyayah.com/data/${rec}/${String(s).padStart(3,'0')}001.mp3`)) && !!(await c.match(`https://everyayah.com/data/${rec}/${String(s).padStart(3,'0')}${String(D[s-1][4].length).padStart(3,'0')}.mp3`)); }catch(e){ return false; } }
-async function surahDownload(rec,s,onp){ const c=await caches.open(AUDIO_CACHE), n=D[s-1][4].length; for(let v=1;v<=n;v++){ const u=`https://everyayah.com/data/${rec}/${String(s).padStart(3,'0')}${String(v).padStart(3,'0')}.mp3`; if(!(await c.match(u))){ const r=await fetch(u); if(!r.ok) throw new Error('http'); await c.put(u,r); } onp&&onp(v/n); } }
+const AUDIO_CACHE=AUD;
+async function surahCached(rec,s){ const r=validReciter(rec); if((S.audioDl[r]||{})[s]) return true; try{ const c=await caches.open(AUD); return !!(await c.match(ayahURL(s,1,r))) && !!(await c.match(ayahURL(s,D[s-1][4].length,r))); }catch(e){ return false; } }
+async function surahDownload(rec,s,onp){ return audioDownload(s,(v,n)=>onp&&onp(v/n),rec); }
 SCREENS.greciter=(el,p)=>{ const r=RECITERS.find(x=>x[0]===p.r)||RECITERS[0], fav=S.gfav=S.gfav||[]; let dlAll=false;
   el.innerHTML=`${gqStyle}<div class="gq gapp" data-root><div class="gscr"><div class="ghead"><button class="gico" data-gfav aria-pressed="${fav.includes(r[0])}">${fav.includes(r[0])?'★':'☆'}</button><b>${esc(rtl()?r[2]:r[1])}</b><button class="gico" data-goto="gaudio"><span class="flip">${ic('back',16)}</span></button></div>
    <div class="gchips" style="justify-content:center;margin:10px 0"><button class="gpill on" data-gplay="1">${ic('play',14)} ${L('تشغيل','Play')}</button><button class="gpill" data-gshuf>${L('عشوائي','Shuffle')}</button><button class="gpill" data-gdef>${S.reciter===r[0]?'✓ '+L('القارئ الافتراضي','Default reciter'):L('اجعله الافتراضي','Make default')}</button></div>
@@ -3375,7 +3779,7 @@ SCREENS.greciter=(el,p)=>{ const r=RECITERS.find(x=>x[0]===p.r)||RECITERS[0], fa
     if('gfav' in b.dataset){ const i=fav.indexOf(r[0]); i<0?fav.push(r[0]):fav.splice(i,1); save(); return render(); }
     if('gdef' in b.dataset){ S.reciter=r[0]; save(); return render(); }
     if(b.dataset.gps||b.dataset.gplay||'gshuf' in b.dataset){ const s=b.dataset.gps?+b.dataset.gps:'gshuf' in b.dataset?1+Math.floor(Math.random()*114):1; S.reciter=r[0]; save(); go('reader',{s,play:1}); return; }
-    if(b.dataset.gds){ const s=+b.dataset.gds; b.disabled=true; try{ await surahDownload(r[0],s,f=>{ b.textContent=num(Math.round(f*100))+'%'; }); b.innerHTML=ic('check',14); }catch(x){ b.disabled=false; b.innerHTML=ic('download',14); toast(PLAT()==='web'?L('التحميل يعمل في تطبيق أثر المثبّت.','Downloads work in the installed ATHAR app.'):T('err')); } return; }
+    if(b.dataset.gds){ const s=+b.dataset.gds; if(JOBS[validReciter(r[0])+s]){ JOBS[validReciter(r[0])+s].stop=true; return; } b.disabled=true; try{ await surahDownload(r[0],s,f=>{ b.textContent=num(Math.round(f*100))+'%'; }); b.innerHTML=ic('check',14); }catch(x){ b.disabled=false; b.innerHTML=ic('download',14); if(!(x&&(x.name==='AbortError'||x.message==='stopped'))){ toast(PLAT()==='web'?L('التحميل يعمل في تطبيق أثر المثبّت.','Downloads work in the installed ATHAR app.'):T('err')); } } return; }
     if('gdl' in b.dataset){ if(dlAll){ dlAll=false; b.innerHTML=`${ic('download',13)} ${L('تحميل الكل','Download all')}`; return; } dlAll=true; b.textContent=L('إلغاء','Cancel');
       for(let s=1;s<=114&&dlAll&&el.isConnected;s++){ const x=$(`[data-gds="${s}"]`,el); if(x&&!x.disabled) x.click(); while(x&&!x.disabled===false&&x.textContent.endsWith('%')&&dlAll) await new Promise(r=>setTimeout(r,300)); await new Promise(r=>setTimeout(r,50)); } } }; };
 
@@ -3589,7 +3993,7 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
    <p class="note" data-fprev style="white-space:pre-wrap;font-size:12px"></p>
    <div class="grid2" style="margin-top:8px"><button class="btn s2" data-fcp>${L('نسخ','Copy')}</button><button class="btn" data-fsend>${ic('share',18)} ${L('إرسال','Send')}</button></div>
    <button class="btn s2" data-fgh style="width:100%;margin-top:8px">GitHub</button></div></div>`;
-  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.94.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
+  let kind='bug'; const info=()=>`ATHAR ${window.ATHAR_VER||'2.95.0'} · ${PLAT()} · ${S.lang} · ${navigator.userAgent.replace(/\s+/g,' ').slice(0,120)} · ${innerWidth}×${innerHeight}`;
   const body=()=>`[${kind}] ${$('[data-ft]',el).value.trim()}${$('[data-fd]',el).checked?'\n\n— '+info():''}`;
   const pv=()=>{ $('[data-fprev]',el).textContent=$('[data-fd]',el).checked?info():''; }; pv(); $('[data-fd]',el).onchange=pv;
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ kind=b.dataset.fk; el.querySelectorAll('[data-fk]').forEach(x=>x.classList.toggle('on',x===b)); });
@@ -3598,31 +4002,87 @@ SCREENS.feedback=el=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110p
 
 document.addEventListener('change',e=>{ const x=e.target.closest&&e.target.closest('[data-exc]'); if(!x) return; S.exc=S.exc||{}; if(x.checked) S.exc[x.dataset.exc]=1; else delete S.exc[x.dataset.exc]; save(); render(); });
 
-/* ───────── v2.79 Phase 1: one search for everything, settings search, Simple / Full mode ───────── */
+/* ───────── v2.79 Phase 1 + Brief 003: one bilingual search for everything ───────── */
 let FIND_SCR=null, FIND_SET=null;
-function findNz(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'); }
+function findNz(x){ return String(x||'').toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[-_]+/g,' '); }
+const FIND_ALIASES=[
+  {k:'warsh ورش مصحف ورش نافع qiraah edition',t:()=>L('مصحف ورش عن نافع','Warsh Mushaf'),qver:'warsh',cat:'ed'},
+  {k:'hafs حفص مصحف المدينة printed مطبوع',t:()=>L('مصحف حفص المطبوع','Hafs Printed Mushaf'),qver:'printed',cat:'ed'},
+  {k:'tajweed تجويد مصحف التجويد',t:()=>L('مصحف التجويد','Tajweed Mushaf'),qver:'tajweed',cat:'ed'},
+  {k:'shubah شعبة مصحف شعبة عاصم',t:()=>L('مصحف شعبة','Shubah Mushaf'),qver:'shubah',cat:'ed'},
+  {k:'majeed مجيد القرآن المجيد',t:()=>L('القرآن المجيد','Quran Majeed'),r:'majeed',cat:'ed'},
+  {k:'tayiba طيبة قرآن طيبة',t:()=>L('قرآن طيبة','Quran Tayiba'),r:'tayiba',cat:'ed'},
+  {k:'golden ذهبي القرآن الذهبي',t:()=>L('القرآن الذهبي','Golden Quran'),r:'golden',cat:'ed'},
+  {k:'font size حجم الخط الخط خط قياس الخط text size fontscale app text size حجم خط التطبيق',t:()=>L('حجم خط التطبيق','App text size'),sec:'look',cat:'set'},
+  {k:'quran font size quran text size حجم خط القرآن خط المصحف',t:()=>L('حجم خط القرآن','Qur’an text size'),sec:'look',cat:'set'},
+  {k:'reciter reciters qari قارئ القارئ القراء تلاوة audio الصوت',t:()=>L('القارئ والتلاوة','Reciter & audio'),sec:'read',cat:'set'},
+  {k:'translation الترجمة ترجمة',t:()=>L('الترجمة','Translation'),sec:'read',cat:'set'},
+  {k:'theme dark light السمة المظهر الوضع الليلي ثيم الوان',t:()=>L('المظهر والسمة','Theme & look'),sec:'look',cat:'set'},
+  {k:'language lang اللغة لغة عربي انجليزي اردو arabic english urdu indonesian',t:()=>L('اللغة','Language'),sec:'lang',cat:'set'},
+  {k:'adhan azan اذان الأذان تنبيه التنبيهات منبه alert notification',t:()=>L('الأذان والتنبيهات','Adhan & alerts'),sec:'rem',cat:'set'},
+  {k:'backup export import نسخ احتياطي البيانات حفظ',t:()=>L('البيانات والنسخ الاحتياطي','Data & backup'),sec:'data',cat:'set'},
+  {k:'zakat الزكاة زكاة fitr الفطر charity صدقة',t:()=>L('حاسبة الزكاة','Zakat calculator'),r:'zakat',cat:'scr'},
+  {k:'qibla القبلة قبلة compass بوصلة',t:()=>L('اتجاه القبلة','Qibla direction'),r:'qibla',cat:'scr'},
+  {k:'prayer prayers salah salat الصلاة صلاة مواقيت أوقات الصلاة times',t:()=>L('مواقيت الصلاة','Prayer times'),r:'salah',cat:'scr'},
+  {k:'adhkar azkar أذكار الأذكار dua دعاء hisn حصن',t:()=>L('الأذكار والأدعية','Adhkar & Dua'),r:'adhkar',cat:'scr'},
+  {k:'tasbih تسبيح مسبحة dhikr ذكر',t:()=>L('التسبيح','Tasbih'),r:'tasbih',cat:'scr'},
+  {k:'khatmah ختمة الختمة khatm',t:()=>L('الختمة','Khatmah'),r:'khatmah',cat:'scr'},
+  {k:'hijri calendar هجري التقويم',t:()=>L('التقويم الهجري','Hijri calendar'),r:'hcal',cat:'scr'},
+  {k:'ramadan رمضان fasting صيام',t:()=>L('رمضان','Ramadan'),r:'ramadan',cat:'scr'},
+  {k:'names asma أسماء الله الأسماء الحسنى',t:()=>L('أسماء الله الحسنى','Names of Allah'),r:'names',cat:'scr'},
+  {k:'tafsir tafseer تفسير التفسير',t:()=>L('التفسير','Tafsir'),r:'qtafsir',cat:'scr'},
+  {k:'audio listen استماع صوتيات reciter قارئ',t:()=>L('الصوتيات والقرّاء','Audio & Reciters'),r:'audio',cat:'scr'},
+  {k:'downloads offline تنزيلات التنزيلات تحميل',t:()=>L('التنزيلات','Downloads'),r:'downloads',cat:'scr'},
+  {k:'gallery mosques المساجد معرض',t:()=>L('المساجد والفن','Mosques & Art'),r:'gallery',cat:'scr'},
+  {k:'library books المكتبة كتب',t:()=>L('المكتبة','Library'),r:'library',cat:'scr'},
+  {k:'settings الإعدادات إعدادات',t:()=>L('الإعدادات','Settings'),r:'settings',cat:'scr'},
+  {k:'seerah سيرة السيرة',t:()=>L('السيرة النبوية','Seerah'),r:'seerah',cat:'scr'},
+  {k:'stories قصص القصص',t:()=>L('القصص','Stories'),r:'stories',cat:'scr'},
+  {k:'kids أطفال الأطفال',t:()=>L('للأطفال','Kids'),r:'kids',cat:'scr'},
+  {k:'review hifz مراجعة حفظ الحفظ',t:()=>L('مراجعة الحفظ','Hifz review'),r:'review',cat:'scr'},
+  {k:'bookmarks علامات العلامات',t:()=>L('العلامات المرجعية','Bookmarks'),r:'quran',p:{tab:'bookmarks'},cat:'scr'}
+];
 function findIndexScreens(){ if(FIND_SCR) return FIND_SCR; const d=document.createElement('div'); const keep=cur; try{ cur={r:'more',p:{}}; d._all=1; SCREENS.more(d); }catch(e){} cur=keep; FIND_SCR=[...d.querySelectorAll('[data-goto]')].map(b=>({r:b.dataset.goto,t:b.textContent.trim()})).filter(x=>x.t); return FIND_SCR; }
 function findIndexSettings(){ if(FIND_SET) return FIND_SET; const out=[], keep=cur; ['look','read','rem','lang','data','about'].forEach(sec=>{ const d=document.createElement('div'); d._sec=sec; try{ cur={r:'settings',p:{sec}}; SCREENS.settings(d,{sec}); }catch(e){} d.querySelectorAll('.set-row b, .eyebrow, label.between > span:first-child').forEach(n=>{ const t=n.textContent.trim(); if(t&&t.length<90&&!out.some(o=>o.t===t&&o.sec===sec)) out.push({sec,t}); }); }); [['salah',{t:'times'}],['salah',{t:'alerts'}],['salah',{t:'trk'}]].forEach(([r,pp])=>{ const d=document.createElement('div'); try{ cur={r,p:pp}; SCREENS[r](d,pp); }catch(e){} d.querySelectorAll('.set-row b, .eyebrow, label.between > span:first-child, label > span').forEach(n=>{ const t=n.textContent.trim(); if(t&&t.length<90&&!out.some(o=>o.t===t)) out.push({sec:'',r,p:pp,t}); }); });
   cur=keep; FIND_SET=out; return out; }
-SCREENS.find=(el,p={})=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('ابحث في أثر','Search ATHAR'),L('الشاشات والإعدادات والآيات','Screens, settings and ayahs'))}
-   <input class="field" type="search" data-fq placeholder="${L('اكتب كلمة: الكهف، الأذان، الخط، الزكاة…','Type a word: Kahf, adhan, font, zakat…')}" value="${esc(p.q||'')}" style="margin-bottom:10px"><div data-fr></div></div>`;
-  const run=q=>{ const w=findNz(q).split(/\s+/).filter(Boolean), box=$('[data-fr]',el); if(!w.length){ box.innerHTML=`<p class="note">${L('ابحث عن أي شاشة أو إعداد أو آية.','Search any screen, setting or ayah.')}</p>`; return; }
-    const hit=t=>w.every(x=>findNz(t).includes(x));
-    const sc=findIndexScreens().filter(x=>hit(x.t+' '+x.r)).slice(0,12), st=findIndexSettings().filter(x=>hit(x.t)).slice(0,10);
-    const D=window.QURAN_DATA||[], ay=[]; if(w.join('').length>2) for(let s=0;s<D.length&&ay.length<20;s++){ const A=D[s][4]; for(let v=0;v<A.length&&ay.length<20;v++){ if(hit(A[v][0]+' '+(A[v][1]||''))) ay.push([s+1,v+1,A[v][0]]); } }
+function findQuery(q){
+  const nz=findNz(q).trim(), w=nz.split(/\s+/).filter(Boolean);
+  const Q=window.QURAN_DATA||(typeof D!=='undefined'?D:[]);
+  if(!w.length) return {empty:true};
+  const hit=t=>{ const nt=findNz(t); return w.every(x=>nt.includes(x)); };
+  const refM=nz.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
+  let ref=null, refErr='';
+  if(refM){ const s=+refM[1], v=+refM[2]; if(Q[s-1]&&Q[s-1][4]&&Q[s-1][4][v-1]) ref={s,v,n:Q[s-1][1],ar:Q[s-1][4][v-1][0],en:Q[s-1][4][v-1][1]||''};
+    else refErr=s<1||s>114?L(`لا توجد سورة رقم ${num(s)}؛ السور من ١ إلى ١١٤.`,`There is no surah ${s}; surahs run from 1 to 114.`):L(`سورة ${esc(Q[s-1]?Q[s-1][0]:'')} فيها ${num(Q[s-1]?Q[s-1][4].length:0)} آية فقط.`,`Surah ${esc(Q[s-1]?Q[s-1][1]:'')} has only ${Q[s-1]?Q[s-1][4].length:0} ayahs.`); }
+  const surahs=[]; for(let i=0;i<Q.length&&surahs.length<12;i++){ const s=Q[i]; if(hit(s[0]+' '+s[1]+' '+s[2]+' '+(i+1))||String(i+1)===nz) surahs.push({i,n:s[1],ar:s[0],en:s[2],c:s[4].length,m:s[3]}); }
+  const aliases=FIND_ALIASES.filter(a=>hit(a.k+' '+a.t()));
+  const eds=aliases.filter(a=>a.cat==='ed'), aSet=aliases.filter(a=>a.cat==='set'), aScr=aliases.filter(a=>a.cat==='scr');
+  const sc=findIndexScreens().filter(x=>hit(x.t+' '+x.r)).slice(0,12);
+  const st=findIndexSettings().filter(x=>hit(x.t)).slice(0,10);
+  const ay=[]; if(!refM&&w.join('').length>2) for(let s=0;s<Q.length&&ay.length<20;s++){ const A=Q[s][4]; for(let v=0;v<A.length&&ay.length<20;v++){ if(hit(A[v][0]+' '+(A[v][1]||''))) ay.push([s+1,v+1,A[v][0],Q[s][1]]); } }
+  return {empty:false,ref,refErr,surahs,eds,aSet,aScr,sc,st,ay};
+}
+SCREENS.find=(el,p={})=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('ابحث في أثر','Search ATHAR'),L('السور والآيات والمصاحف والإعدادات','Surahs, ayahs, editions and settings'))}
+   <input class="field" type="search" data-fq placeholder="${L('اكتب كلمة: الكهف، 2:255، ورش، القارئ، الخط، الزكاة…','Type a word: Kahf, 2:255, Warsh, reciter, font size, zakat…')}" value="${esc(p.q||'')}" style="margin-bottom:10px"><div data-fr></div></div>`;
+  const run=q=>{ const box=$('[data-fr]',el), res=findQuery(q); if(res.empty){ box.innerHTML=`<p class="note">${L('ابحث عن سورة، أو 2:255، أو مصحف (ورش/حفص)، أو إعداد، أو آية.','Search any surah, 2:255, edition (Warsh/Hafs), setting, or ayah.')}</p>`; return; }
     const sec=(h,x)=>x?`<div class="eyebrow" style="margin:14px 4px 8px">${h}</div>${x}`:'';
-    box.innerHTML=sec(L('الشاشات','Screens'),sc.length?`<div class="chips" style="flex-wrap:wrap">${sc.map(x=>`<button class="chip" data-goto="${x.r}">${esc(x.t)}</button>`).join('')}</div>`:'')
-     +sec(L('الإعدادات','Settings'),st.map(x=>`<button class="set-row" data-gosec="${x.sec}" data-gr="${x.r||''}" data-gp='${x.p?JSON.stringify(x.p):''}' data-t="${esc(x.t)}" style="width:100%"><span class="grow"><b>${esc(x.t)}</b></span>${ic('chev',16)}</button>`).join(''))
-     +sec(L('الآيات','Ayahs'),ay.map(([s,v,t])=>`<button class="card" data-goto="reader" data-p='{"s":${s},"v":${v}}' style="width:100%;text-align:start;margin-bottom:8px"><span class="tag">${esc(D[s-1][1])} ${num(s)}:${num(v)}</span><p class="ar" style="margin-top:6px;font-size:20px;line-height:1.9">${esc(t.length>160?t.slice(0,160)+' …':t)}</p></button>`).join(''))
-     ||`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; };
+    const refH=res.ref?`<button class="card" data-goto="reader" data-p='{"s":${res.ref.s},"v":${res.ref.v}}' style="width:100%;text-align:start;margin-bottom:8px"><span class="tag">${esc(res.ref.n)} ${num(res.ref.s)}:${num(res.ref.v)}</span><p class="ar" style="margin-top:6px;font-size:20px;line-height:1.9">${esc(res.ref.ar.length>180?res.ref.ar.slice(0,180)+' …':res.ref.ar)}</p></button>`:(res.refErr?`<div class="card note">${res.refErr}</div>`:'');
+    const surH=res.surahs.map(x=>`<button class="set-row" data-goto="reader" data-p='{"s":${x.i+1}}' style="width:100%"><span class="tag" style="margin-inline-end:8px">${num(x.i+1)}</span><span class="grow"><b>${esc(x.n)}</b><div class="note">${esc(x.en)} · ${num(x.c)} ${L('آية','ayahs')}</div></span><span class="ar" style="font-size:20px;color:var(--accent)">${esc(x.ar)}</span></button>`).join('');
+    const edH=res.eds.length?`<div class="chips" style="flex-wrap:wrap">${res.eds.map(x=>`<button class="chip" ${x.qver?`data-fqver="${x.qver}"`:`data-goto="${x.r}"`}>${esc(x.t())}</button>`).join('')}</div>`:'';
+    const scrChips=[...res.aScr.map(x=>`<button class="chip" data-goto="${x.r}" ${x.p?`data-p='${esc(JSON.stringify(x.p))}'`:''}>${esc(x.t())}</button>`),...res.sc.map(x=>`<button class="chip" data-goto="${x.r}">${esc(x.t)}</button>`)].join('');
+    const setH=[...res.aSet.map(x=>`<button class="set-row" data-gosec="${x.sec}" data-t="${esc(x.t())}" style="width:100%"><span class="grow"><b>${esc(x.t())}</b></span>${ic('chev',16)}</button>`),...res.st.map(x=>`<button class="set-row" data-gosec="${x.sec}" data-gr="${x.r||''}" data-gp='${x.p?JSON.stringify(x.p):''}' data-t="${esc(x.t)}" style="width:100%"><span class="grow"><b>${esc(x.t)}</b></span>${ic('chev',16)}</button>`)].join('');
+    const ayH=res.ay.map(([s,v,t,n])=>`<button class="card" data-goto="reader" data-p='{"s":${s},"v":${v}}' style="width:100%;text-align:start;margin-bottom:8px"><span class="tag">${esc(n)} ${num(s)}:${num(v)}</span><p class="ar" style="margin-top:6px;font-size:20px;line-height:1.9">${esc(t.length>160?t.slice(0,160)+' …':t)}</p></button>`).join('');
+    const out=sec(L('المرجع','Reference'),refH)+sec(L('السور','Surahs'),surH)+sec(L('المصاحف','Editions'),edH)+sec(L('الشاشات','Screens'),scrChips?`<div class="chips" style="flex-wrap:wrap">${scrChips}</div>`:'')+sec(L('الإعدادات','Settings'),setH)+sec(L('الآيات','Ayahs'),ayH);
+    box.innerHTML=out||`<div class="card note">${L('لا توجد نتيجة. جرّب اسم سورة، أو 2:255، أو إعدادًا مثل الخط أو القارئ.','Nothing matched. Try a surah name, 2:255, or a setting like font size or reciter.')}</div>`; };
   const q=$('[data-fq]',el); let t=0; q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>run(q.value),180); }; run(q.value); setTimeout(()=>q.focus(),60);
   el.addEventListener('click',e=>{ const b=e.target.closest('[data-gosec]'); if(!b) return; const txt=b.dataset.t; if(b.dataset.gr) go(b.dataset.gr,JSON.parse(b.dataset.gp||'{}')); else go('settings',{sec:b.dataset.gosec}); setTimeout(()=>{ const n=[...document.querySelectorAll('#app .set-row b, #app .eyebrow, #app label span')].find(x=>x.textContent.trim()===txt); if(n){ const r=n.closest('.set-row,.card,label')||n; r.scrollIntoView({block:'center',behavior:'smooth'}); r.classList.add('flash'); setTimeout(()=>r.classList.remove('flash'),1800); } },350); }); };
+document.addEventListener('click',e=>{ const qv=e.target.closest&&e.target.closest('[data-fqver]'); if(qv) openQVer(qv.dataset.fqver); });
 /* a search button on every hub, and on Settings */
 const FIND_HUBS=new Set(['today','quran','prayers','salah','athar','dhikr','more','settings']);
 function findBtn(){ if(!FIND_HUBS.has(cur&&cur.r)) return; if(document.querySelector('#app .findb')) return; let t=document.querySelector('#app .title'); if(!t){ const g=document.querySelector('#app [data-goto="settings"]'); t=g&&g.parentElement; if(t){ const b=document.createElement('button'); b.className='ib findb'; b.setAttribute('aria-label',L('ابحث في أثر','Search ATHAR')); b.innerHTML=ic('search',20); b.onclick=()=>go('find',{}); t.insertBefore(b,g); } return; } const b=document.createElement('button'); b.className='ib findb'; b.setAttribute('aria-label',L('ابحث في أثر','Search ATHAR')); b.innerHTML=ic('search',20); b.onclick=()=>go('find',{}); t.appendChild(b); }
 let findT=0; new MutationObserver(()=>{ clearTimeout(findT); findT=setTimeout(findBtn,120); }).observe(document.body,{childList:true,subtree:true});
 
-function uiModeCard(){ const m=S.uiMode||'full'; return `<div class="card"><div class="eyebrow" style="margin-bottom:8px">${L('طريقة العرض','How much to show')}</div><div class="chips">${[['simple',L('مبسّط','Simple')],['full',L('كامل','Full')]].map(([v,t])=>`<button class="chip ${m===v?'on':''}" data-uim="${v}">${t}</button>`).join('')}</div><p class="note" style="margin-top:6px">${L('المبسّط يُظهر الأهم في «المزيد»، وكل الأدوات تبقى متاحة بزر «عرض كل الأدوات» وبالبحث.','Simple shows the essentials in More; every tool stays one tap away under “Show all tools” and in search.')}</p></div>`; }
+function uiModeCard(){ const m=S.uiMode||'simple'; return `<div class="card"><div class="eyebrow" style="margin-bottom:8px">${L('طريقة العرض','How much to show')}</div><div class="chips">${[['simple',L('مبسّط','Simple')],['full',L('كامل','Full')]].map(([v,t])=>`<button class="chip ${m===v?'on':''}" data-uim="${v}">${t}</button>`).join('')}</div><p class="note" style="margin-top:6px">${L('المبسّط يُظهر الأهم في «المزيد»، وكل الأدوات تبقى متاحة بزر «عرض كل الأدوات» وبالبحث.','Simple shows the essentials in More; every tool stays one tap away under “Show all tools” and in search.')}</p></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-uim]'); if(!b) return; S.uiMode=b.dataset.uim; save(); FIND_SCR=null; render(); });
 
 /* ═════════ v2.80 — remaining phases, batch: audio, reading, prayer tools, habits, study, sharing ═════════ */
@@ -3659,7 +4119,7 @@ SCREENS.notes=el=>{ const D=window.QURAN_DATA||[], E=Object.entries(S.notes||{})
   el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('ملاحظاتي وتظليلاتي','My notes and highlights'),L(`${num(E.length)} آية`,`${E.length} ayahs`))}${E.length?E.map(([k,n])=>{ const [s,v]=k.split(':').map(Number), a=D[s-1]&&D[s-1][4][v-1]; return a?`<div class="card" style="border-inline-start:6px solid ${n.c!=null?HL[n.c]:'var(--line)'}"><div class="between"><span class="tag">${esc(D[s-1][1])} ${num(s)}:${num(v)}</span><span class="row" style="gap:6px"><button class="ib" data-goto="reader" data-p='{"s":${s},"v":${v}}'>${ic('book',18)}</button><button class="ib" data-anote="${s}:${v}">${ic('pen',18)}</button></span></div><p class="ar" style="font-size:20px;line-height:1.9;margin-top:6px">${esc(a[0])}</p>${n.t?`<p class="note" style="margin-top:6px">${esc(n.t)}</p>`:''}</div>`:''; }).join(''):`<div class="card note">${L('اضغط على أي آية ثم «ملاحظة وتلوين».','Tap any ayah, then “Note & highlight”.')}</div>`}
    <div class="grid2" style="margin-top:10px"><button class="btn s2" data-nexp>${L('تصدير','Export')}</button><label class="btn s2" style="text-align:center">${L('استيراد','Import')}<input type="file" accept="application/json" data-nimp hidden></label></div></div>`;
   $('[data-nexp]',el).onclick=()=>{ const b=new Blob([JSON.stringify({athar:'notes',v:1,notes:S.notes||{}},null,1)],{type:'application/json'}); shareImage?((async()=>{ const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download='athar-notes.json'; a.click(); })()):0; };
-  $('[data-nimp]',el).onchange=e=>{ const f=e.target.files[0]; f&&f.text().then(t=>{ const j=JSON.parse(t); S.notes=Object.assign(S.notes||{},j.notes||{}); save(); render(); }); }; };
+  $('[data-nimp]',el).onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>IMPORT_MAX_BYTES) return toast(S.lang==='ar'?'الملف كبير جدًا (الحد الأقصى 10 ميجابايت)':'File too large (max 10 MB)'); f.text().then(t=>{ let j; try{ j=JSON.parse(t); }catch(_){ throw new Error(L('ملف الملاحظات غير صالح','Invalid notes file')); } if(!_isPlain(j)||!_isPlain(j.notes)) throw new Error(L('ملف الملاحظات غير صالح','Invalid notes file')); const clean=stripBadKeys(j.notes), next=Object.assign({},S.notes||{}); for(const k of Object.keys(clean)){ if(/^\d{1,3}:\d{1,3}$/.test(k)&&_isPlain(clean[k])) next[k]=clean[k]; } S.notes=next; save(); render(); toast(L('تم استيراد الملاحظات','Notes imported')); }).catch(err=>toast(String(err.message||err))); }; };
 SCREENS.compare=el=>{ const D=window.QURAN_DATA||[], C=S.cmp||[];
   el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('مقارنة الآيات','Compare ayahs'),L('ضع الآيات جنبًا إلى جنب','Put ayahs side by side'))}<div class="cmpgrid">${C.map(([s,v],i)=>{ const a=D[s-1]&&D[s-1][4][v-1]; return a?`<div class="card"><div class="between"><span class="tag">${esc(D[s-1][1])} ${num(s)}:${num(v)}</span><button class="ib" data-cx="${i}" aria-label="${L('إزالة','Remove')}">✕</button></div><p class="ar" style="font-size:21px;line-height:1.9;margin-top:6px">${esc(a[0])}</p><p class="note" ${trAttr()}>${esc(trT(s,v))}</p></div>`:''; }).join('')||`<div class="card note">${L('من ورقة أي آية اختر «قارِن».','From any ayah sheet, choose “Compare”.')}</div>`}</div></div>`;
   el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{ S.cmp.splice(+b.dataset.cx,1); save(); render(); }); };
@@ -3761,11 +4221,9 @@ try{ Object.assign(window.__athar2,{skySet,skySheet,supportSheet,mqNear,gWishes}
    Each mosque picture costs $1, once; Al-Aqsa, al-Masjid an-Nabawi and al-Masjid al-Haram stay free.
    The lock shows only where a store is connected (window.ATHAR_STORE, set by the phone apps once in-app purchases
    are set up in App Store Connect and Google Play). Without a store every picture stays free, so nobody loses a picture.
-   Pictures already in use when the store first appears stay unlocked. Test with ?store=test (no money is taken).
+   Pictures already in use when the store first appears stay unlocked.
    Store bridge: {ready:true, price(productId)->'$1.00', buy(productId)->Promise<boolean>, restore()->Promise<productId[]>} */
 const ART_PRICE_USD=1, ART_FREE=['dusk01','dusk02','dusk03'], artPid=id=>'athar.art.'+id;
-if(/[?&]store=test\b/.test(location.search)&&!window.ATHAR_STORE){ const K='athar.teststore', got=()=>JSON.parse(localStorage.getItem(K)||'[]');
-  window.ATHAR_STORE={ready:true,test:true,price:()=>'$1.00',buy:pid=>{ const g=got(); if(!g.includes(pid)) g.push(pid); localStorage.setItem(K,JSON.stringify(g)); return Promise.resolve(true); },restore:()=>Promise.resolve(got())}; }
 function artStore(){ const st=window.ATHAR_STORE; return st&&st.ready?st:null; }
 function artPrice(id){ const st=artStore(); let p=''; try{ p=st&&id&&st.price?st.price(artPid(id)):''; }catch(e){} return p||('$'+ART_PRICE_USD.toFixed(2)); }
 function artLocked(id){ if(!id||id==='svg'||!artStore()||ART_FREE.includes(id)||!artOf(id)) return false;
@@ -3787,7 +4245,7 @@ try{ Object.assign(window.__athar2,{artLocked,artStore,artBuySheet,artRestore});
 /* ═════════ v2.81 — plan batch: rak'ah counter, qada, fasting, goals, reading history, wide two-page reading ═════════ */
 /* reading history: every change of S.last is logged (max 60) */
 setInterval(()=>{ try{ const l=S.last; if(!l) return; const k=JSON.stringify(l), h=S.hist=S.hist||[]; if(!h.length||h[0].k!==k){ h.unshift({k,l,at:Date.now()}); S.hist=h.slice(0,60); save(); } }catch(e){} },4000);
-SCREENS.history=el=>{ const D=window.QURAN_DATA||[], H=S.hist||[]; el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('سجل القراءة','Reading history'),L('آخر ما قرأت','Where you have read'))}${H.length?H.map(h=>{ const l=h.l, s=l.s||1; return `<button class="card between" style="width:100%;text-align:start" data-goto="${l.page?'printed':'reader'}" data-p='${JSON.stringify(l.page?{page:l.page}:{s,v:l.v||1})}'><span><b>${esc((D[s-1]||[])[1]||'')}</b> <span class="note">${l.page?L('صفحة ','Page ')+num(l.page):num(s)+':'+num(l.v||1)}</span></span><span class="note">${new Date(h.at).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></button>`; }).join(''):`<div class="card note">${L('سيظهر هنا ما تقرؤه.','What you read will appear here.')}</div>`}</div>`; };
+SCREENS.history=el=>{ const D=window.QURAN_DATA||[], H=S.hist||[]; el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('سجل القراءة','Reading history'),L('آخر ما قرأت','Where you have read'))}${H.length?H.map(h=>{ const l=h.l, s=l.s||1; return `<button class="card between" style="width:100%;text-align:start" data-goto="${l.page?'printed':'reader'}" data-p='${esc(JSON.stringify(l.page?{page:l.page}:{s,v:l.v||1}))}'><span><b>${esc((D[s-1]||[])[1]||'')}</b> <span class="note">${l.page?L('صفحة ','Page ')+num(l.page):num(s)+':'+num(l.v||1)}</span></span><span class="note">${new Date(h.at).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></button>`; }).join(''):`<div class="card note">${L('سيظهر هنا ما تقرؤه.','What you read will appear here.')}</div>`}</div>`; };
 /* rak'ah counter: big tap target, private, no rulings */
 SCREENS.rakah=el=>{ let n=0; const draw=()=>{ el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('عدّاد الركعات','Rak‘ah counter'),L('اضغط في أي مكان بعد كل ركعة','Tap anywhere after each rak‘ah'))}<button data-rk style="width:100%;height:55vh;border-radius:28px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:120px" class="disp">${num(n)}</button><div class="grid2" style="margin-top:12px"><button class="btn s2" data-rm>−1</button><button class="btn s2" data-r0>${L('تصفير','Reset')}</button></div><p class="note">${L('أداة مساعدة على التذكّر فقط.','A memory aid only.')}</p></div>`; $('[data-rk]',el).onclick=()=>{ n++; hapt&&hapt(); draw(); }; $('[data-rm]',el).onclick=()=>{ n=Math.max(0,n-1); draw(); }; $('[data-r0]',el).onclick=()=>{ n=0; draw(); }; }; draw(); };
 /* qada log: user enters owed count per prayer and logs made-up prayers */
@@ -4040,30 +4498,58 @@ const QNAMES={tafsir:{saadi:['تفسير السعدي','Tafsir al-Sa‘di'],muya
  recite:{afasy:['مشاري العفاسي','Mishari al-Afasy'],husary:['محمود خليل الحصري','al-Husary'],minshawi:['محمد صديق المنشاوي','al-Minshawi'],dosari:['ياسر الدوسري','Yasser al-Dosari'],sudais:['عبد الرحمن السديس','al-Sudais']}};
 const QKIND={tafsir:L('التفاسير','Tafsirs'),translation:L('الترجمات','Translations'),translit:L('النطق بالحروف اللاتينية','Transliteration'),recite:L('تلاوات بتوقيت الكلمات','Recitations with word timing')};
 const qn=(k,s)=>{ const n=(QNAMES[k]||{})[s]; return n?L(n[0],n[1]):s; };
-async function qget(path,{store=true}={}){ let c=null; try{ c='caches' in window?await caches.open(QCACHE):null; const hit=c&&await c.match(QBASES[0]+path); if(hit) return hit.json(); }catch(e){}
-  let last; for(const b of QBASES){ try{ const r=await fetch(b+path); if(!r.ok) throw new Error(r.status); if(c&&store) try{ await c.put(QBASES[0]+path,r.clone()); }catch(e){} return await r.json(); }catch(e){ last=e; } }
-  throw new Error(L('تعذّر الوصول إلى خادم البيانات. تحقّق من الاتصال.','Could not reach the data server. Check your connection.')+(last?` (${last.message})`:'')); }
+const qSlugOk=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(s);
+const qKindOk=k=>Object.prototype.hasOwnProperty.call(QKIND,k);
+const qCatValid=d=>!!(d&&typeof d==='object'&&Array.isArray(d.items)&&d.items.every(it=>it&&typeof it==='object'&&qKindOk(it.kind)&&qSlugOk(it.slug)));
+async function qget(path,{store=true,signal}={}){ let c=null; const isCat=path==='catalog.json';
+  try{ c='caches' in window?await caches.open(QCACHE):null; const hit=c&&await c.match(QBASES[0]+path);
+    if(hit){ try{ const d=await hit.json(); if(isCat&&!qCatValid(d)) throw new Error('Invalid catalog shape'); return d; }catch(e){ try{ await c.delete(QBASES[0]+path); }catch(_){} } } }catch(e){}
+  let last, kind='network';
+  for(const b of QBASES){ if(signal&&signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; }
+    try{ const r=await fetch(b+path,{signal});
+    if(!r.ok){ kind='http'; last=new Error(String(r.status)); continue; }
+    let txt; try{ txt=await r.text(); }catch(e){ if(e&&e.name==='AbortError') throw e; kind='network'; last=e; continue; }
+    let d; try{ d=JSON.parse(txt); }catch(e){ kind='parse'; last=new Error('Invalid JSON'); continue; }
+    if(isCat&&!qCatValid(d)){ kind='shape'; last=new Error('Invalid catalog shape'); continue; }
+    if(c&&store) try{ await c.put(QBASES[0]+path,new Response(txt,{headers:{'Content-Type':'application/json'}})); }catch(e){}
+    return d; }catch(e){ if(e&&e.name==='AbortError') throw e; kind='network'; last=e; } }
+  const msg=kind==='parse'||kind==='shape'
+    ?L('ملف الفهرس تالف أو غير صالح.','The catalog file is corrupted or invalid.')
+    :kind==='http'
+      ?L(`تعذّر تحميل البيانات من الخادم (خطأ ${last?last.message:''}).`,`Could not load data from the server (HTTP ${last?last.message:''}).`)
+      :L('تعذّر الوصول إلى خادم البيانات. تحقّق من الاتصال.','Could not reach the data server. Check your connection.');
+  const err=new Error(msg+(last&&kind==='network'?` (${last.message})`:'')); err.qkind=kind; throw err; }
 async function qHave(kind,slug){ if(!('caches' in window)) return 0; try{ const c=await caches.open(QCACHE), ks=await c.keys(); return ks.filter(r=>r.url.includes(`/${kind}/${slug}/`)).length; }catch(e){ return 0; } }
-const qSafe=h=>{ const t=document.createElement('template'); t.innerHTML=String(h||''); t.content.querySelectorAll('script,style,iframe,object,embed,link,img').forEach(x=>x.remove()); t.content.querySelectorAll('*').forEach(x=>{ [...x.attributes].forEach(a=>{ if(!['class','lang','dir'].includes(a.name)) x.removeAttribute(a.name); }); }); return t.innerHTML; };
+const qSafe=h=>{ const t=document.createElement('template'); t.innerHTML=String(h||''); t.content.querySelectorAll('script,style,iframe,object,embed,link,img').forEach(x=>x.remove()); t.content.querySelectorAll('*').forEach(x=>{ [...x.attributes].forEach(a=>{ if(!['lang','dir'].includes(a.name.toLowerCase())) x.removeAttribute(a.name); }); }); return t.innerHTML; };
 /* library: browse, download all, delete, choose defaults */
 SCREENS.qullib=async el=>{ let CAT; el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('مكتبة QUL','QUL library'),L('تُنزّل من خادمنا عند الحاجة','Downloaded from our server when needed'))}<div data-ql><p class="note">${L('جارٍ التحميل…','Loading…')}</p></div></div>`;
   const box=$('[data-ql]',el);
-  try{ CAT=await qget('catalog.json',{store:true}); }catch(e){ box.innerHTML=`<div class="card note">${esc(e.message)}</div>`; return; }
+  try{ CAT=await qget('catalog.json',{store:true}); }catch(e){
+    box.innerHTML=`<div class="card"><p class="note">${esc(e.message)}</p><div class="row" style="gap:8px;margin-top:10px"><button class="btn s2 sm" data-ql-retry>${L('إعادة المحاولة','Retry')}</button><button class="btn s2 sm" data-ql-del>${L('حذف الذاكرة المؤقتة','Delete cache')}</button></div></div>`;
+    box.querySelector('[data-ql-retry]').onclick=()=>SCREENS.qullib(el);
+    box.querySelector('[data-ql-del]').onclick=async()=>{ try{ const c=await caches.open(QCACHE); await c.delete(QBASES[0]+'catalog.json'); }catch(_){} toast(L('حُذف الفهرس المؤقت','Cached catalog deleted')); SCREENS.qullib(el); };
+    return; }
   const def={tafsir:S.qTafsir||'saadi',translation:S.qTrans||'sahih',translit:S.qTranslit||'tajweed',recite:S.qRecite||'afasy'};
   const rows=await Promise.all(CAT.items.map(async it=>[it,await qHave(it.kind,it.slug)]));
-  box.innerHTML=`<p class="note" style="margin:0 4px 10px">${L('كل كتاب يُنزّل سورةً سورة عند فتحها. يمكنك تنزيل الكتاب كاملًا للقراءة دون إنترنت.','Each book downloads one surah at a time as you open it. You can download a whole book to read offline.')}</p>`+
-   Object.keys(QKIND).map(k=>`<div class="eyebrow" style="margin:14px 4px 6px">${QKIND[k]}</div>`+rows.filter(([it])=>it.kind===k).map(([it,h])=>`<div class="card"><div class="between"><div><b>${qn(k,it.slug)}</b><div class="note">${(it.bytes/1048576).toFixed(1)} MB · ${h>=114?L('محفوظ كاملًا','Fully saved'):h?L(`${num(h)} من ١١٤ سورة`,`${h} of 114 surahs`):L('غير محفوظ','Not saved')}</div></div><button class="chip ${def[k]===it.slug?'on':''}" data-qdef="${k}:${it.slug}">${def[k]===it.slug?L('الافتراضي','Default'):L('اجعله افتراضيًا','Make default')}</button></div>
-     <div class="row" style="gap:8px;margin-top:8px"><button class="btn s2 sm" data-qdl="${k}:${it.slug}">${ic('dl',16)} ${h>=114?L('تحديث','Refresh'):L('تنزيل الكل','Download all')}</button>${h?`<button class="btn s2 sm" data-qrm="${k}:${it.slug}">${L('حذف','Delete')}</button>`:''}<span class="note" data-qp="${k}:${it.slug}"></span></div></div>`).join('')).join('')+
+  box.innerHTML=`<button class="btn s2 sm" data-goto="downloads" style="width:100%;margin-bottom:10px">${ic('dl',16)} ${L('مدير التنزيلات الموحّد','Unified downloads manager')}</button><p class="note" style="margin:0 4px 10px">${L('كل كتاب يُنزّل سورةً سورة عند فتحها. يمكنك تنزيل الكتاب كاملًا للقراءة دون إنترنت.','Each book downloads one surah at a time as you open it. You can download a whole book to read offline.')}</p>`+
+   Object.keys(QKIND).map(k=>`<div class="eyebrow" style="margin:14px 4px 6px">${QKIND[k]}</div>`+rows.filter(([it])=>it.kind===k&&qSlugOk(it.slug)).map(([it,h])=>`<div class="card"><div class="between"><div><b>${esc(qn(k,it.slug))}</b><div class="note">${esc(dlFmtSize(it.bytes||0))} · ${h>=114?L('محفوظ كاملًا','Fully saved'):h?L(`${num(h)} من ١١٤ سورة`,`${h} of 114 surahs`):L('غير محفوظ','Not saved')}</div></div><button class="chip ${def[k]===it.slug?'on':''}" data-qdef="${esc(k)}:${esc(it.slug)}">${def[k]===it.slug?L('الافتراضي','Default'):L('اجعله افتراضيًا','Make default')}</button></div>
+     <div class="row" style="gap:8px;margin-top:8px"><button class="btn s2 sm" data-qdl="${esc(k)}:${esc(it.slug)}" data-qbytes="${it.bytes||0}">${ic('dl',16)} ${h>=114?L('تحديث','Refresh'):L('تنزيل الكل','Download all')}</button>${h?`<button class="btn s2 sm" data-qrm="${esc(k)}:${esc(it.slug)}">${L('حذف','Delete')}</button>`:''}<span class="note" data-qp="${esc(k)}:${esc(it.slug)}"></span></div></div>`).join('')).join('')+
    `<p class="note" style="margin-top:12px">${L('المصدر: المكتبة القرآنية الشاملة QUL (qul.tarteel.ai)، مستضافة على خادم أثر.','Source: Quranic Universal Library (qul.tarteel.ai), hosted on ATHAR’s server.')}</p>`;
   box.querySelectorAll('[data-qdef]').forEach(b=>b.onclick=()=>{ const [k,sl]=b.dataset.qdef.split(':'); S[{tafsir:'qTafsir',translation:'qTrans',translit:'qTranslit',recite:'qRecite'}[k]]=sl; save(); SCREENS.qullib(el); });
   box.querySelectorAll('[data-qrm]').forEach(b=>b.onclick=async()=>{ const [k,sl]=b.dataset.qrm.split(':'); const c=await caches.open(QCACHE); for(const r of await c.keys()) if(r.url.includes(`/${k}/${sl}/`)) await c.delete(r); toast(L('حُذف','Deleted')); SCREENS.qullib(el); });
-  box.querySelectorAll('[data-qdl]').forEach(b=>b.onclick=async()=>{ if(typeof wifiOnly==='function'&&wifiOnly()){ toast(L('التنزيل عبر Wi-Fi فقط مفعّل.','Wi-Fi-only downloads are on.')); return; } const [k,sl]=b.dataset.qdl.split(':'), pr=box.querySelector(`[data-qp="${k}:${sl}"]`); b.disabled=true; let ok=0;
-    for(let s=1;s<=114;s++){ try{ const c=await caches.open(QCACHE); if(b.textContent.includes(L('تحديث','Refresh'))) await c.delete(QBASES[0]+`${k}/${sl}/${s}.json`); await qget(`${k}/${sl}/${s}.json`); ok++; }catch(e){} pr.textContent=`${num(s)}/١١٤`; }
-    toast(ok===114?L('اكتمل التنزيل','Download complete'):L(`نُزّلت ${num(ok)} سورة`,`${ok} surahs downloaded`)); SCREENS.qullib(el); }); };
+  box.querySelectorAll('[data-qdl]').forEach(b=>b.onclick=async()=>{ const [k,sl]=b.dataset.qdl.split(':'), key=`qul:${k}:${sl}`, pr=box.querySelector(`[data-qp="${k}:${sl}"]`);
+    if(DL_JOBS.has(key)){ DL_JOBS.get(key).abort(); return; }
+    if(typeof wifiOnly==='function'&&wifiOnly()){ toast(L('التنزيل عبر Wi-Fi فقط مفعّل.','Wi-Fi-only downloads are on.')); return; }
+    const bytes=+b.dataset.qbytes||0, isRefresh=b.textContent.includes(L('تحديث','Refresh'));
+    if(!(await dlConfirm(qn(k,sl),bytes,false))) return;
+    b.innerHTML=L('إلغاء','Cancel');
+    try{ const ok=await qulBulkDownload(k,sl,bytes,s=>{ pr.textContent=`${num(s)}/١١٤`; },isRefresh); toast(ok===114?L('اكتمل التنزيل','Download complete'):L(`نُزّلت ${num(ok)} سورة`,`${ok} surahs downloaded`)); }
+    catch(e){ toast(e&&e.name==='AbortError'?L('أُلغي التنزيل — غير مكتمل','Download cancelled — not ready'):L('تعذّر التنزيل','Download failed')); }
+    SCREENS.qullib(el); }); };
 /* per-ayah reader: tafsir + translation + transliteration + theme + surah info */
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-aqt]'); if(!a) return; const [s,v]=a.dataset.aqt.split(':').map(Number); document.querySelectorAll('dialog[open]').forEach(d=>d.close()); go('qtafsir',{s,v}); },true);
 SCREENS.qtafsir=async(el,p={})=>{ const s=+p.s||1, v=+p.v||1, D=QD(), tf=p.t||S.qTafsir||'saadi', tr=S.qTrans||'sahih', tl=S.qTranslit||'tajweed';
-  el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(qn('tafsir',tf),`${esc((D[s-1]||[])[1]||'')} ${num(s)}:${num(v)}`)}
+  el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(esc(qn('tafsir',tf)),`${esc((D[s-1]||[])[1]||'')} ${num(s)}:${num(v)}`)}
    <div class="between" style="margin-bottom:10px"><button class="btn s2 sm" data-tp ${v<=1?'disabled':''}>‹</button><button class="btn s2 sm" data-goto="sinfo" data-p='{"s":${s}}'>${L('عن السورة','About the surah')}</button><button class="btn s2 sm" data-tn ${D[s-1]&&v>=D[s-1][4].length?'disabled':''}>›</button></div>
    <div class="chips" style="overflow-x:auto;flex-wrap:nowrap;margin-bottom:10px">${Object.keys(QNAMES.tafsir).map(k=>`<button class="chip ${k===tf?'on':''}" data-tfs="${k}">${qn('tafsir',k)}</button>`).join('')}</div>
    <div class="card"><p class="ar" style="font-size:23px;line-height:2;text-align:center">${esc(ayT(s+':'+v))}</p><p class="note" dir="ltr" data-tl></p><p dir="ltr" data-tr style="margin-top:6px"></p><p class="note" data-th style="margin-top:6px"></p></div>
@@ -4085,7 +4571,7 @@ const _wbw=SCREENS.wbw; SCREENS.wbw=async(el,p={})=>{ await _wbw(el,p); const s=
   bar.innerHTML=`<button class="btn sm" data-wplay>▶ ${L('استمع مع تظليل الكلمات','Listen with word highlighting')}</button><button class="chip ${S.wbwTaj?'on':''}" data-wtaj>${L('ألوان التجويد','Tajweed colours')}</button><button class="chip" data-goto="qtafsir" data-p='{"s":${s},"v":${v}}'>${L('التفسير','Tafsir')}</button>`;
   grid.before(bar);
   const cards=[...grid.querySelectorAll('.wbw')];
-  if(S.wbwTaj) qget(`tajweed/${s}.json`).then(T=>{ (T[v]||[]).forEach((h,i)=>{ const a=cards[i]&&cards[i].querySelector('.ar'); if(a) a.innerHTML=qSafe(h).replace(/<rule class="?([a-z_]+)"?>/g,'<span class="tj-$1">').replace(/<\/rule>/g,'</span>'); }); }).catch(()=>{});
+  if(S.wbwTaj) qget(`tajweed/${s}.json`).then(T=>{ (T[v]||[]).forEach((h,i)=>{ const a=cards[i]&&cards[i].querySelector('.ar'); if(a){ const raw=String(h||'').replace(/<rule\s+class="?([a-z_]+)"?>/gi,'\u0001$1\u0002').replace(/<\/rule>/gi,'\u0003'); a.innerHTML=qSafe(raw).replace(/\u0001([a-z_]+)\u0002/g,'<span class="tj-$1">').replace(/\u0003/g,'</span>'); } }); }).catch(()=>{});
   $('[data-wtaj]',bar).onclick=()=>{ S.wbwTaj=!S.wbwTaj; save(); go('wbw',{s,v}); };
   $('[data-wplay]',bar).onclick=async()=>{ try{ const R=await qget(`recite/${S.qRecite||'afasy'}/${s}.json`), [url,seg]=R[v]||[]; if(!url) throw new Error('—'); const au=new Audio(url); let raf; const tick=()=>{ const ms=au.currentTime*1000; cards.forEach(c=>c.classList.remove('wnow')); const cur=seg.find(x=>ms>=x[1]&&ms<x[2]); if(cur&&cards[cur[0]-1]) cards[cur[0]-1].classList.add('wnow'); raf=requestAnimationFrame(tick); };
       au.onended=()=>{ cancelAnimationFrame(raf); cards.forEach(c=>c.classList.remove('wnow')); }; await au.play(); tick(); }catch(e){ toast(ONCLAUDE?L('التلاوة محجوبة داخل claude.ai؛ تعمل في التطبيق المثبّت.','Recitation is blocked inside claude.ai; it works in the installed app.'):L('تعذّر تشغيل التلاوة.','Could not play the recitation.')); } }; };
@@ -4094,8 +4580,8 @@ P280.unshift(['qullib','dl',L('مكتبة QUL: تفاسير وترجمات وت�
 /* ═════════ v2.94 — page-exact KFGQPC mushafs (QUL V1 1405H, V2 1421H, V4 tajweed 1441H), pages + per-page fonts from our server ═════════ */
 const QMUSH={v1:L('مصحف المدينة ١٤٠٥هـ (QPC V1)','Madinah Mushaf 1405H (QPC V1)'),v2:L('مصحف المدينة ١٤٢١هـ (QPC V2)','Madinah Mushaf 1421H (QPC V2)'),v4:L('مصحف التجويد الملوّن ١٤٤١هـ (QPC V4)','Colour-tajweed Mushaf 1441H (QPC V4)')};
 const QFONTS={};
-async function qBin(path){ let c=null; try{ c=await caches.open(QCACHE); const h=await c.match(QBASES[0]+path); if(h) return h.arrayBuffer(); }catch(e){}
-  for(const b of QBASES){ try{ const r=await fetch(b+path); if(!r.ok) continue; if(c) try{ await c.put(QBASES[0]+path,r.clone()); }catch(e){} return await r.arrayBuffer(); }catch(e){} } throw new Error(L('تعذّر تنزيل خط الصفحة.','Could not download the page font.')); }
+async function qBin(path,{signal}={}){ let c=null; try{ c=await caches.open(QCACHE); const h=await c.match(QBASES[0]+path); if(h) return h.arrayBuffer(); }catch(e){}
+  for(const b of QBASES){ if(signal&&signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; } try{ const r=await fetch(b+path,{signal}); if(!r.ok) continue; if(c) try{ await c.put(QBASES[0]+path,r.clone()); }catch(e){} return await r.arrayBuffer(); }catch(e){ if(e&&e.name==='AbortError') throw e; } } throw new Error(L('تعذّر تنزيل خط الصفحة.','Could not download the page font.')); }
 async function qPageFont(v,p){ const n=`qpc_${v}_${p}`; if(QFONTS[n]) return n; const buf=await qBin(`mushaf/${v}/fonts/p${p}.woff2`); const f=new FontFace(n,buf,{display:'block'}); await f.load(); document.fonts.add(f); QFONTS[n]=1; return n; }
 SCREENS.qpage=async(el,p={})=>{ const v=p.v||S.qMush||'v2', pg=Math.min(604,Math.max(1,+p.p||+(S.qPage||{})[v]||1)); S.qMush=v; S.qPage=Object.assign(S.qPage||{},{[v]:pg}); save(); const D=QD();
   el.innerHTML=`<div class="scr qpscr" style="padding-bottom:110px">${title(QMUSH[v],L(`صفحة ${num(pg)}`,`Page ${pg}`))}
@@ -4106,8 +4592,14 @@ SCREENS.qpage=async(el,p={})=>{ const v=p.v||S.qMush||'v2', pg=Math.min(604,Math
   $('[data-qnext]',el).onclick=()=>go('qpage',{v,p:pg+1}); $('[data-qprev]',el).onclick=()=>go('qpage',{v,p:pg-1});
   el.querySelectorAll('[data-qmv]').forEach(b=>b.onclick=()=>go('qpage',{v:b.dataset.qmv}));
   $('[data-qgo]',el).onclick=()=>{ const n=+prompt(L('رقم الصفحة (١–٦٠٤)','Page number (1–604)'),pg); if(n) go('qpage',{v,p:n}); };
-  $('[data-qall]',el).onclick=async e=>{ if(typeof wifiOnly==='function'&&wifiOnly()){ toast(L('التنزيل عبر Wi-Fi فقط مفعّل.','Wi-Fi-only downloads are on.')); return; } e.target.disabled=true; const pr=$('[data-qprog]',el); let ok=0;
-    for(let i=1;i<=604;i++){ try{ await qget(`mushaf/${v}/pages/${i}.json`); await qBin(`mushaf/${v}/fonts/p${i}.woff2`); ok++; }catch(_){} if(pr) pr.textContent=`${num(i)}/٦٠٤`; } toast(L(`حُفظت ${num(ok)} صفحة`,`${ok} pages saved`)); e.target.disabled=false; };
+  $('[data-qall]',el).onclick=async e=>{ const btn=e.target.closest('[data-qall]'), key=`qmush:${v}`, pr=$('[data-qprog]',el);
+    if(DL_JOBS.has(key)){ DL_JOBS.get(key).abort(); return; }
+    if(typeof wifiOnly==='function'&&wifiOnly()){ toast(L('التنزيل عبر Wi-Fi فقط مفعّل.','Wi-Fi-only downloads are on.')); return; }
+    if(!(await dlConfirm(QMUSH[v],0,true))) return;
+    btn.textContent=L('إلغاء التنزيل','Cancel download');
+    try{ const ok=await qmushBulkDownload(v,i=>{ if(pr) pr.textContent=`${num(i)}/٦٠٤`; }); toast(ok===604?L('اكتمل حفظ المصحف','Whole mushaf saved'):L(`حُفظت ${num(ok)} صفحة`,`${ok} pages saved`)); }
+    catch(err){ toast(err&&err.name==='AbortError'?L('أُلغي التنزيل — غير مكتمل','Download cancelled — not ready'):L('تعذّر إكمال التنزيل','Download failed')); }
+    btn.innerHTML=`${ic('dl',14)} ${L('تنزيل المصحف كاملًا','Download whole mushaf')}`; };
   let x0=null; const box=$('[data-qp]',el); box.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true}); box.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>60) go('qpage',{v,p:dx>0?Math.min(604,pg+1):Math.max(1,pg-1)}); });
   try{ const [lines,font]=await Promise.all([qget(`mushaf/${v}/pages/${pg}.json`),qPageFont(v,pg)]);
     box.innerHTML=lines.map(([t,cen,su,ws])=>t==='surah_name'?`<div class="qline qsur"><span>${L('سورة','Surah')} ${esc((D[su-1]||[])[1]||'')}</span></div>`:t==='basmallah'?`<div class="qline qbas ar">${esc(ayT('1:1'))}</div>`:`<div class="qline ${cen?'qcen':''}" style="font-family:'${font}'">${ws.map(([g,loc])=>`<span data-qw="${loc}">${esc(g)}</span>`).join('')}</div>`).join('');
@@ -4116,3 +4608,98 @@ SCREENS.qpage=async(el,p={})=>{ const v=p.v||S.qMush||'v2', pg=Math.min(604,Math
     if(pg<604){ qget(`mushaf/${v}/pages/${pg+1}.json`).catch(()=>{}); qBin(`mushaf/${v}/fonts/p${pg+1}.woff2`).catch(()=>{}); }
   }catch(e){ box.innerHTML=`<div class="card note">${esc(e.message)}</div>`; } };
 P280.unshift(['qpage','book',L('مصاحف المدينة المطابقة للطبعة (QPC)','Page-exact Madinah mushafs (QPC)')]);
+
+/* ═════════ Brief 023 — Unified Downloads Manager (QUL, Mushaf PDF, Audio) ═════════ */
+const DL_LIMIT_BYTES=50*1024*1024;
+const DL_JOBS=new Map();
+const dlFmtSize=b=>b>0?(b/1048576).toFixed(1)+' MB':L('الحجم غير معروف','Size unknown');
+function dlSetState(key,patch){ S.dlState=S.dlState||{}; S.dlState[key]=Object.assign({},S.dlState[key]||{},patch,{at:Date.now()}); save(); }
+function dlGetState(key){ const st=(S.dlState||{})[key]; if(!st) return {status:'idle',done:0,total:0,bytes:0,err:''}; if(st.status==='downloading'&&!DL_JOBS.has(key)) return Object.assign({},st,{status:'failed',err:st.err||L('توقف التنزيل قبل اكتماله','Download interrupted before completion')}); return st; }
+function dlConfirm(label,bytes,isBundle){ const need=!!isBundle||(bytes>0&&bytes>DL_LIMIT_BYTES); if(!need) return Promise.resolve(true);
+  return new Promise(res=>{ const sz=dlFmtSize(bytes); const w=sheet(L('تأكيد التنزيل','Confirm download'),`<p style="line-height:1.7">${esc(label)}</p><p class="note" style="margin:8px 0 14px">${L('الحجم: ','Size: ')}<b>${esc(sz)}</b>${isBundle?' · '+L('حزمة مصحف كاملة','Whole-mushaf bundle'):''}</p><div class="grid2"><button class="btn s2" data-no>${L('إلغاء','Cancel')}</button><button class="btn" data-yes>${L('بدء التنزيل','Start download')}</button></div>`);
+    let done=false; const fin=v=>{ if(done) return; done=true; w.remove(); res(v); };
+    w.querySelector('[data-no]').onclick=()=>fin(false); w.querySelector('[data-yes]').onclick=()=>fin(true); w.addEventListener('close',()=>fin(false)); }); }
+async function qulBulkDownload(k,sl,bytes,onp,refresh){ const key=`qul:${k}:${sl}`; if(DL_JOBS.has(key)) return;
+  const ac=new AbortController(); DL_JOBS.set(key,ac); dlSetState(key,{status:'downloading',done:0,total:114,bytes:bytes||0,err:''});
+  let ok=0; try{ const c='caches' in window?await caches.open(QCACHE):null;
+    for(let s=1;s<=114;s++){ if(ac.signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; }
+      try{ if(refresh&&c) await c.delete(QBASES[0]+`${k}/${sl}/${s}.json`); await qget(`${k}/${sl}/${s}.json`,{signal:ac.signal}); ok++; }catch(e){ if(e&&e.name==='AbortError') throw e; }
+      onp&&onp(s,114,ok); }
+    const st=ok===114?'ready':'failed'; dlSetState(key,{status:st,done:ok,total:114,bytes:bytes||0,err:st==='ready'?'':L(`نُزّلت ${num(ok)} من ١١٤ سورة فقط`,`Only ${ok} of 114 surahs downloaded`)});
+    return ok;
+  }catch(e){ dlSetState(key,{status:e&&e.name==='AbortError'?'cancelled':'failed',done:ok,total:114,bytes:bytes||0,err:String(e&&e.message||e)}); throw e; }finally{ DL_JOBS.delete(key); } }
+async function qmushBulkDownload(v,onp){ const key=`qmush:${v}`; if(DL_JOBS.has(key)) return;
+  const ac=new AbortController(); DL_JOBS.set(key,ac); dlSetState(key,{status:'downloading',done:0,total:604,bytes:0,err:''});
+  let ok=0; try{
+    for(let i=1;i<=604;i++){ if(ac.signal.aborted){ const e=new Error('aborted'); e.name='AbortError'; throw e; }
+      try{ await qget(`mushaf/${v}/pages/${i}.json`,{signal:ac.signal}); await qBin(`mushaf/${v}/fonts/p${i}.woff2`,{signal:ac.signal}); ok++; }catch(e){ if(e&&e.name==='AbortError') throw e; }
+      onp&&onp(i,604,ok); }
+    const st=ok===604?'ready':'failed'; dlSetState(key,{status:st,done:ok,total:604,bytes:0,err:st==='ready'?'':L(`نُزّلت ${num(ok)} من ٦٠٤ صفحات فقط`,`Only ${ok} of 604 pages downloaded`)});
+    return ok;
+  }catch(e){ dlSetState(key,{status:e&&e.name==='AbortError'?'cancelled':'failed',done:ok,total:604,bytes:0,err:String(e&&e.message||e)}); throw e; }finally{ DL_JOBS.delete(key); } }
+SCREENS.downloads=async el=>{
+  el.innerHTML=`<div class="scr" style="padding-bottom:110px">${title(L('مدير التنزيلات','Downloads manager'),L('QUL · المصاحف · الصوتيات','QUL · Mushafs · Audio'))}
+    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><input class="field grow" data-dlq placeholder="${L('ابحث في التنزيلات…','Search downloads…')}" style="min-width:160px"><select class="field" data-dlsort style="width:auto"><option value="name">${L('ترتيب: الاسم','Sort: Name')}</option><option value="size">${L('ترتيب: الحجم','Sort: Size')}</option><option value="status">${L('ترتيب: الحالة','Sort: Status')}</option></select></div>
+    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn s2 sm" data-goto="qullib">${L('مكتبة QUL','QUL library')}</button><button class="btn s2 sm" data-goto="audio">${L('تنزيل الصوتيات','Audio downloads')}</button><button class="btn s2 sm" data-goto="qpage">${L('مصاحف QPC','QPC mushafs')}</button></div>
+    <div data-dlbody><p class="note">${L('جارٍ التحميل…','Loading…')}</p></div></div>`;
+  const body=$('[data-dlbody]',el), qIn=$('[data-dlq]',el), sortSel=$('[data-dlsort]',el);
+  let catErr=null, items=[];
+  try{ const CAT=await qget('catalog.json',{store:true});
+    for(const it of CAT.items.filter(x=>qKindOk(x.kind)&&qSlugOk(x.slug))){ const h=await qHave(it.kind,it.slug), key=`qul:${it.kind}:${it.slug}`, ps=dlGetState(key);
+      const status=h>=114?'ready':DL_JOBS.has(key)?'downloading':ps.status==='failed'?'failed':ps.status==='cancelled'?'cancelled':h>0?'partial':'idle';
+      items.push({key,type:'qul',kind:it.kind,slug:it.slug,name:qn(it.kind,it.slug),catLabel:QKIND[it.kind],bytes:it.bytes||0,have:h,total:114,status,err:ps.err||''}); }
+  }catch(e){ catErr=e; }
+  for(const v of Object.keys(QMUSH)){ const key=`qmush:${v}`, ps=dlGetState(key);
+    const status=DL_JOBS.has(key)?'downloading':ps.status==='ready'?'ready':ps.status==='failed'?'failed':ps.status==='cancelled'?'cancelled':'idle';
+    items.push({key,type:'qmush',v,name:QMUSH[v],catLabel:L('مصحف كامل (QPC)','Whole mushaf (QPC)'),bytes:0,have:ps.done||0,total:604,status,err:ps.err||''}); }
+  for(const m of (S.pdfm||[])){ const key='pdf:'+m.id; items.push({key,type:'pdf',id:m.id,name:S.lang==='ar'?m.ar:m.en,catLabel:L('مصحف PDF محفوظ','Saved PDF mushaf'),bytes:m.bytes||0,have:m.pages||0,total:m.pages||0,status:'ready',err:''}); }
+  const rec=S.reciter, adl=S.audioDl[rec]||{}, atot=Object.values(adl).reduce((a,b)=>a+b,0);
+  items.push({key:'audio:'+rec,type:'audio',name:L('تلاوات أوفلاين — ','Offline audio — ')+(RECITERS.find(r=>r[0]===rec)?.[1]||rec),catLabel:L('صوتيات','Audio'),bytes:atot,have:Object.keys(adl).length,total:114,status:Object.keys(adl).length>=114?'ready':Object.keys(adl).length?'partial':'idle',err:''});
+  const rank={downloading:0,failed:1,cancelled:2,partial:3,ready:4,idle:5};
+  const stLabel=it=>it.status==='ready'?L('جاهز ✓','Ready ✓'):it.status==='downloading'?L('جارٍ التنزيل…','Downloading…'):it.status==='partial'?`${num(it.have)}/${num(it.total)}`:it.status==='failed'?L('فشل — أعد المحاولة','Failed — retry'):it.status==='cancelled'?L('أُلغي — غير مكتمل','Cancelled — not ready'):L('غير محفوظ','Not saved');
+  const paint=()=>{ const q=(qIn.value||'').trim().toLowerCase(), srt=sortSel.value;
+    let list=items.filter(it=>!q||it.name.toLowerCase().includes(q)||it.catLabel.toLowerCase().includes(q));
+    list.sort((a,b)=>srt==='size'?(b.bytes||0)-(a.bytes||0):srt==='status'?(rank[a.status]-rank[b.status])||a.name.localeCompare(b.name):a.name.localeCompare(b.name));
+    body.innerHTML=(catErr?`<div class="card" style="margin-bottom:10px"><p class="note">${esc(catErr.message||L('تعذّر تحميل فهرس QUL','Could not load QUL catalog'))}</p><button class="btn s2 sm" data-dl-retry-cat style="margin-top:8px">${L('إعادة المحاولة','Retry')}</button></div>`:'')+
+      (list.length?list.map(it=>`<div class="card" style="margin-bottom:8px"><div class="between"><div><b>${esc(it.name)}</b><div class="note">${esc(it.catLabel)} · ${esc(dlFmtSize(it.bytes))} · <span data-st="${esc(it.key)}">${stLabel(it)}</span></div>${it.err&&it.status==='failed'?`<div class="note" style="color:var(--accent)">${esc(it.err)}</div>`:''}</div>
+        <div class="row" style="gap:6px">${it.type==='audio'?`<button class="btn s2 sm" data-goto="audio">${L('إدارة','Manage')}</button>`:it.type==='pdf'?`<button class="btn s2 sm" data-openpdf="${esc(it.id)}">${L('فتح','Open')}</button><button class="btn s2 sm" data-rmpdf="${esc(it.id)}">${L('حذف','Delete')}</button>`:DL_JOBS.has(it.key)||it.status==='downloading'?`<button class="btn s2 sm" data-cancel="${esc(it.key)}">${L('إلغاء','Cancel')}</button>`:`<button class="btn s2 sm" data-start="${esc(it.key)}">${it.status==='ready'?L('إعادة تنزيل','Re-download'):it.status==='failed'||it.status==='cancelled'?L('إعادة البدء','Restart'):L('تنزيل','Download')}</button>`}</div></div></div>`).join(''):`<div class="card note">${L('لا توجد نتائج مطابقة.','No matching items.')}</div>`);
+    const rc=body.querySelector('[data-dl-retry-cat]'); if(rc) rc.onclick=()=>SCREENS.downloads(el);
+    body.querySelectorAll('[data-openpdf]').forEach(b=>b.onclick=()=>openPdfMushaf(b.dataset.openpdf));
+    body.querySelectorAll('[data-rmpdf]').forEach(b=>b.onclick=async()=>{ await pdfRemove(b.dataset.rmpdf); SCREENS.downloads(el); });
+    body.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ const ac=DL_JOBS.get(b.dataset.cancel); if(ac) ac.abort(); const it=items.find(x=>x.key===b.dataset.cancel); if(it){ it.status='cancelled'; dlSetState(it.key,{status:'cancelled'}); paint(); } });
+    body.querySelectorAll('[data-start]').forEach(b=>b.onclick=async()=>{ const it=items.find(x=>x.key===b.dataset.start); if(!it||DL_JOBS.has(it.key)||it.status==='downloading') return;
+      if(typeof wifiOnly==='function'&&wifiOnly()){ toast(L('التنزيل عبر Wi-Fi فقط مفعّل.','Wi-Fi-only downloads are on.')); return; }
+      const ok=await dlConfirm(it.name,it.bytes,it.type==='qmush'); if(!ok||DL_JOBS.has(it.key)||it.status==='downloading') return;
+      it.status='downloading'; paint();
+      try{ if(it.type==='qul'){ await qulBulkDownload(it.kind,it.slug,it.bytes,(s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; },it.have>=114); }
+        else if(it.type==='qmush'){ await qmushBulkDownload(it.v,(s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; }); }
+        toast(L('اكتمل التنزيل','Download complete'));
+      }catch(e){ toast(e&&e.name==='AbortError'?L('أُلغي التنزيل','Download cancelled'):L('تعذّر إكمال التنزيل','Download failed')); }
+      SCREENS.downloads(el); }); };
+  qIn.oninput=paint; sortSel.onchange=paint; paint(); };
+P280.unshift(['downloads','dl',L('مدير التنزيلات (QUL · المصاحف · الصوتيات)','Downloads manager (QUL, Mushafs, Audio)')]);
+
+/* Accessibility: Sheet Tab focus trap (Escape handled once in U9 above) */
+document.addEventListener('keydown', (e) => {
+  const layer = document.getElementById('layer');
+  const sheets = layer && layer.querySelectorAll('.sheet');
+  const sheet = sheets && sheets.length ? sheets[sheets.length - 1] : null;
+  if (!sheet) return;
+  if (e.key === 'Tab') {
+    const focusables = [...sheet.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    } else if (!sheet.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});

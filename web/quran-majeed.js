@@ -228,7 +228,7 @@ function open(ctx,at){
   if(!document.getElementById('qmjcss')){ const st=document.createElement('style'); st.id='qmjcss'; st.textContent=CSS; document.head.appendChild(st); }
   const meta=document.querySelector('meta[name="theme-color"]'), metaWas=meta?meta.getAttribute('content'):null;
 
-  const st={ D:null, list:[], surah:(at&&at[0])||(store.last&&store.last[0])||2, verses:[], loading:true, error:'', tr:false, repeat:'off', pending:null, first:true };
+  const st={ D:null, list:[], surah:(at&&at[0])||(store.last&&store.last[0])||1, verses:[], loading:true, error:'', tr:false, repeat:'off', pending:null, first:true };
   if(at&&at[1]) st.pending=at[1]-1; else if(!at&&store.last&&store.last[0]===st.surah&&store.last[1]>1) st.pending=store.last[1]-1;
   const A={ el:null, idx:0, playing:false, buf:false, err:'', key:'' };
 
@@ -345,7 +345,7 @@ function open(ctx,at){
   /* ---------- bookmarks ---------- */
   const bmKey=i=>{ const v=st.verses[i]; return v?`${st.surah}:${v.n}`:''; };
   const isBm=i=>{ const k=bmKey(i); return !!k&&store.bookmarks.includes(k); };
-  function toggleBm(){ const k=bmKey(A.idx); if(!k) return; const i=store.bookmarks.indexOf(k); if(i>=0){ store.bookmarks.splice(i,1); toast(T('bmRemoved')); } else { store.bookmarks.push(k); toast(T('bmAdded',{n:N(A.idx+1)})); } persist(); }
+  function toggleBm(){ const k=bmKey(A.idx); if(!k) return; const i=store.bookmarks.indexOf(k); const v=st.verses[A.idx]; if(i>=0){ store.bookmarks.splice(i,1); if(v&&window.ATHAR_UBM) window.ATHAR_UBM.remove({ed:'majeed',s:st.surah,v:v.n}); toast(T('bmRemoved')); } else { store.bookmarks.push(k); if(v&&window.ATHAR_UBM) window.ATHAR_UBM.add({ed:'majeed',s:st.surah,v:v.n}); toast(T('bmAdded',{n:N(A.idx+1)})); } persist(); }
 
   /* ---------- canvas ---------- */
   function renderTop(){ const su=st.list[st.surah-1]; if(!su){ $('[data-top]').innerHTML=''; return; }
