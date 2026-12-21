@@ -4,8 +4,8 @@
 // - Network-first for HTML/CSS/app JS (updates appear immediately)
 // - Bounds runtime cache size (FIFO eviction)
 // - Never wipes athar-qul-*, athar-audio-*, athar-mushaf-*, or athar-*-download caches
-const CACHE_NAME = 'athar-v4-shell-v7';
-const RUNTIME_CACHE = 'athar-v4-runtime-v7';
+const CACHE_NAME = 'athar-v4-shell-v8';
+const RUNTIME_CACHE = 'athar-v4-runtime-v8';
 const MAX_RUNTIME_ENTRIES = 200;
 const PRESERVED_PREFIXES = ['athar-qul-', 'athar-audio-', 'athar-mushaf-'];
 
@@ -18,6 +18,53 @@ const SHELL_ASSETS = [
   './v2.css',
   './fonts-local.css',
   './art/art.js',
+  './art/dusk01.webp',
+  './art/dusk02.webp',
+  './art/dusk03.webp',
+  './art/dusk04.webp',
+  './art/dusk05.webp',
+  './art/dusk06.webp',
+  './art/dusk07.webp',
+  './art/dusk08.webp',
+  './art/m01.webp',
+  './art/m02.webp',
+  './art/m03.webp',
+  './art/m04.webp',
+  './art/m05.webp',
+  './art/m06.webp',
+  './art/m07.webp',
+  './art/m08.webp',
+  './art/m09.webp',
+  './art/m10.webp',
+  './art/m11.webp',
+  './art/m12.webp',
+  './art/m13.webp',
+  './art/m14.webp',
+  './art/m15.webp',
+  './art/m16.webp',
+  './art/m17.webp',
+  './art/m18.webp',
+  './art/m19.webp',
+  './art/m20.webp',
+  './art/m21.webp',
+  './art/m22.webp',
+  './art/m23.webp',
+  './art/m24.webp',
+  './art/m25.webp',
+  './art/m26.webp',
+  './art/m27.webp',
+  './art/m28.webp',
+  './art/m29.webp',
+  './art/m30.webp',
+  './art/m31.webp',
+  './art/m32.webp',
+  './art/m33.webp',
+  './art/m34.webp',
+  './art/m35.webp',
+  './art/mosque-starry.webp',
+  './art/mosque-city-night.webp',
+  './art/mosque-silhouette.webp',
+  './art/ramadan-moon.webp',
   './lang-v2.js',
   './themes.js',
   './themes-noor.js',
@@ -46,6 +93,7 @@ function isImmutableAsset(pathname) {
     pathname.includes('/packs/hafs-printed/') ||
     pathname.includes('/icons/') ||
     pathname.includes('/fonts/') ||
+    (pathname.includes('/art/') && pathname.endsWith('.webp')) ||
     /\/tafsir-.*\.js$/.test(pathname) ||
     /\/quran-data\.js$/.test(pathname) ||
     /\/hisn-data\.js$/.test(pathname)
