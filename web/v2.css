@@ -763,3 +763,34 @@ body.has-mp.mp-in-printed #athar-mp{bottom:calc(162px + env(safe-area-inset-bott
 .ix-list{max-height:60dvh;overflow-y:auto}
 .ix-row.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:12px;padding-inline:8px}
 .ix-pg{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Brief 030: View switch, Ayah Action & Tafsir Sheets, Browse Thumbnails */
+.mp-ay-btn{min-height:36px!important;padding:0 10px!important;font-size:12px!important;font-weight:700;white-space:nowrap}
+.rd-ay-card.sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset}
+body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom))}
+.ay-picker{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));margin-bottom:10px}
+.ay-preview{margin-bottom:10px}
+.ay-act-row{min-height:48px!important;gap:12px;font-size:15px}
+.ay-act-row.on{color:var(--accent)}
+.tfs-ay-head{padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tfs-register{padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--cardSolid,var(--card)));border:1px solid var(--line);border-inline-start:3px solid var(--accent);white-space:pre-line;line-height:1.75;font-size:15px;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.tfs-register.tfs-ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:18.5px;line-height:2.05}
+.tfs-src{margin:10px 2px 0;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.45}
+.br-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.br-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.br-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:12px}
+@media (min-width:520px){.br-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.br-band{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-top:4px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));font-size:12.5px;font-weight:700;color:var(--ink)}
+.br-tile{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:center;min-height:44px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.br-tile.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.br-thumb{position:relative;display:block;width:100%;aspect-ratio:3 / 4.4;border-radius:8px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.br-tile.loaded .br-thumb{background:#ffffff}
+.br-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;text-align:center;color:var(--ink)}
+.br-tile.loaded .br-ph{opacity:0;pointer-events:none}
+.br-ph-n{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.br-ph-s{font-size:10.5px;font-weight:600;color:var(--ink2);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.br-ph-tag{margin-top:2px;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink2)}
+.br-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .15s}
+.br-tile.loaded .br-img{opacity:1}
+.br-foot{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.br-cur{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accent);color:var(--accentInk)}
