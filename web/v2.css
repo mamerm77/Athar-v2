@@ -242,7 +242,7 @@ body.kidsmode [data-back]{visibility:hidden}
 @keyframes step{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
 .hero.living.lit .in{color:#1d1b2b;text-shadow:none}
 .hero.living.lit .in .ib{color:#1d1b2b!important;background:rgba(255,255,255,.45)!important}
-.hero.living.lit .in .pill{color:#1d1b2b!important;background:rgba(255,255,255,.5)}
+.hero.living.lit .in .pill{color:#fff!important;background:rgba(10,18,30,.68)!important}
 .card.skycard{background:color-mix(in srgb,var(--sky-card) 78%,transparent)!important;color:#fff;border-color:rgba(255,255,255,.18)}
 .card.skycard .note,.card.skycard .mut{color:rgba(255,255,255,.75)!important}
 body.nomotion .scene .walkers,body.nomotion .scene .birds{display:none}
@@ -380,14 +380,19 @@ body.scenebg .dlsticky{background:transparent}
 .hero.living.full{margin:calc(-1 * env(safe-area-inset-top)) -16px 0;border-radius:0}
 .hero.living.full .in{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 .hero.living.full .heroDock.tdock{margin-top:auto}
-/* Today over the mosque: small, see-through controls so the mosque stays fully visible */
-.hero.living.full .count{font-size:44px!important;text-shadow:0 1px 6px rgba(0,0,0,.35)}
-.hero.living.full .in>div:not(.heroDock){text-shadow:0 1px 4px rgba(0,0,0,.35)}
-.hero.living.full .ib{width:34px;height:34px;background:rgba(255,255,255,.10)!important;backdrop-filter:blur(2px)}
-.hero.living.full .pill{background:rgba(0,0,0,.18)!important;font-size:11.5px;padding:3px 10px}
-.hero.living.full .tdock .card{background:rgba(10,20,30,.42)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-color:rgba(255,255,255,.18)!important;color:#fff;box-shadow:none}
-.hero.living.full .tdock .card .mut{color:rgba(255,255,255,.8)}
-.hero.living.full .tdock .btn{background:rgba(10,20,30,.38)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(3px);min-height:34px!important;font-size:12.5px;box-shadow:none}
+/* Today over the mosque: readable controls with >=44px targets and >=4.5:1 contrast */
+.hero.living.full .count{font-size:44px!important;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.hero.living.full .in>div:not(.heroDock){text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.hero.living.full .ib{width:44px;height:44px;min-width:44px;min-height:44px;background:rgba(10,18,30,.56)!important;backdrop-filter:blur(4px)}
+.hero.living.full .pill{background:rgba(10,18,30,.62)!important;color:#fff;font-size:12px;padding:6px 12px;min-height:44px}
+.hero.living.full .tdock .card{background:rgba(10,18,30,.68)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-color:rgba(255,255,255,.22)!important;color:#fff;box-shadow:none}
+.hero.living.full .tdock .card .mut,.hero.living.full .tdock .card .note{color:rgba(255,255,255,.86)!important}
+.hero.living.full .tdock .btn{background:rgba(10,18,30,.66)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);min-height:44px!important;font-size:13px;box-shadow:none}
+.fs-ptbl .pt-cur{background:color-mix(in srgb,var(--accent) 26%,rgba(255,255,255,.06));color:var(--accent)!important;font-weight:800}
+.fs-ptbl .pt-cur-top{border-radius:8px 8px 0 0;padding-top:4px}
+.fs-ptbl .pt-cur-bot{border-radius:0 0 8px 8px}
+.fs-ptbl .pt-next{color:#fff;font-weight:700}
+.fs-ptbl .pt-tick{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
 
 /* ── Fonts (Settings → Appearance → Fonts) ── */
 @font-face{font-family:'KFGQPC Hafs';src:url(fonts/kfgqpc-hafs-v22.woff2) format('woff2');font-display:swap}
@@ -558,8 +563,8 @@ body.qov .mp-top,body.qov .mp-bot{backdrop-filter:blur(10px)}
 .gq.qhid .gqrf,body.qov .gqrf{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 #app.chrome-off .mp-top{transform:translateY(-110%);opacity:0;pointer-events:none}
 .mp-top,.mp-bot{transition:transform .22s,opacity .22s}
-/* v2.72 tiny weather mark above the mosque name on Today */
-.wxmini{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;min-height:22px;border-radius:999px;font-size:11px;line-height:1;color:#fff;background:rgba(0,0,0,.22);backdrop-filter:blur(6px);opacity:.9}
+/* v2.72 weather attribution pill on Today */
+.wxmini{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;min-height:44px;border-radius:999px;font-size:12px;line-height:1.2;color:#fff;background:rgba(10,18,30,.62);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
 .wxmini span{font-variant-numeric:tabular-nums}
 /* v2.75 share anything */
 .shmenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:210px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--card,#1d2b24) 92%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.4);border:1px solid var(--line)}
@@ -700,6 +705,65 @@ body.lighttheme .hero.living.full,
 body.lighttheme .pstrip {
   background: var(--cardSolid, #FFFFFF) !important;
   color: var(--ink, #141824) !important;
+}
+body.lighttheme .hero.living.full .in>div:not(.heroDock),
+body.lighttheme .hero.living.full .count,
+body.hc .hero.living.full .in>div:not(.heroDock),
+body.hc .hero.living.full .count {
+  text-shadow: none !important;
+}
+body.lighttheme .hero.living.full .ib,
+body.hc .hero.living.full .ib {
+  background: var(--cta2, #ede6d8) !important;
+  color: var(--ink, #141824) !important;
+  border: 1px solid var(--line);
+}
+body.lighttheme .hero.living.full .wxmini,
+body.lighttheme .hero.living.full .pill,
+body.hc .hero.living.full .wxmini,
+body.hc .hero.living.full .pill {
+  background: var(--cta2, #ede6d8) !important;
+  color: var(--ink, #141824) !important;
+  border: 1px solid var(--line);
+}
+body.lighttheme .hero.living.full .tdock .card,
+body.hc .hero.living.full .tdock .card {
+  background: var(--cardSolid, #FFFFFF) !important;
+  color: var(--ink, #141824) !important;
+  border: 1px solid var(--line) !important;
+}
+body.lighttheme .hero.living.full .tdock .card .mut,
+body.lighttheme .hero.living.full .tdock .card .note,
+body.hc .hero.living.full .tdock .card .mut,
+body.hc .hero.living.full .tdock .card .note {
+  color: var(--ink2, #4a4033) !important;
+}
+body.lighttheme .hero.living.full .tdock .btn,
+body.hc .hero.living.full .tdock .btn {
+  background: var(--cta2, #ede6d8) !important;
+  color: var(--cta2Ink, var(--ink, #141824)) !important;
+  border: 1px solid var(--line) !important;
+}
+body.lighttheme .fs-ptbl .pt-cur,
+body.hc .fs-ptbl .pt-cur {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent) !important;
+}
+body.lighttheme .fs-ptbl .pt-next,
+body.hc .fs-ptbl .pt-next {
+  color: var(--ink, #141824) !important;
+}
+/* Brief 031: 320px micro-alignment (placed after line 420 padding override) */
+@media (max-width:360px){
+  .hero.living.full .in{padding-inline:4px!important}
+  .hero.living.full .fs-hero-top{gap:4px 6px;flex-wrap:wrap}
+  .hero.living.full .fs-period{font-size:16px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2}
+  .hero.living.full .fs-hero-acts{gap:4px!important}
+  .hero.living.full .tdock .card{padding:8px 2px!important}
+  .fs-ptbl{grid-template-columns:38px repeat(6,minmax(0,1fr))!important;font-size:10px!important;gap:0!important}
+  .fs-ptbl .pt-tm{font-size:11px!important}
+  .fs-ptbl .pt-tick{min-width:44px;width:100%;min-height:44px}
+  .fs-rl{padding-inline-end:2px;font-size:10px;overflow:visible;text-overflow:clip}
 }
 body.lighttheme .hero.living .scene,
 body.lighttheme .hero.living .img,
