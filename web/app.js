@@ -38,10 +38,10 @@ function migrateBackup(env){
   if(!_isPlain(env.S)) throw new Error(T('ac_bad'));
   return env.S;
 }
-const DEF={preset:'fiveskies',theme:'fiveskies',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'cream',frame:'minimal',uiMode:'simple',
+const DEF={preset:'fiveskies',theme:'fiveskies',home:'living',nav:'skies',tabs:'athar',art:'dusk02',artBg:false,dim:.55,pageColor:'white',frame:'minimal',uiMode:'simple',
   lang:(()=>{ const l=(navigator.language||'en').slice(0,2).toLowerCase(); return ['ar','ur','id'].includes(l)?l:'en'; })(),loc:{lat:25.2048,lng:55.2708,city:'Dubai'},locSet:false,method:'Dubai',asrHanafi:false,reciter:'Alafasy_128kbps',page:1,last:null,fs:26,mode:'mushaf',tf:'muyassar',
   ist:{total:0,day:{},goal:100},tas:{chain:0,step:0,n:0,log:{}},trk:{},bm:[],pbm:[],ubm:[],seenWelcome:false,riw:'H',pageW:1,hz:{mem:{},rev:{},mist:{},lvl:0},alerts:{},alertMin:0,audioDl:{}};
-let S; try{ const _raw=JSON.parse(localStorage.getItem(KEY)||'{}'); S=Object.assign(structuredClone(DEF),_isPlain(_raw)?stripBadKeys(_raw):{}); if(_raw&&_raw.loc&&isFinite(_raw.loc.lat)&&isFinite(_raw.loc.lng)&&typeof _raw.locSet!=='boolean') S.locSet=true; }catch(e){ S=structuredClone(DEF); }
+let S; try{ const _raw=JSON.parse(localStorage.getItem(KEY)||'{}'); S=Object.assign(structuredClone(DEF),_isPlain(_raw)?stripBadKeys(_raw):{}); if(_raw&&_raw.loc&&isFinite(_raw.loc.lat)&&isFinite(_raw.loc.lng)&&typeof _raw.locSet!=='boolean') S.locSet=true; if(S.pageColor==='auto'){ S.pageColor='white'; try{ if(_isPlain(_raw)) localStorage.setItem(KEY,JSON.stringify(S)); }catch(_){} } }catch(e){ S=structuredClone(DEF); }
 /* deep-validate saved state: any field with the wrong type goes back to its default (a bad import or old version can't blank a screen) */
 function fixState(s){ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
   for(const k in DEF){ const d=DEF[k], v=s[k];
@@ -56,7 +56,7 @@ function fixState(s){ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
   try{ if(Array.isArray(METHODS)&&!METHODS.includes(s.method)) s.method=DEF.method; }catch(_){}
   try{ if(isObj(THEMES)&&!THEMES[s.theme]) s.theme=DEF.theme; }catch(_){}
   try{ if(isObj(PRESETS)&&s.preset!=='custom'&&!PRESETS[s.preset]) s.preset=DEF.preset; }catch(_){}
-  try{ if(isObj(PAGE_COLORS)&&s.pageColor!=='auto'&&!PAGE_COLORS[s.pageColor]) s.pageColor=DEF.pageColor; }catch(_){}
+  try{ if(isObj(PAGE_COLORS)&&(s.pageColor==='auto'||!PAGE_COLORS[s.pageColor])) s.pageColor=DEF.pageColor; }catch(_){}
   ['art','frame','nav','tabs','home'].forEach(k=>{ if(typeof s[k]!=='string'||!s[k]||s[k].length>64) s[k]=DEF[k]; });
   ['reciter','tf'].forEach(k=>{ if(typeof s[k]!=='string'||!s[k]||s[k].length>64) s[k]=DEF[k]; });
   /* ranges */
@@ -197,7 +197,7 @@ function patURI(color,kind='star8',op=1){ const c=encodeURIComponent(color); let
 
 /* ───────── theme ───────── */
 const th=()=>THEMES[S.theme]||THEMES.golden;
-const pageCol=()=>PAGE_COLORS[S.pageColor==='auto'?th().pageAuto:S.pageColor]||PAGE_COLORS.cream;
+const pageCol=()=>PAGE_COLORS[S.pageColor==='auto'?'white':S.pageColor]||PAGE_COLORS.white;
 const artOf=id=>(window.ART||[]).find(a=>a.id===id);
 const validCol=(c,fb)=>{ if(typeof c!=='string') return fb; const s=c.trim(); if(!s||/NaN|undefined|null/i.test(s)) return fb; if(s==='transparent'||s==='none'||/gradient\(/i.test(s)||/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s)||/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(\s*,\s*[\d.]+)?\s*\)$/i.test(s)) return s; return fb; };
 let applyTheme=function(){ const t=th(), r=document.documentElement, st=r.style, pc=pageCol(); const hc=t.id==='noor_contrast'; const F=t.dark?{bg:'#0A1122',ink:'#F3EFE6',ink2:'#B8C2D8',card:'#18223E',cardSolid:'#18223E',accent:'#E2B24A',accentInk:'#17120A'}:{bg:'#F7F1E4',ink:'#241C0F',ink2:'#5A4E3B',card:'#FFFFFF',cardSolid:'#FFFFFF',accent:'#8B5A14',accentInk:'#FFFFFF'};
@@ -217,7 +217,7 @@ let applyTheme=function(){ const t=th(), r=document.documentElement, st=r.style,
     if(t.pattern&&t.pattern!=='none') h+=`<div class="pat" style="background-image:${patURI(V.accent,t.pattern===true?'star8':t.pattern)};--patOp:${t.glass?.08:.06}"></div>`;
   }
   $('#bg').innerHTML=h; }
-function setPreset(k){ const p=PRESETS[k]; if(!p) return; S.preset=k; S.theme=p.theme; S.home=p.homeLayout; S.nav=p.nav; S.tabs=p.tabSet; S.frame=p.frame; S.pageColor=p.pageColor; S.mode=p.readMode==='text'?'text':'mushaf'; if(MM()) S.home='living'; save(); applyTheme(); }
+function setPreset(k){ const p=PRESETS[k]; if(!p) return; S.preset=k; S.theme=p.theme; S.home=p.homeLayout; S.nav=p.nav; S.tabs=p.tabSet; S.frame=p.frame; S.pageColor=p.pageColor==='auto'?'white':p.pageColor; S.mode=p.readMode==='text'?'text':'mushaf'; if(MM()) S.home='living'; save(); applyTheme(); }
 
 /* ───────── utils ───────── */
 let hapt=(p=10)=>{ try{ window.Capacitor?.Plugins?.Haptics?.impact?.({style:'LIGHT'}); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} };
@@ -2121,7 +2121,7 @@ SCREENS.printed=(el,p)=>{ const W=S.riw==='W'; let pg=Math.max(1,Math.min(604,p.
   if(!window.__immEscBound){ window.__immEscBound=1; document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||cur.r!=='printed') return; const ly=document.getElementById('layer'); if(ly&&ly.children.length) return; const rt=document.querySelector('#app [data-root]'); if(!rt) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if(rt.classList.contains('chrome-off')){ rt.classList.remove('chrome-off'); const nv=document.getElementById('nav'); if(nv) nv.style.opacity=''; } },true); }
   document.onkeydown=e=>{ if(cur.r!=='printed') return; if(e.key==='ArrowLeft') show(pg+1,1); if(e.key==='ArrowRight') show(pg-1,-1); };
   };
-function pageSheet(){ const w=sheet(T('display'),`<div class="eyebrow" style="margin-bottom:8px">${T('pagecol')}</div><div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:16px">${['auto',...Object.keys(PAGE_COLORS)].map(k=>{ const c=k==='auto'?PAGE_COLORS[th().pageAuto]:PAGE_COLORS[k]; return `<button type="button" data-pc="${k}" aria-label="${k}" aria-pressed="${S.pageColor===k}" style="width:42px;height:42px;border-radius:50%;background:${c.bg};border:${S.pageColor===k?'3px solid var(--accent)':'1px solid var(--line)'};font-size:10px;color:${c.ink}">${k==='auto'?'A':''}</button>`; }).join('')}</div>
+function pageSheet(){ const pcLbl={white:L('أبيض','White'),cream:L('كريمي','Cream'),sepia:L('عتيق','Sepia'),mint:L('نعناعي','Mint'),dusk:L('مسائي (داكن)','Dusk (dark)'),night:L('ليلي (داكن)','Night (dark)')}; const w=sheet(T('display'),`<div class="eyebrow" style="margin-bottom:8px">${T('pagecol')}</div><div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:16px">${Object.keys(PAGE_COLORS).map(k=>{ const c=PAGE_COLORS[k], on=S.pageColor===k, lbl=pcLbl[k]||c.name; return `<button type="button" data-pc="${k}" aria-label="${esc(lbl)}" aria-pressed="${on}" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:2px;color:var(--ink);font-size:11px;cursor:pointer"><span data-swatch style="width:42px;height:42px;border-radius:50%;background:${c.bg};border:${on?'3px solid var(--accent)':'1px solid var(--line)'};display:block"></span><span>${esc(lbl)}</span></button>`; }).join('')}</div>
   <div class="eyebrow" style="margin-bottom:8px">${L('حجم الصفحة','Page size')}</div><div class="seg" style="margin-bottom:14px"><button type="button" data-fit="fill" class="${S.fit!=='fit'?'on':''}">${L('ملء الشاشة','Fill screen')}</button><button type="button" data-fit="fit" class="${S.fit==='fit'?'on':''}">${L('بدون تمديد','Keep proportions')}</button></div>
   <div class="eyebrow" style="margin-bottom:8px">${T('frame')}</div><div class="seg" style="margin-bottom:14px">${['ornate','classic','minimal'].map(k=>`<button type="button" data-fr="${k}" class="${S.frame===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
   <p class="note">${L('مصحف المدينة النبوية · مجمع الملك فهد · رواية حفص عن عاصم','Madinah Mushaf · King Fahd Complex · Hafs ʿan ʿAsim. Page images are vector SVGs (licence in mushaf/LICENSE-quran-svg.txt).')}</p>
@@ -2130,7 +2130,7 @@ function pageSheet(){ const w=sheet(T('display'),`<div class="eyebrow" style="ma
     if(e.target.closest('[data-ps-done]')){ w.close(); return; }
     const a=e.target.closest('[data-pc]'), f=e.target.closest('[data-fr]'), fi=e.target.closest('[data-fit]');
     if(fi){ S.fit=fi.dataset.fit; $$('[data-fit]',w).forEach(b=>b.classList.toggle('on',b===fi)); }
-    if(a){ S.pageColor=a.dataset.pc; $$('[data-pc]',w).forEach(b=>{ const on=b===a; b.setAttribute('aria-pressed',String(on)); b.style.border=on?'3px solid var(--accent)':'1px solid var(--line)'; }); }
+    if(a){ S.pageColor=a.dataset.pc; $$('[data-pc]',w).forEach(b=>{ const on=b===a; b.setAttribute('aria-pressed',String(on)); const sw=b.querySelector('[data-swatch]')||b; sw.style.border=on?'3px solid var(--accent)':'1px solid var(--line)'; }); }
     if(f){ S.frame=f.dataset.fr; $$('[data-fr]',w).forEach(b=>b.classList.toggle('on',b===f)); }
     if(a||f||fi){ save(); const app=document.getElementById('app'), rt=app&&app.querySelector('[data-root]'), im=app&&app.querySelector('[data-img]');
       if(rt){ rt.classList.toggle('fill',S.fit!=='fit'); rt.classList.remove('frame-ornate','frame-classic','frame-minimal'); rt.classList.add('frame-'+S.frame); }
@@ -2697,7 +2697,7 @@ SCREENS.settings=(el,p={})=>{ const a=artOf(S.art), sec=el._sec||p.sec||'look'; 
       ${(S.cardStyle||'glass')!=='solid'?`<div class="set-row"><span class="grow"><b>${L('العتامة','Opacity')}</b></span><input type="range" min="10" max="100" step="5" value="${S.cardOp??((S.cardStyle||'glass')==='clear'?38:70)}" data-cop aria-label="${L('العتامة','Opacity')}" style="width:150px;accent-color:var(--accent)"></div><div class="set-row"><span class="grow"><b>${L('التمويه','Blur')}</b></span><input type="range" min="0" max="30" step="2" value="${S.cardBlur??14}" data-cblur aria-label="${L('التمويه','Blur')}" style="width:150px;accent-color:var(--accent)"></div>`:''}
       <div class="eyebrow" style="margin:14px 0 8px">${T('nav')}</div>${chipsSet('nav',[['drawer',T('nv_drawer')],['skies',T('nv_dock')],['floating',T('nv_pill')],['classic',T('nv_classic')]])}
       <div class="eyebrow" style="margin:14px 0 8px">${T('tabset')}</div>${segs('tabs',[['athar','Athar'],['skies','Five Skies'],['sky5',L('الملاذ','Sanctuary')],['tayiba','Tayiba']])}<p class="note" style="margin-top:6px">${L('«الملاذ»: اليوم · الصلاة · القبلة · القرآن · البطاقات','Sanctuary: Today · Prayers · Qibla · Quran · Cards')}</p>${''}</div>`;
-  else if(sec==='read') h=`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('pagecol')} · ${T('frame')}</div><div class="chips">${['auto',...Object.keys(PAGE_COLORS)].map(k=>`<button class="chip ${S.pageColor===k?'on':''}" data-set="pageColor" data-v="${k}">${k==='auto'?'Auto':PAGE_COLORS[k].name}</button>`).join('')}</div>${segs('frame',[['ornate','Ornate'],['classic','Classic'],['minimal','Minimal']])}</div>
+  else if(sec==='read') h=`<div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('pagecol')} · ${T('frame')}</div><div class="chips">${Object.keys(PAGE_COLORS).map(k=>`<button class="chip ${S.pageColor===k?'on':''}" data-set="pageColor" data-v="${k}">${PAGE_COLORS[k].name}</button>`).join('')}</div>${segs('frame',[['ornate','Ornate'],['classic','Classic'],['minimal','Minimal']])}</div>
     <div class="card"><div class="eyebrow" style="margin-bottom:8px">${T('tr')}</div><select class="field" data-trs2>${TRS.map(([k,n])=>`<option value="${k}" ${trKey()===k?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="card" style="padding-top:4px;padding-bottom:4px">${row('audio','headphones',TV('au_title')!=='au_title'?TV('au_title'):L('التلاوة دون اتصال','Offline recitation'))}${row('majeed','book',T('qmj_t2'))}${row('prayers','mosque',L('مواقيت الصلاة والتنبيهات','Prayer times and alerts'),S.loc&&S.loc.city?esc(cityName()):'')}${row('place','compass',TV('pl_title'),L('ابحث عن مدينة أو أدخل الإحداثيات','Search a city or enter coordinates'))}<div class="set-row" style="flex-wrap:wrap"><span class="grow"><b>${T('method')}</b></span><select class="field" data-meth style="max-width:220px">${METHODS.map(m=>`<option value="${m}" ${S.method===m?'selected':''}>${mName(m)}</option>`).join('')}</select>${S.method==='Custom'?`<div class="grid2" style="width:100%;margin-top:8px"><label class="note">${L('زاوية الفجر','Fajr angle')} °<input class="field" data-pa="f" type="number" min="10" max="22" step="0.5" value="${(S.pa||{}).f||18}" dir="ltr"></label><label class="note">${L('زاوية العشاء','Isha angle')} °<input class="field" data-pa="i" type="number" min="10" max="22" step="0.5" value="${(S.pa||{}).i||17}" dir="ltr"></label></div>`:''}</div>${row('madhab','layers',TV('mz_title'),madhab()?TV('mz_'+madhab()):TV('mz_none'))}</div>
     <div class="card"><div class="between" style="min-height:44px;gap:8px;flex-wrap:wrap"><span>${T('hj_off')}<div class="note">${hijri()}</div></span><div class="row" style="gap:6px">${[-2,-1,0,1,2].map(o=>`<button class="chip ${(S.hijriOff||0)===o?'on':''}" data-hj="${o}">${o>0?'+':''}${num(o)}</button>`).join('')}</div></div></div>`;
