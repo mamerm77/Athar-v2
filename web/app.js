@@ -2837,25 +2837,25 @@ SCREENS.printed=(el,p)=>{
     const isFill=root.classList.contains('mp-full-frame');
     let cx=r.left, cy=r.top, cw=r.width, ch=r.height;
     if(!isFill){ const sc=Math.min(r.width/(img.naturalWidth||1),r.height/(img.naturalHeight||1)); cw=(img.naturalWidth||1)*sc; ch=(img.naturalHeight||1)*sc; cx=r.left+(r.width-cw)/2; cy=r.top+(r.height-ch)/2; }
-    const lh=(window.MUSHAF_META&&MUSHAF_META.lh)||.049;
-    const Lx=0.10, Rx=0.90;
+    const lh=(window.MUSHAF_META&&MUSHAF_META.lh&&MUSHAF_META.lh>0.05?MUSHAF_META.lh:0.052);
+    const Lx=0.11, Rx=0.89;
     const addBox=(x0,y0,x1,y1)=>{
       if(x1<=x0||y1<=y0) return;
       const d=document.createElement('div'); d.setAttribute('data-amp-hl','1');
-      d.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${cx+x0*cw}px;top:${cy+y0*ch}px;width:${(x1-x0)*cw}px;height:${(y1-y0)*ch}px;border-radius:6px;background:rgba(218,175,68,.26);box-shadow:inset 0 0 0 1px rgba(218,175,68,.55)`;
+      d.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${cx+x0*cw}px;top:${cy+y0*ch}px;width:${(x1-x0)*cw}px;height:${(y1-y0)*ch}px;border-radius:6px;background:rgba(218,175,68,.24);box-shadow:inset 0 0 0 1px rgba(218,175,68,.5)`;
       hzl.appendChild(d);
     };
     const oldAll=hzl.querySelectorAll('[data-amp-hl]'); oldAll.forEach(n=>n.remove());
     const ey=m.m[1], ex=m.m[0];
-    const sy=prev?prev.m[1]:Math.max(0.08,ey-lh);
+    const sy=prev?prev.m[1]:Math.max(0.125,Math.min(ey,ey-lh));
     const sx=prev?prev.m[0]:Rx;
-    const sameLine=Math.abs(ey-sy)<lh*0.65;
+    const sameLine=Math.abs(ey-sy)<lh*0.6;
     if(sameLine){
-      addBox(Math.max(Lx,Math.min(ex,sx)),ey-lh*0.55,Math.min(Rx,Math.max(ex,sx)),ey+lh*0.52);
+      addBox(Math.max(Lx,Math.min(ex,sx)),ey-lh*0.52,Math.min(Rx,Math.max(ex,sx)),ey+lh*0.50);
     } else {
-      addBox(Lx,sy-lh*0.55,Math.min(Rx,sx),sy+lh*0.52);
-      if(ey-sy>lh*1.55) addBox(Lx,sy+lh*0.52,Rx,ey-lh*0.55);
-      addBox(Math.max(Lx,ex),ey-lh*0.55,Rx,ey+lh*0.52);
+      addBox(Lx,sy-lh*0.52,Math.min(Rx,sx),sy+lh*0.50);
+      if(ey-sy>lh*1.5) addBox(Lx,sy+lh*0.50,Rx,ey-lh*0.52);
+      addBox(Math.max(Lx,ex),ey-lh*0.52,Rx,ey+lh*0.50);
     }
   };
   window.__printedReciteDraw=printedReciteDraw;
