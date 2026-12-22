@@ -3415,7 +3415,7 @@ function ayahSheet(s,v,opts={}){
           <button type="button" class="li ay-act-row" data-ay-share>${ic('share',18)}<span class="grow"><b>${T('share')}</b></span></button>
         </div>
         <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">
-          <button type="button" class="chip" data-anote="${curS}:${curV}" style="min-height:44px">${ic('pen',15)} ${L('ملاحظة','Note')}</button>
+          <button type="button" class="chip" data-aqt="${curS}:${curV}" style="min-height:44px">${ic('book',15)} ${L('تفاسير وترجمات QUL','QUL tafsirs & translations')}</button><button type="button" class="chip" data-anote="${curS}:${curV}" style="min-height:44px">${ic('pen',15)} ${L('ملاحظة','Note')}</button>
           <button type="button" class="chip" data-awbw="${curS}:${curV}" style="min-height:44px">${ic('book',15)} ${L('كلمة بكلمة','Word by word')}</button>
           <button type="button" class="chip" data-rc style="min-height:44px">${ic('mic',15)} ${T('rc_title')}</button>
           <button type="button" class="chip" data-ahifz="${curS}:${curV}" style="min-height:44px">${ic('layers',15)} ${T('hz')}</button>
@@ -5882,7 +5882,7 @@ SCREENS.topics=async(el,p={})=>{ const D=QD();
 P280.unshift(['topics','book',L('موضوعات القرآن','Qur’an topics')]);
 
 /* ═════════ v2.93 — QUL library served from our server (GitHub branch qul-data via jsDelivr), downloaded on demand ═════════ */
-const QBASES=['https://cdn.jsdelivr.net/gh/mamerm77/Athar-v2@qul-data/','https://raw.githubusercontent.com/mamerm77/Athar-v2/qul-data/'];
+const QBASES=['https://cdn.jsdelivr.net/gh/mamerm77/Athar-v4@qul-data/','https://raw.githubusercontent.com/mamerm77/Athar-v4/qul-data/','https://cdn.jsdelivr.net/gh/mamerm77/Athar-v2@qul-data/'];
 const QCACHE='athar-qul-v1';
 const QNAMES={tafsir:{saadi:['تفسير السعدي','Tafsir al-Sa‘di'],muyassar:['التفسير الميسر','Tafsir al-Muyassar'],'mukhtasar-ar':['المختصر في التفسير','al-Mukhtasar'],'ibnkathir-ar':['تفسير ابن كثير','Ibn Kathir (Arabic)'],tabari:['تفسير الطبري','al-Tabari'],qurtubi:['تفسير القرطبي','al-Qurtubi'],'mukhtasar-en':['المختصر (إنجليزي)','Abridged Explanation (English)'],'jalalayn-en':['الجلالين (إنجليزي)','al-Jalalayn (English)'],'ibnkathir-en':['ابن كثير (إنجليزي)','Ibn Kathir (English)'],'maarif-en':['معارف القرآن (إنجليزي)','Ma‘arif al-Qur’an'],'tazkir-en':['تذكير القرآن (إنجليزي)','Tazkir al-Qur’an']},
  translation:{sahih:['صحيح إنترناشونال','Saheeh International'],haleem:['عبد الحليم','Abdul Haleem'],bridges:['بريدجز — فاضل سليمان','Bridges (Fadel Soliman)'],wkhan:['وحيد الدين خان','Wahiduddin Khan'],hilali:['الهلالي ومحسن خان','Hilali & Muhsin Khan'],maududi:['المودودي','Maududi']},
