@@ -2851,7 +2851,7 @@ SCREENS.printed=(el,p)=>{
   const st=$('[data-stage]',el), Z={s:1,x:0,y:0}, pts=new Map(); let g=null, lastTap=0;
   const applyZ=(anim)=>{ const r=st.getBoundingClientRect(), mx=(Z.s-1)*r.width/2, my=(Z.s-1)*r.height/2; Z.x=Math.max(-mx,Math.min(mx,Z.x)); Z.y=Math.max(-my,Math.min(my,Z.y));
     box.style.transition=anim?'transform .2s':'none'; box.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:''; if(Z.s===1){ Z.x=0; Z.y=0; } };
-  const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; applyZ(); };
+  const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; root.classList.remove('mp-words-max'); applyZ(); };
   st.style.touchAction='none';
   const openPrintedAyah=()=>{
     const pa=resolvePageAyah(pg,curAyah);
@@ -2871,7 +2871,7 @@ SCREENS.printed=(el,p)=>{
     const dx=e.clientX-g.sx, dy=e.clientY-g.sy, quick=Date.now()-g.t<350; const was=g; g=null;
     if(Z.s>1){ if(!was.moved&&quick&&Date.now()-lastTap<300){ resetZ(); applyZ(true); lastTap=0; } else lastTap=Date.now(); setTimeout(hzDraw,60); return; }
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ hapt(8); show(pg+(dx>0?1:-1),dx>0?1:-1); if(!root.classList.contains('chrome-off')) chrome(false); return; }
-    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; chrome(st._wasOn); const r=st.getBoundingClientRect(); Z.s=2.2; Z.x=(r.left+r.width/2-e.clientX)*1.2; Z.y=(r.top+r.height/2-e.clientY)*1.2; applyZ(true); setTimeout(hzDraw,240); }
+    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; chrome(false); root.classList.add('mp-words-max'); Z.s=1.18; Z.x=0; Z.y=0; applyZ(true); setTimeout(hzDraw,240); }
       else { lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } } };
   window.__mpZ=()=>{ if(Z.s>1) resetZ(); };
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); g=null; });

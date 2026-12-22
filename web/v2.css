@@ -421,7 +421,7 @@ body{font-family:var(--uifont,var(--body,'Manrope')),system-ui,sans-serif;font-w
 .hero.living.full{position:relative;inset:auto;z-index:auto;overflow:visible;background:transparent}
 /* U2: printed pages always keep their proportions; while the bars show, the page sits between them */
 .fill .mp-page img,.mp-page img{object-fit:contain!important}
-[data-root]:not(.chrome-off) .mp-page{top:calc(env(safe-area-inset-top) + 66px)!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transition:top .22s,bottom .22s}
+[data-root]:not(.chrome-off) .mp-page{top:env(safe-area-inset-top)!important;bottom:env(safe-area-inset-bottom)!important;transition:top .22s,bottom .22s}
 /* U3: light themes — headings and cards use theme paper + ink */
 body.lighttheme.scenebg .title h1,body.lighttheme.scenebg .title .sub,body.lighttheme.scenebg .title p,body.lighttheme.scenebg .scr>.eyebrow,body.lighttheme.scenebg .scr>p.note{color:var(--ink)!important;text-shadow:none!important}
 body.lighttheme.scenebg .card,body.lighttheme.scenebg .li,body.lighttheme.scenebg .tile,body.lighttheme.scenebg .seg,body.lighttheme.scenebg .chip,body.lighttheme.scenebg .field{background:var(--cardSolid,#fffaf0)!important;color:var(--ink)!important;opacity:1}
@@ -843,7 +843,11 @@ body.lighttheme .msh-state.err{color:#b91c1c}
 .mp-scrub-goto{display:flex;align-items:center;gap:4px;flex:none}
 .mp-gt-in{width:62px;min-height:36px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .mp-gt-btn{min-height:36px!important;padding:0 10px!important;font-size:12px!important}
-[data-root]:not(.chrome-off) .mp-page{bottom:calc(env(safe-area-inset-bottom) + 158px)!important}
+/* Keep Mushaf page maximum full-screen; chrome floats cleanly over edges */
+[data-root]:not(.chrome-off) .mp-page{bottom:env(safe-area-inset-bottom)!important}
+[data-root].mp-words-max .mp-page{border:0!important;padding:0!important;box-shadow:none!important;background-image:none!important;inset:0!important}
+[data-root].mp-words-max .mp-page .pg{border:0!important;padding:0!important;border-radius:0!important}
+[data-root].mp-words-max .mp-page .cn{display:none!important}
 body.has-mp.mp-in-printed #athar-mp{bottom:calc(162px + env(safe-area-inset-bottom))}
 .ix-list{max-height:60dvh;overflow-y:auto}
 .ix-row.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:12px;padding-inline:8px}
