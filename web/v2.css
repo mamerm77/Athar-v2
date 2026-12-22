@@ -442,6 +442,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 /* live sky */
 .moonw.live,.sun.live{transition:left 60s linear,top 60s linear,opacity 2s}
 .moonw.live{margin:-23px 0 0 -23px}
+.wxlayer{position:absolute;inset:0;pointer-events:none}
 .wxclouds{position:absolute;inset:0;pointer-events:none}
 .wxclouds i{position:absolute;left:-260px;height:46px;border-radius:46px;background:radial-gradient(closest-side,rgba(235,240,250,.75),rgba(235,240,250,0));filter:blur(4px);animation:wxdrift 120s linear infinite}
 @keyframes wxdrift{to{transform:translateX(calc(100vw + 520px))}}
@@ -549,6 +550,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .fs-strip::after{content:'';position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:var(--ink)}
 .fs-strip i{position:absolute;left:50%;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:4px;background:var(--accent);transition:transform .2s}
 .fs-lock{margin-top:8px;font-weight:700;color:var(--accent)}
+.fs-qstate{margin-top:8px;font-weight:700;font-size:14px;min-height:22px;color:var(--ink2)}
+.fs-qstate[data-qstate="aligned"]{color:var(--accent)}
+.fs-qstate[data-qstate="misaligned"]{color:var(--ink)}
+.fs-qstate[data-qstate="no-compass"]{color:var(--ink2)}
+.qibla-dial-wrap{position:relative;width:min(270px,100%);aspect-ratio:1/1;margin:0 auto;max-width:270px}
+.qibla-card [data-allow]{min-height:44px}
+@media (max-width:340px){.qibla-card{padding:16px 12px!important}}
 @media (prefers-reduced-motion:reduce){.fs-mosq.bloom .fs-st circle{animation:none}}
 /* v2.71 Qur'an bars: auto-hide, page fills, overlay */
 #qtsheet header,#qtsheet footer.qtplayer{transition:transform .22s,opacity .22s}
