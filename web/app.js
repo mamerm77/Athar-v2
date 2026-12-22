@@ -1302,17 +1302,17 @@ SCREENS.tayiba=(el,p)=>{ el.innerHTML=`<div class="scr">${title('Quran Tayiba')}
     onClose:()=>{ if(cur.r==='tayiba') back(); }},tayAt)).catch(()=>toast('Quran Tayiba could not load')); };
 /* ───────── Brief 029: Three Printed Mushafs (New Madinah Default · Green Hafs · Warsh) ───────── */
 const PRINTED_MUSHAFS=[
-  {id:'new',qver:'hafs-printed',riw:'N',riwBase:'H',pack:'hafs-printed',pages:604,defaultBytes:50008960,premium:true,
+  {id:'new',qver:'hafs-printed',riw:'N',riwBase:'H',pack:'hafs-printed',pages:604,defaultBytes:0,premium:true,
     name:()=>L('مصحف المدينة الجديد','New Madinah Mushaf'),
     subName:()=>S.lang==='ar'?'New Madinah Mushaf':'مصحف المدينة الجديد',
     shortName:()=>L('مصحف المدينة الجديد','New Madinah Mushaf'),
     riwaya:()=>L('حفص عن عاصم','Hafs ʿan ʿAsim')},
-  {id:'green',qver:'printed',riw:'H',riwBase:'H',pack:null,pages:604,defaultBytes:0,premium:false,
+  {id:'green',qver:'printed',riw:'H',riwBase:'H',pack:null,pages:604,defaultBytes:43701068,premium:false,
     name:()=>L('حفص الأخضر — مصحف المدينة','Green Hafs — Madinah Mushaf'),
     subName:()=>S.lang==='ar'?'Green Hafs — Madinah Mushaf':'حفص الأخضر — مصحف المدينة',
     shortName:()=>L('حفص الأخضر','Green Hafs'),
     riwaya:()=>L('حفص عن عاصم','Hafs ʿan ʿAsim')},
-  {id:'warsh',qver:'warsh',riw:'W',riwBase:'W',pack:null,pages:604,defaultBytes:0,premium:false,
+  {id:'warsh',qver:'warsh',riw:'W',riwBase:'W',pack:null,pages:604,defaultBytes:77497874,premium:false,
     name:()=>L('مصحف ورش','Warsh Mushaf'),
     subName:()=>S.lang==='ar'?'Warsh Mushaf':'مصحف ورش',
     shortName:()=>L('مصحف ورش','Warsh Mushaf'),
@@ -1334,23 +1334,23 @@ function printedCoverSVG(id){
 }
 function printedCopyState(id){
   if(id==='new'){
-    const key='pack:'+HAFS_PACK_ID, st=dlGetState(key), active=DL_JOBS.has(key);
-    const bytes=st.bytes||(_hpManifest&&_hpManifest.totalBytes)||50008960;
-    const sizeText=dlFmtSize(bytes);
-    const done=Math.max(0,Math.min(604,st.done||0));
-    const pct=Math.min(100,Math.round((done/604)*100));
-    if(active||st.status==='downloading') return {ready:false,downloading:true,pct,done,total:604,bytes,sizeText,statusText:`${L('جارٍ التنزيل','Downloading')} ${num(pct)}%`,cancelled:false,failed:false};
-    if(st.status==='ready') return {ready:true,downloading:false,pct:100,done:604,total:604,bytes,sizeText,statusText:`${L('جاهز','Ready')} · ${sizeText}`,cancelled:false,failed:false};
-    if(st.status==='cancelled'&&done>0) return {ready:false,downloading:false,pct,done,total:604,bytes,sizeText,statusText:`${L('أُلغي','Cancelled')} · ${num(done)}/604`,cancelled:true,failed:false};
-    if(st.status==='failed') return {ready:false,downloading:false,pct,done,total:604,bytes,sizeText,statusText:L('فشل التنزيل — أعد المحاولة','Download failed — retry'),cancelled:false,failed:true};
-    return {ready:false,downloading:false,pct:0,done:0,total:604,bytes,sizeText,statusText:`${L('تنزيل','Download')} ${sizeText}`,cancelled:false,failed:false};
+    const bi=L('مضمَّن','Built-in');
+    return {ready:true,downloading:false,pct:100,done:604,total:604,bytes:0,sizeText:bi,statusText:`${L('جاهز','Ready')} · ${bi}`,cancelled:false,failed:false};
   }
-  if(id==='warsh'&&typeof PK!=='undefined'&&PK&&PKS&&PKS.warsh&&PKS.warsh.state!=='installed'){
-    const p=PKS.warsh, pct=p.state==='downloading'&&p.size?Math.min(99,Math.floor((p.got||0)/p.size*100)):0;
-    return {ready:false,downloading:p.state==='downloading',pct,done:0,total:604,bytes:p.size||0,sizeText:mb(p.size||0),statusText:p.state==='downloading'?`${L('جارٍ التنزيل','Downloading')} ${num(pct)}%`:`${L('تنزيل','Download')} ${mb(p.size||0)}`,cancelled:false,failed:false};
+  if(id==='warsh'&&typeof PK!=='undefined'&&PK&&PKS&&PKS.warsh&&PKS.warsh.state==='installed'){
+    const bytes=PKS.warsh.size||77497874, sizeText=dlFmtSize(bytes);
+    return {ready:true,downloading:false,pct:100,done:31,total:31,bytes,sizeText,statusText:`${L('جاهز','Ready')} · ${sizeText}`,cancelled:false,failed:false};
   }
-  const bi=L('مضمَّن','Built-in');
-  return {ready:true,downloading:false,pct:100,done:604,total:604,bytes:0,sizeText:bi,statusText:`${L('جاهز','Ready')} · ${bi}`,cancelled:false,failed:false};
+  const cfg=id==='green'?{key:'pack:green',total:31,bytes:43701068}:{key:'pack:warsh',total:32,bytes:77497874};
+  const st=dlGetState(cfg.key), active=DL_JOBS.has(cfg.key);
+  const bytes=st.bytes||cfg.bytes, sizeText=dlFmtSize(bytes);
+  const done=Math.max(0,Math.min(cfg.total,st.done||0));
+  const pct=Math.min(100,Math.round((done/cfg.total)*100));
+  if(active||st.status==='downloading') return {ready:false,downloading:true,pct,done,total:cfg.total,bytes,sizeText,statusText:`${L('جارٍ التنزيل','Downloading')} ${num(pct)}%`,cancelled:false,failed:false};
+  if(st.status==='ready') return {ready:true,downloading:false,pct:100,done:cfg.total,total:cfg.total,bytes,sizeText,statusText:`${L('جاهز','Ready')} · ${sizeText}`,cancelled:false,failed:false};
+  if(st.status==='cancelled'&&done>0) return {ready:false,downloading:false,pct,done,total:cfg.total,bytes,sizeText,statusText:`${L('أُلغي','Cancelled')} · ${num(done)}/${num(cfg.total)}`,cancelled:true,failed:false};
+  if(st.status==='failed') return {ready:false,downloading:false,pct,done,total:cfg.total,bytes,sizeText,statusText:L('فشل التنزيل — أعد المحاولة','Download failed — retry'),cancelled:false,failed:true};
+  return {ready:false,downloading:false,pct:0,done:0,total:cfg.total,bytes,sizeText,statusText:`${L('تنزيل','Download')} ${sizeText}`,cancelled:false,failed:false};
 }
 function setPrintedDefault(id,explicit=true){
   if(!['new','green','warsh'].includes(id)) id='new';
@@ -1394,7 +1394,6 @@ function canonicalPrintedPage(id){
 }
 function openPrintedCopy(id,targetPg,opts={}){
   const m=printedMeta(id);
-  if(id==='warsh'&&QVER_PACK.warsh&&!packReady(QVER_PACK.warsh)) return packSheet(QVER_PACK.warsh,()=>openPrintedCopy(id,targetPg,opts));
   S.riw=m.riwBase; S.qLast=m.qver; save();
   const goNow=pg=>{ const cleanPg=Math.max(1,Math.min(604,pg||1)); const params={page:cleanPg,copy:m.id}; if(m.pack) params.pack=m.pack; if(opts.replace&&cur.r==='printed'){ cur={r:'printed',p:params}; try{ history.replaceState({r:'printed',p:params},'',formatHash('printed',params)); }catch(e){} render(); } else { go('printed',params); } };
   if(targetPg>=1&&targetPg<=604) return goNow(targetPg);
@@ -1406,11 +1405,11 @@ function openMushafSelector(opts={}){
   const activeCopy=opts.currentCopy||(inReader?printedCopyId(cur.p):(S.printedDef||'new'));
   const curPg=opts.currentPg||(S.last&&S.last.page>=1&&S.last.page<=604?S.last.page:S.page||1);
   let onEvt=null;
-  const w=sheet(L('اختر نسخة المصحف','Choose Mushaf copy'),'<div class="msh-sel" data-msel></div>',()=>{ if(onEvt) document.removeEventListener('athar:hafspack',onEvt); });
+  const w=sheet(L('اختر نسخة المصحف','Choose Mushaf copy'),'<div class="msh-sel" data-msel></div>',()=>{ if(onEvt){ document.removeEventListener('athar:hafspack',onEvt); document.removeEventListener('athar:mushafpack',onEvt); } });
   const box=w.querySelector('[data-msel]');
   const paint=()=>{
     const defId=S.printedDef||'new';
-    box.innerHTML=`<p class="note" style="margin:0 0 10px">${L('ثلاث نسخ مطبوعة متاحة دائمًا — التبديل يحفظ مكانك بدقة.','Three printed mushafs, always available — switching keeps your exact place.')}</p>`
+    box.innerHTML=`<p class="note" style="margin:0 0 10px">${L('مصحف المدينة الجديد مضمَّن كافتراضي — ويمكنك تنزيل حفص الأخضر أو ورش عند الحاجة. التبديل يحفظ مكانك بدقة.','New Madinah Mushaf is built-in by default — download Green Hafs or Warsh whenever needed. Switching keeps your exact place.')}</p>`
       +PRINTED_MUSHAFS.map(m=>{
         const st=printedCopyState(m.id), isDef=defId===m.id, isSel=activeCopy===m.id;
         const badges=[
@@ -1418,11 +1417,11 @@ function openMushafSelector(opts={}){
           isDef?`<span class="msh-bdg def">${L('الافتراضي','Default')}</span>`:'',
           isSel?`<span class="msh-bdg sel" aria-label="${esc(L('المصحف الحالي','Selected'))}">✓ ${L('محدد','Selected')}</span>`:''
         ].filter(Boolean).join('');
-        const dlBtn=m.id==='new'?(st.downloading
-          ?`<button type="button" class="btn s2 sm" data-ms-cancel style="min-height:44px">${L('إلغاء','Cancel')}</button>`
-          :(!st.ready?`<button type="button" class="btn sm" data-ms-dl style="min-height:44px">${ic('download',16)} ${st.done>0?L('متابعة التنزيل','Resume')+' ('+num(st.pct)+'%)':L('تنزيل','Download')+' '+st.sizeText}</button>`:''))
+        const dlBtn=m.id!=='new'?(st.downloading
+          ?`<button type="button" class="btn s2 sm" data-ms-cancel="${m.id}" style="min-height:44px">${L('إلغاء','Cancel')}</button>`
+          :(!st.ready?`<button type="button" class="btn sm" data-ms-dl="${m.id}" style="min-height:44px">${ic('download',16)} ${st.done>0?L('متابعة التنزيل','Resume')+' ('+num(st.pct)+'%)':L('تنزيل','Download')+' '+st.sizeText}</button>`:''))
           :'';
-        const openBtn=`<button type="button" class="btn ${m.id==='new'&&!st.ready?'s2':''} sm" data-ms-open="${m.id}" style="min-height:44px">${isSel&&inReader?L('الاستمرار هنا','Keep reading'):L('فتح','Open')}</button>`;
+        const openBtn=`<button type="button" class="btn ${m.id!=='new'&&!st.ready?'s2':''} sm" data-ms-open="${m.id}" style="min-height:44px">${isSel&&inReader?L('الاستمرار هنا','Keep reading'):L('فتح','Open')}</button>`;
         const defBtn=isDef?`<span class="note" style="padding:0 6px;font-weight:700;color:var(--accent)">★ ${L('الافتراضي','Default')}</span>`
           :`<button type="button" class="btn s2 sm" data-ms-def="${m.id}" style="min-height:44px">${L('تعيين كافتراضي','Set as default')}</button>`;
         return `<div class="msh-card ${isSel?'on':''} ${m.premium?'prem':''}" data-ms-card="${m.id}" ${isSel?'aria-current="true"':''}>
@@ -1442,16 +1441,17 @@ function openMushafSelector(opts={}){
   };
   onEvt=()=>{ if(box.isConnected) paint(); };
   document.addEventListener('athar:hafspack',onEvt);
+  document.addEventListener('athar:mushafpack',onEvt);
   box.addEventListener('click',async e=>{
     const cBtn=e.target.closest('[data-ms-cancel]');
-    if(cBtn){ const ac=DL_JOBS.get('pack:'+HAFS_PACK_ID); if(ac) ac.abort(); paint(); return; }
+    if(cBtn){ const id=cBtn.dataset.msCancel; const ac=DL_JOBS.get('pack:'+id); if(ac) ac.abort(); paint(); return; }
     const dBtn=e.target.closest('[data-ms-dl]');
     if(dBtn){
-      const mf=await hafsPackManifest().catch(()=>null);
-      const ok=await dlConfirm(L('مصحف المدينة الجديد','New Madinah Mushaf'),mf&&mf.totalBytes||50008960,true);
+      const id=dBtn.dataset.msDl, mm=printedMeta(id);
+      const ok=await dlConfirm(mm.name(),mm.defaultBytes,true);
       if(!ok) return;
       paint();
-      hafsPackDownload().then(()=>{ toast(L('اكتمل تنزيل مصحف المدينة الجديد','New Madinah Mushaf ready offline')); if(box.isConnected) paint(); if(cur.r==='quran') render(); })
+      mushafPackDownload(id).then(()=>{ toast(mm.name()+' · '+L('جاهز دون اتصال','ready offline')); if(box.isConnected) paint(); if(cur.r==='quran') render(); })
         .catch(err=>{ toast(err&&err.name==='AbortError'?L('أُلغي التنزيل','Download cancelled'):L('فشل التنزيل — أعد المحاولة','Download failed — retry')); if(box.isConnected) paint(); });
       return;
     }
@@ -2281,7 +2281,7 @@ const MP_SURAH=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,29
 const pageSurah=p=>{ let s=1; MP_SURAH.forEach((x,i)=>{ if(x<=p) s=i+1; }); return s; };
 const pageJuz=p=>{ let j=1; for(let k=2;k<=30;k++) if(p>=JUZP(k)) j=k; return j; };
 const MPC=new Map();
-function mpChunk(c){ if(!MPC.has(c)) MPC.set(c,fetch(`mushaf/m${String(c).padStart(2,'0')}.json`).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(async j=>{ if(!j||!j.b) return j; const bin=Uint8Array.from(atob(j.b),x=>x.charCodeAt(0)); return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }).catch(e=>{ MPC.delete(c); throw e; }));
+function mpChunk(c){ if(!MPC.has(c)) MPC.set(c,mushafReadCachedJson('green',`mushaf/m${String(c).padStart(2,'0')}.json`).then(async j=>{ if(!j||!j.b) return j; const bin=Uint8Array.from(atob(j.b),x=>x.charCodeAt(0)); return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }).catch(e=>{ MPC.delete(c); throw e; }));
   while(MPC.size>4) MPC.delete(MPC.keys().next().value); return MPC.get(c); }
 const MPU=new Map();
 const MPCROP={};
@@ -2470,8 +2470,8 @@ SCREENS.mistakes=(el,p)=>{ const f=p.f||'all', M=S.hz.mist, keys=Object.keys(M).
 
 /* Warsh page images (Open Mushaf Native, WebP) */
 let WIDX=null; const WC=new Map();
-const wIdx=()=>WIDX||(WIDX=fetch('mushaf-warsh/index.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(e=>{ WIDX=null; throw e; }));
-const wChunk=c=>{ if(!WC.has(c)) WC.set(c,fetch(`mushaf-warsh/w${String(c).padStart(2,'0')}.json`).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(e=>{ WC.delete(c); throw e; })); while(WC.size>3) WC.delete(WC.keys().next().value); return WC.get(c); };
+const wIdx=()=>WIDX||(WIDX=mushafReadCachedJson('warsh','mushaf-warsh/index.json').catch(e=>{ WIDX=null; throw e; }));
+const wChunk=c=>{ if(!WC.has(c)) WC.set(c,mushafReadCachedJson('warsh',`mushaf-warsh/w${String(c).padStart(2,'0')}.json`).catch(e=>{ WC.delete(c); throw e; })); while(WC.size>3) WC.delete(WC.keys().next().value); return WC.get(c); };
 function wURL(n){ const key='W'+n; if(MPU.has(key)) return Promise.resolve(MPU.get(key)); return wIdx().then(ix=>wChunk(ix[n-1][0])).then(arr=>{ const b=atob(arr[(n-1)%20]), u8=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u8[i]=b.charCodeAt(i); const u=URL.createObjectURL(new Blob([u8],{type:'image/webp'})); MPU.set(key,u); return u; }); }
 const corner=(rot,pos)=>`<svg class="mp-corner" style="${pos};transform:rotate(${rot}deg)" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 26V8a6 6 0 0 1 6-6h18"/><path d="M6 26V12a6 6 0 0 1 6-6h14"/><circle cx="7" cy="7" r="2" fill="currentColor"/></svg>`;
 /* Brief 029: Printed Reader Sheets (Index, Search, More) — dismiss = exact same position */
@@ -2497,9 +2497,9 @@ function _thumbPut(k,u){
   return u;
 }
 function isCopyThumbAvailable(copyId){
-  if(copyId==='green') return true;
-  if(copyId==='new') return printedCopyState('new').ready;
-  if(copyId==='warsh') return printedCopyState('warsh').ready&&(!QVER_PACK.warsh||packReady(QVER_PACK.warsh));
+  if(copyId==='new') return true;
+  if(copyId==='green') return printedCopyState('green').ready;
+  if(copyId==='warsh') return printedCopyState('warsh').ready;
   return false;
 }
 async function getThumbURL(copyId,pg){
@@ -2513,7 +2513,6 @@ async function getThumbURL(copyId,pg){
         const fname=String(pg).padStart(3,'0')+'.webp', url=HAFS_PACK_URL+fname;
         const cache=typeof caches!=='undefined'?await caches.open(HAFS_PACK_CACHE).catch(()=>null):null;
         if(cache){ const cr=await cache.match(url); if(cr){ const blob=await cr.blob(); return _thumbPut(key,URL.createObjectURL(blob)); } }
-        if(!printedCopyState('new').ready) return null;
         const r=await fetch(url); if(!r.ok) return null;
         const blob=await r.blob();
         return _thumbPut(key,URL.createObjectURL(blob));
@@ -2557,7 +2556,7 @@ function openPrintedIndex(currentPg,onJump,opts={}){
     const parts=[];
     parts.push(`<div class="br-bar"><span class="note" style="font-weight:700">${esc(mMeta.shortName())}</span><div class="row" style="gap:6px"><button type="button" class="chip" data-br-jump="1" style="min-height:36px">${L('ص ١','p.1')}</button><button type="button" class="chip on" data-br-jump="${currentPg}" style="min-height:36px">${L('الحالية','Current')} ${num(currentPg)}</button><button type="button" class="chip" data-br-jump="604" style="min-height:36px">${L('ص ٦٠٤','p.604')}</button></div></div>`);
     if(!copyReady){
-      parts.push(`<div class="card br-banner" role="status"><div class="grow"><b>${esc(L('غير منزّل','Not downloaded'))}</b><div class="note">${esc(L('نزّل الحزمة لعرض صور الصفحات، أو بدّل إلى حفص الأخضر.','Download pack to preview pages'))}</div></div><button type="button" class="btn sm" data-br-sel style="min-height:44px">${esc(L('تغيير المصحف','Change mushaf'))}</button></div>`);
+      parts.push(`<div class="card br-banner" role="status"><div class="grow"><b>${esc(L('غير منزّل','Not downloaded'))}</b><div class="note">${esc(L('نزّل الحزمة لعرض صور الصفحات، أو بدّل إلى مصحف المدينة الجديد.','Download pack to preview pages, or switch to New Madinah Mushaf.'))}</div></div><button type="button" class="btn sm" data-br-sel style="min-height:44px">${esc(L('تغيير المصحف','Change mushaf'))}</button></div>`);
     }
     parts.push('<div class="br-grid" data-br-grid>');
     for(let pg=1;pg<=604;pg++){
@@ -2729,48 +2728,47 @@ SCREENS.printed=(el,p)=>{
     meta().then(()=>{ openPrintedCopy(nextId,posPageFor(pa.s,pa.v),{replace:true}); })
       .catch(()=>{ openPrintedCopy(nextId,pg,{replace:true}); });
   };
-  if(HP&&dlGetState('pack:hafs-printed').status!=='ready'){
+  if(!HP&&!printedCopyState(copyId).ready){
     const renderGate=()=>{
-      const st=printedCopyState('new');
+      const st=printedCopyState(copyId);
       el.innerHTML=`<div class="scr" style="padding:24px 16px 110px;background:#fff;color:#111;min-height:100vh">
         <div class="row" style="gap:10px;margin:4px 0 14px">
-          <div class="msh-cov">${printedCoverSVG('new')}</div>
+          <div class="msh-cov">${printedCoverSVG(copyId)}</div>
           <div class="grow">
-            <div class="msh-bdgs"><span class="msh-bdg prem">${L('الافتراضي · مميز','Default · Premium')}</span></div>
+            <div class="msh-bdgs"><span class="msh-bdg def">${L('إضافة قابلة للتنزيل','Optional download')}</span></div>
             <h1 style="margin:4px 0 2px;font-size:21px;font-weight:800;color:#111">${esc(mMeta.name())}</h1>
             <div class="note" style="color:#475569">${esc(mMeta.riwaya())} · ${num(604)} ${L('صفحة','pages')} · ${esc(st.sizeText)}</div>
           </div>
         </div>
         <div class="card" style="background:#f8fafc;border:1px solid #e2e8f0;color:#111">
-          <p style="margin:0 0 6px"><b>${st.downloading?`${L('جارٍ تنزيل المصحف','Downloading Mushaf')} (${num(st.pct)}%)`:st.cancelled?`${L('أُلغي التنزيل','Download cancelled')} (${num(st.done)}/604)`:L('مصحف المدينة الجديد جاهز للتنزيل','New Madinah Mushaf is ready to download')}</b></p>
-          <p class="note" style="color:#475569;margin:0 0 12px">${L('يضم 604 صفحات مطبوعة عالية الوضوح (47.7 MB). نزّله مرة واحدة للقراءة دون إنترنت بخلفية بيضاء — أو افتح حفص الأخضر فورًا في هذه الأثناء.','Includes 604 crisp printed pages (47.7 MB). Download once for offline reading on a white page — or open Green Hafs right now meanwhile.')}</p>
-          ${st.downloading?`<div class="prog" style="margin:0 0 10px"><i style="width:${st.pct}%"></i></div><div class="note" style="color:#334155;margin:0 0 10px">${num(st.done)} / ${num(604)} ${L('صفحة','pages')} · ${num(st.pct)}%</div>`:''}
-          ${st.failed?`<p class="note" style="color:#b91c1c;margin:0 0 10px">${esc(dlGetState('pack:hafs-printed').err||L('فشل التنزيل — أعد المحاولة','Download failed — retry'))}</p>`:''}
+          <p style="margin:0 0 6px"><b>${st.downloading?`${L('جارٍ تنزيل المصحف','Downloading Mushaf')} (${num(st.pct)}%)`:st.cancelled?`${L('أُلغي التنزيل','Download cancelled')} (${num(st.done)}/${num(st.total)})`:esc(mMeta.name())+' · '+L('جاهز للتنزيل','Ready to download')}</b></p>
+          <p class="note" style="color:#475569;margin:0 0 12px">${L('نزّله مرة واحدة للقراءة دون إنترنت — أو افتح مصحف المدينة الجديد المضمَّن فورًا في هذه الأثناء.','Download once for offline reading — or open the built-in New Madinah Mushaf right now meanwhile.')}</p>
+          ${st.downloading?`<div class="prog" style="margin:0 0 10px"><i style="width:${st.pct}%"></i></div><div class="note" style="color:#334155;margin:0 0 10px">${num(st.done)} / ${num(st.total)} ${L('حزمة','chunks')} · ${num(st.pct)}%</div>`:''}
+          ${st.failed?`<p class="note" style="color:#b91c1c;margin:0 0 10px">${esc(dlGetState('pack:'+copyId).err||L('فشل التنزيل — أعد المحاولة','Download failed — retry'))}</p>`:''}
           <div class="row" style="gap:8px;flex-wrap:wrap">
             ${st.downloading
-              ?`<button type="button" class="btn s2 sm" data-hp-cancel style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('إلغاء التنزيل','Cancel download')}</button>`
-              :`<button type="button" class="btn sm" data-hp-dl style="min-height:44px">${ic('download',16)} ${st.done>0?L('متابعة التنزيل','Resume download')+' ('+num(st.pct)+'%)':L('تنزيل الآن','Download now')+' ('+st.sizeText+')'}</button>`}
-            <button type="button" class="btn s2 sm" data-hp-green style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('فتح حفص الأخضر الآن','Open Green Hafs meanwhile')}</button>
-            <button type="button" class="btn s2 sm" data-hp-sel style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('تغيير المصحف','Change mushaf')}</button>
+              ?`<button type="button" class="btn s2 sm" data-mp-cancel style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('إلغاء التنزيل','Cancel download')}</button>`
+              :`<button type="button" class="btn sm" data-mp-dl style="min-height:44px">${ic('download',16)} ${st.done>0?L('متابعة التنزيل','Resume download')+' ('+num(st.pct)+'%)':L('تنزيل الآن','Download now')+' ('+st.sizeText+')'}</button>`}
+            <button type="button" class="btn s2 sm" data-mp-new style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('فتح مصحف المدينة الجديد الآن','Open New Madinah Mushaf meanwhile')}</button>
+            <button type="button" class="btn s2 sm" data-mp-sel style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('تغيير المصحف','Change mushaf')}</button>
             <button type="button" class="btn s2 sm" data-goto="downloads" style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('مدير التنزيلات','Downloads manager')}</button>
             <button type="button" class="btn s2 sm" data-back style="min-height:44px;color:#111;border-color:#cbd5e1;background:#fff">${L('رجوع','Back')}</button>
           </div>
         </div></div>`;
       const bb=el.querySelector('[data-back]'); if(bb) bb.onclick=()=>back();
-      const gb=el.querySelector('[data-hp-green]'); if(gb) gb.onclick=()=>openPrintedCopy('green',pg,{replace:true});
-      const sb=el.querySelector('[data-hp-sel]'); if(sb) sb.onclick=()=>openMushafSelector({inReader:true,currentCopy:'new',currentPg:pg,onSwitch:switchCopy});
-      const cb=el.querySelector('[data-hp-cancel]'); if(cb) cb.onclick=()=>{ const ac=DL_JOBS.get('pack:'+HAFS_PACK_ID); if(ac) ac.abort(); renderGate(); };
-      const db=el.querySelector('[data-hp-dl]'); if(db) db.onclick=async()=>{
-        const mf=await hafsPackManifest().catch(()=>null);
-        const ok=await dlConfirm(L('مصحف المدينة الجديد','New Madinah Mushaf'),mf&&mf.totalBytes||50008960,true);
+      const nb=el.querySelector('[data-mp-new]'); if(nb) nb.onclick=()=>openPrintedCopy('new',pg,{replace:true});
+      const sb=el.querySelector('[data-mp-sel]'); if(sb) sb.onclick=()=>openMushafSelector({inReader:true,currentCopy:copyId,currentPg:pg,onSwitch:switchCopy});
+      const cb=el.querySelector('[data-mp-cancel]'); if(cb) cb.onclick=()=>{ const ac=DL_JOBS.get('pack:'+copyId); if(ac) ac.abort(); renderGate(); };
+      const db=el.querySelector('[data-mp-dl]'); if(db) db.onclick=async()=>{
+        const ok=await dlConfirm(mMeta.name(),mMeta.defaultBytes,true);
         if(!ok) return;
         renderGate();
-        try{ await hafsPackDownload(); toast(L('اكتمل التنزيل','Download complete')); cur={r:'printed',p:{page:pg,copy:'new',pack:'hafs-printed'}}; render(); }
+        try{ await mushafPackDownload(copyId); toast(L('اكتمل التنزيل','Download complete')); cur={r:'printed',p:{page:pg,copy:copyId}}; render(); }
         catch(e){ toast(e&&e.name==='AbortError'?L('أُلغي التنزيل','Download cancelled'):L('فشل التنزيل — أعد المحاولة','Download failed — retry')); if(cur.r==='printed') renderGate(); }
       };
     };
-    const onHpGate=()=>{ if(cur.r!=='printed'||!el.isConnected){ document.removeEventListener('athar:hafspack',onHpGate); return; } if(dlGetState('pack:hafs-printed').status==='ready'){ document.removeEventListener('athar:hafspack',onHpGate); cur={r:'printed',p:{page:pg,copy:'new',pack:'hafs-printed'}}; render(); } else { renderGate(); } };
-    document.addEventListener('athar:hafspack',onHpGate);
+    const onMpGate=()=>{ if(cur.r!=='printed'||!el.isConnected){ document.removeEventListener('athar:mushafpack',onMpGate); return; } if(printedCopyState(copyId).ready){ document.removeEventListener('athar:mushafpack',onMpGate); cur={r:'printed',p:{page:pg,copy:copyId}}; render(); } else { renderGate(); } };
+    document.addEventListener('athar:mushafpack',onMpGate);
     renderGate();
     return;
   }
@@ -5952,6 +5950,87 @@ async function qmushBulkDownload(v,onp){ const key=`qmush:${v}`; if(DL_JOBS.has(
     const st=ok===604?'ready':'failed'; dlSetState(key,{status:st,done:ok,total:604,bytes:0,err:st==='ready'?'':L(`نُزّلت ${num(ok)} من ٦٠٤ صفحات فقط`,`Only ${ok} of 604 pages downloaded`)});
     return ok;
   }catch(e){ dlSetState(key,{status:e&&e.name==='AbortError'?'cancelled':'failed',done:ok,total:604,bytes:0,err:String(e&&e.message||e)}); throw e; }finally{ DL_JOBS.delete(key); } }
+const MUSHAF_CDN_BASES=['','https://raw.githubusercontent.com/mamerm77/Athar-v2/main/web/','https://cdn.jsdelivr.net/gh/mamerm77/Athar-v2@main/web/'];
+const MUSHAF_PACKS={
+  green:{id:'green',cache:'athar-mushaf-green-v1',bytes:43701068,files:Array.from({length:31},(_,i)=>`mushaf/m${String(i).padStart(2,'0')}.json`)},
+  warsh:{id:'warsh',cache:'athar-mushaf-warsh-v1',bytes:77497874,files:['mushaf-warsh/index.json',...Array.from({length:31},(_,i)=>`mushaf-warsh/w${String(i).padStart(2,'0')}.json`)]}
+};
+async function dlFetchRetry(relPath,opts={}){
+  const {signal,retries=2,bases=MUSHAF_CDN_BASES}=opts;
+  let lastErr=null;
+  for(const base of bases){
+    const url=base+relPath;
+    for(let a=0;a<=retries;a++){
+      if(signal&&signal.aborted) throw new DOMException('Cancelled','AbortError');
+      try{
+        const r=await fetch(url,{signal});
+        if(r.ok) return r;
+        lastErr=new Error('HTTP '+r.status);
+        if(r.status===404) break;
+      }catch(e){
+        if(e&&e.name==='AbortError') throw e;
+        lastErr=e;
+      }
+      if(a<retries) await new Promise(res=>setTimeout(res,400*(a+1)));
+    }
+  }
+  throw lastErr||new Error('Fetch failed: '+relPath);
+}
+async function mushafReadCachedJson(packId,relPath){
+  const cfg=MUSHAF_PACKS[packId];
+  const cache=typeof caches!=='undefined'&&cfg?await caches.open(cfg.cache).catch(()=>null):null;
+  if(cache){ const hit=await cache.match('./'+relPath).catch(()=>null)||await cache.match(relPath).catch(()=>null); if(hit) return hit.json(); }
+  const r=await dlFetchRetry(relPath,{retries:1});
+  if(cache) cache.put('./'+relPath,r.clone()).catch(()=>{});
+  return r.json();
+}
+async function mushafPackDownload(packId,onp){
+  const cfg=MUSHAF_PACKS[packId]; if(!cfg) return 0;
+  const key='pack:'+packId;
+  if(DL_JOBS.has(key)) return 0;
+  const ac=new AbortController(); DL_JOBS.set(key,ac);
+  const total=cfg.files.length;
+  let ok=0;
+  const emit=(status,done)=>{ try{ document.dispatchEvent(new CustomEvent('athar:mushafpack',{detail:{id:packId,status,done,total,bytes:cfg.bytes}})); }catch(_){} };
+  try{
+    const cache=await caches.open(cfg.cache);
+    dlSetState(key,{status:'downloading',done:0,total,bytes:cfg.bytes,err:''});
+    emit('downloading',0);
+    let idx=0;
+    const worker=async()=>{
+      while(idx<total){
+        if(ac.signal.aborted) throw new DOMException('Cancelled','AbortError');
+        const rel=cfg.files[idx++];
+        const existing=await cache.match('./'+rel).catch(()=>null);
+        if(existing){ ok++; }
+        else {
+          const r=await dlFetchRetry(rel,{signal:ac.signal,retries:2});
+          await cache.put('./'+rel,r.clone());
+          ok++;
+        }
+        dlSetState(key,{status:'downloading',done:ok,total,bytes:cfg.bytes,err:''});
+        emit('downloading',ok);
+        onp&&onp(ok,total,ok);
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(4,total)},worker));
+    const st=ok===total?'ready':'failed';
+    dlSetState(key,{status:st,done:ok,total,bytes:cfg.bytes,err:st==='ready'?'':L(`نُزّلت ${num(ok)} من ${num(total)} حزمة فقط`,`Only ${ok} of ${total} chunks downloaded`)});
+    emit(st,ok);
+    return ok;
+  }catch(e){
+    const st=e&&e.name==='AbortError'?'cancelled':'failed';
+    dlSetState(key,{status:st,done:ok,total,bytes:cfg.bytes,err:st==='cancelled'?'':String(e&&e.message||e)});
+    emit(st,ok);
+    throw e;
+  }finally{ DL_JOBS.delete(key); }
+}
+async function mushafPackRemove(packId){
+  const cfg=MUSHAF_PACKS[packId]; if(!cfg) return;
+  if(typeof caches!=='undefined') await caches.delete(cfg.cache).catch(()=>{});
+  dlSetState('pack:'+packId,{status:'idle',done:0,total:cfg.files.length,bytes:cfg.bytes,err:''});
+  try{ document.dispatchEvent(new CustomEvent('athar:mushafpack',{detail:{id:packId,status:'idle',done:0,total:cfg.files.length,bytes:cfg.bytes}})); }catch(_){}
+}
 const HAFS_PACK_ID='hafs-printed', HAFS_PACK_URL='packs/hafs-printed/', HAFS_PACK_CACHE='athar-mushaf-hafs-printed-v1';
 let _hpManifest=null;
 async function hafsPackManifest(){
@@ -6028,9 +6107,8 @@ SCREENS.downloads=async el=>{
   for(const v of Object.keys(QMUSH)){ const key=`qmush:${v}`, ps=dlGetState(key);
     const status=DL_JOBS.has(key)?'downloading':ps.status==='ready'?'ready':ps.status==='failed'?'failed':ps.status==='cancelled'?'cancelled':'idle';
     items.push({key,type:'qmush',v,name:QMUSH[v],catLabel:L('مصحف كامل (QPC)','Whole mushaf (QPC)'),bytes:0,have:ps.done||0,total:604,status,err:ps.err||''}); }
-  { const key='pack:'+HAFS_PACK_ID, ps=dlGetState(key); let hpBytes=ps.bytes||50008960; try{ const mf=await hafsPackManifest(); hpBytes=mf.totalBytes||hpBytes; }catch(e){}
-    const status=DL_JOBS.has(key)?'downloading':ps.status==='ready'?'ready':ps.status==='failed'?'failed':ps.status==='cancelled'?'cancelled':'idle';
-    items.push({key,type:'hafspack',name:L('مصحف المدينة الجديد','New Madinah Mushaf'),catLabel:L('حزمة صفحات محلية (٦٠٤ WebP)','Local page pack (604 WebP)'),bytes:hpBytes,have:ps.done||0,total:604,status,err:ps.err||''}); }
+  { const stG=printedCopyState('green'); items.push({key:'pack:green',type:'mushafpack',packId:'green',name:L('حفص الأخضر — مصحف المدينة','Green Hafs — Madinah Mushaf'),catLabel:L('مصحف مطبوع قابل للتنزيل (٣١ حزمة)','Downloadable printed mushaf (31 chunks)'),bytes:MUSHAF_PACKS.green.bytes,have:stG.done,total:stG.total,status:stG.downloading?'downloading':stG.ready?'ready':stG.failed?'failed':stG.cancelled?'cancelled':'idle',err:dlGetState('pack:green').err||''}); }
+  { const stW=printedCopyState('warsh'); items.push({key:'pack:warsh',type:'mushafpack',packId:'warsh',name:L('مصحف ورش','Warsh Mushaf'),catLabel:L('مصحف مطبوع قابل للتنزيل (٣٢ حزمة)','Downloadable printed mushaf (32 chunks)'),bytes:MUSHAF_PACKS.warsh.bytes,have:stW.done,total:stW.total,status:stW.downloading?'downloading':stW.ready?'ready':stW.failed?'failed':stW.cancelled?'cancelled':'idle',err:dlGetState('pack:warsh').err||''}); }
   for(const m of (S.pdfm||[])){ const key='pdf:'+m.id; items.push({key,type:'pdf',id:m.id,name:S.lang==='ar'?m.ar:m.en,catLabel:L('مصحف PDF محفوظ','Saved PDF mushaf'),bytes:m.bytes||0,have:m.pages||0,total:m.pages||0,status:'ready',err:''}); }
   const rec=S.reciter, adl=S.audioDl[rec]||{}, atot=Object.values(adl).reduce((a,b)=>a+b,0);
   items.push({key:'audio:'+rec,type:'audio',name:L('تلاوات أوفلاين — ','Offline audio — ')+(RECITERS.find(r=>r[0]===rec)?.[1]||rec),catLabel:L('صوتيات','Audio'),bytes:atot,have:Object.keys(adl).length,total:114,status:Object.keys(adl).length>=114?'ready':Object.keys(adl).length?'partial':'idle',err:''});
@@ -6052,6 +6130,7 @@ SCREENS.downloads=async el=>{
       it.status='downloading'; paint();
       try{ if(it.type==='qul'){ await qulBulkDownload(it.kind,it.slug,it.bytes,(s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; },it.have>=114); }
         else if(it.type==='qmush'){ await qmushBulkDownload(it.v,(s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; }); }
+        else if(it.type==='mushafpack'){ await mushafPackDownload(it.packId,(s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; }); }
         else if(it.type==='hafspack'){ await hafsPackDownload((s,n)=>{ const x=body.querySelector(`[data-st="${CSS.escape(it.key)}"]`); if(x) x.textContent=`${num(s)}/${num(n)}`; }); }
         toast(L('اكتمل التنزيل','Download complete'));
       }catch(e){ toast(e&&e.name==='AbortError'?L('أُلغي التنزيل','Download cancelled'):L('تعذّر إكمال التنزيل','Download failed')); }

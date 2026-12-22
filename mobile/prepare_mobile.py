@@ -1,10 +1,39 @@
-# Builds www/ for the iOS/Android app from the web build (../athar/index.html), reusing the desktop's offline assets.
-import subprocess, shutil, os
-M=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(M); D=os.path.join(R,'desktop'); W=os.path.join(R,'web')
-subprocess.run(['python3', os.path.join(D,'prepare.py'), os.path.join(W,'index.html')], cwd=D, check=True)
-shutil.rmtree(M+'/www', ignore_errors=True); shutil.copytree(D+'/app', M+'/www')
-h=open(M+'/www/index.html',encoding='utf-8').read()
-shim=r'''<script>
+#!/usr/bin/env python3
+"""Builds mobile/www/ for the iOS & Android Capacitor apps directly from ../web/."""
+import os
+import re
+import shutil
+
+M = os.path.dirname(os.path.abspath(__file__))
+R = os.path.dirname(M)
+W = os.path.join(R, 'web')
+DST = os.path.join(M, 'www')
+
+BACKUP_RE = re.compile(r'\.brief\d+[a-z]*-backup$', re.IGNORECASE)
+# New Madinah Mushaf (packs/hafs-printed/) is built-in by default;
+# Green Hafs (mushaf/), Warsh (mushaf-warsh/), and extra mushafs (mushaf-x/) are downloadable on demand.
+EXCLUDE_TOP_DIRS = {'mushaf', 'mushaf-warsh', 'mushaf-x'}
+
+
+def ignore_fn(dirpath, names):
+    is_root = os.path.abspath(dirpath) == os.path.abspath(W)
+    return [
+        n for n in names
+        if BACKUP_RE.search(n)
+        or n == '__pycache__'
+        or n.endswith('.pyc')
+        or n == '.DS_Store'
+        or (is_root and n in EXCLUDE_TOP_DIRS)
+    ]
+
+
+shutil.rmtree(DST, ignore_errors=True)
+shutil.copytree(W, DST, ignore=ignore_fn)
+
+idx_path = os.path.join(DST, 'index.html')
+h = open(idx_path, encoding='utf-8').read()
+
+shim = r'''<script>
 /* ATHAR mobile capability shim (Capacitor): native voices, native speech recognition, native haptics */
 (function(){ const C=window.Capacitor; if(!C||!C.isNativePlatform||!C.isNativePlatform()) return; const Pl=C.Plugins;
   document.documentElement.classList.add('native-app');
@@ -28,9 +57,15 @@ shim=r'''<script>
           want=true; await go(); },
         stop(){ want=false; return SR.stop().catch(()=>{}).finally(()=>{ flush(); state('idle'); }); }, onFinal(f){F.push(f)}, onPartial(f){P.push(f)}, onState(f){X.push(f)} }); }
     return Promise.resolve(null); } };
-  if(Pl.App) Pl.App.addListener('backButton',({canGoBack})=>{ const a=window.__athar; if(a&&a.U&&a.U.mode!=='counter'&&a.U.mode!=='home'&&a.setMode) a.setMode('home'); else Pl.App.minimizeApp&&Pl.App.minimizeApp(); });
 })();
 </script>
 '''
-h=h.replace('<script type="importmap">', shim+'<script type="importmap">',1)
-open(M+'/www/index.html','w',encoding='utf-8').write(h); print('www ready', len(h))
+
+if 'ATHAR mobile capability shim' not in h:
+    if '<script src="boot.js"></script>' in h:
+        h = h.replace('<script src="boot.js"></script>', '<script src="boot.js"></script>\n' + shim, 1)
+    else:
+        h = h.replace('</head>', shim + '</head>', 1)
+
+open(idx_path, 'w', encoding='utf-8').write(h)
+print('mobile/www ready:', len(h), 'bytes in index.html')

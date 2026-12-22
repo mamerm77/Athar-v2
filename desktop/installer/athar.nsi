@@ -1,7 +1,13 @@
+!ifndef DIST_DIR
+  !define DIST_DIR "..\..\dist\win-unpacked"
+!endif
+!ifndef OUT_FILE
+  !define OUT_FILE "..\..\dist\ATHAR-Setup-2.95.0.exe"
+!endif
 Unicode true
 !include "MUI2.nsh"
 Name "ATHAR"
-OutFile "ATHAR-Setup-2.95.0.exe"
+OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\ATHAR"
 InstallDirRegKey HKCU "Software\ATHAR" "InstallDir"
 RequestExecutionLevel user
@@ -26,7 +32,7 @@ Section "ATHAR" SecMain
   SetOutPath "$INSTDIR"
   ; close a running copy first
   nsExec::Exec 'taskkill /IM ATHAR.exe /F'
-  File /r "/tmp/win3/ATHAR/*.*"
+  File /r "${DIST_DIR}\*.*"
   WriteRegStr HKCU "Software\ATHAR" "InstallDir" "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall ATHAR.exe"
   CreateDirectory "$SMPROGRAMS\ATHAR"

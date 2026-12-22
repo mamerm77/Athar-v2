@@ -1,0 +1,177 @@
+name: Build ATHAR All Platforms (Web · Android APK · iOS · Windows EXE)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: athar-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1. Web App (GitHub Pages + downloadable clean web bundle)
+  web:
+    name: Web App & GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare clean web bundle
+        run: |
+          mkdir -p dist-web
+          rsync -a --exclude='*.brief*-backup' --exclude='__pycache__' --exclude='*.pyc' web/ dist-web/
+          touch dist-web/.nojekyll
+          cd dist-web && zip -qry ../ATHAR-web-2.95.0.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATHAR-Web-2.95.0
+          path: ATHAR-web-2.95.0.zip
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-web
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: github.ref == 'refs/heads/main'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+  # 2. Android APK (installable APK + optional Play Store AAB)
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Install mobile dependencies & sync latest web app
+        working-directory: mobile
+        run: |
+          npm ci
+          python3 prepare_mobile.py
+          if [ -n "${{ secrets.GOOGLE_SERVICES_JSON }}" ]; then
+            echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+          fi
+          npx cap sync android
+      - name: Build installable Android APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../ATHAR-Android-2.95.0.apk
+      - name: Build signed Release APK & AAB (if keystore secrets configured)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: mobile/android
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No Android signing secrets configured — using debug-signed installable APK"; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > release.jks
+          ./gradlew assembleRelease bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=$PWD/release.jks \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          cp app/build/outputs/apk/release/*.apk ../../ATHAR-Android-2.95.0-signed.apk || true
+          cp app/build/outputs/bundle/release/*.aab ../../ATHAR-Android-2.95.0.aab || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATHAR-Android-APK-2.95.0
+          path: |
+            ATHAR-Android-2.95.0.apk
+            ATHAR-Android-2.95.0-signed.apk
+            ATHAR-Android-2.95.0.aab
+          if-no-files-found: warn
+
+  # 3. iOS App (Device unsigned IPA for AltStore/Sideloadly + iOS Simulator .app)
+  ios:
+    name: iOS App (IPA & Simulator)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies & sync latest web app
+        working-directory: mobile
+        run: |
+          npm ci
+          python3 prepare_mobile.py
+          if [ -n "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" ]; then
+            echo '${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}' > ios/App/App/GoogleService-Info.plist
+          fi
+          npx cap sync ios
+      - name: Build iOS Device Unsigned IPA (for Sideloadly / AltStore / TrollStore)
+        working-directory: mobile
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build-ios \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build-ios/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry ../ATHAR-iOS-2.95.0-unsigned.ipa Payload
+      - name: Build iOS Simulator App
+        working-directory: mobile
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO build
+          cd build-sim/Build/Products/Debug-iphonesimulator
+          zip -qry ../../../../../ATHAR-iOS-Simulator-2.95.0.zip App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATHAR-iOS-2.95.0
+          path: |
+            ATHAR-iOS-2.95.0-unsigned.ipa
+            ATHAR-iOS-Simulator-2.95.0.zip
+
+  # 4. Windows Desktop EXE (NSIS Setup Installer + Portable ZIP)
+  windows:
+    name: Windows Desktop EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install desktop dependencies & build Windows Setup EXE + Portable ZIP
+        run: |
+          cd desktop
+          npm install
+          cd ..
+          node tools/build-windows.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATHAR-Windows-EXE-2.95.0
+          path: |
+            dist/ATHAR-Setup-2.95.0.exe
+            dist/ATHAR-Windows-Portable-2.95.0.zip
+          if-no-files-found: warn

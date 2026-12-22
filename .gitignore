@@ -6,5 +6,13 @@ dist/
 mobile/www/
 mobile/android/app/build/
 mobile/android/.gradle/
+mobile/android/local.properties
 mobile/ios/App/Pods/
 .DS_Store
+.vercel/
+web/.vercel/
+.env*.local
+web/.env*.local
+*.brief*-backup
+__pycache__/
+*.pyc
