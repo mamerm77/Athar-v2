@@ -930,3 +930,6 @@ body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom
 .scene .walkers.is-praying .walk{opacity:.92;transform:scaleY(.84) translateY(3px)}
 .scene .walkers.is-praying .legs .l1,.scene .walkers.is-praying .legs .l2{animation:none!important}
 @media (prefers-reduced-motion:reduce){.scene .walkers{display:block!important}.scene .walkers .walk{animation:none!important;left:var(--stx,50%)!important;right:auto!important}.scene .walkers .legs .l1,.scene .walkers .legs .l2{animation:none!important}}
+/* ── Brief 043: Mosque poster card & status pill ── */
+.mq-poster{flex:0 0 84%;scroll-snap-align:center;margin:0;position:relative;height:min(62vh,520px);border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+.mq-status{position:absolute;top:52px;inset-inline-start:14px;color:#fff;background:rgba(10,18,30,.68);border:1px solid rgba(255,255,255,.26);font-size:11.5px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
