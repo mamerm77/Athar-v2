@@ -2898,9 +2898,9 @@ SCREENS.printed=(el,p)=>{
     S.mushafZoomMode=mode;
     S.mushafWordsMax=(mode===2);
     save();
-    if(mode===0){ root.classList.remove('mp-words-max','mp-full-frame'); chrome(true); Z.s=0.90; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
-    else if(mode===1){ root.classList.remove('mp-words-max'); root.classList.add('mp-full-frame'); chrome(false); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
-    else { root.classList.remove('mp-full-frame'); root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,240); }
+    if(mode===0){ root.classList.remove('mp-words-max','mp-full-frame'); chrome(true); Z.s=0.90; Z.x=0; Z.y=0; applyZ(anim); setTimeout(()=>{ hzDraw(); printedReciteDraw(); },240); }
+    else if(mode===1){ root.classList.remove('mp-words-max'); root.classList.add('mp-full-frame'); chrome(false); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(()=>{ hzDraw(); printedReciteDraw(); },240); }
+    else { root.classList.remove('mp-full-frame'); root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(()=>{ hzDraw(); printedReciteDraw(); },260); }
   };
   const applyWordsMax=(on,anim)=>applyZoomMode(on?2:0,anim);
   const resetZ=()=>{ applyZoomMode(0,false); };
