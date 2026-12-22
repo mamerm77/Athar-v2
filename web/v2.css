@@ -848,6 +848,7 @@ body.lighttheme .msh-state.err{color:#b91c1c}
 [data-root].mp-words-max .mp-page{border:0!important;padding:0!important;box-shadow:none!important;background-image:none!important;inset:0!important}
 [data-root].mp-words-max .mp-page .pg{border:0!important;padding:0!important;border-radius:0!important}
 [data-root].mp-words-max .mp-page .cn{display:none!important}
+[data-root].mp-full-frame .mp-page img{object-fit:fill!important;width:100%!important;height:100%!important}
 [data-root].mp-words-max .mp-page img{transform:scale(1,1.14);transform-origin:center center}
 #athar-mp{transition:transform .22s,opacity .22s}
 body.chrome-off #athar-mp{transform:translateY(140%);opacity:0;pointer-events:none}
