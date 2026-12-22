@@ -3704,7 +3704,7 @@ SCREENS.more=el=>{ const GOLD=[...(typeof P280!=='undefined'?P280:[]),['feedback
     if(simple&&!qw.length){ const byR=new Map(list.map(x=>[x[0],x])); const core=SIMPLE_ORDER.map(r=>byR.get(r)).filter(Boolean); $('[data-ml]',el).innerHTML=core.length?`<div class="eyebrow" style="margin:16px 4px 8px">${L('الأساسيات','Essentials')}</div><div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr))">${core.map(tile).join('')}</div>`:''; return; }
     if(qw.length){ $('[data-ml]',el).innerHTML=list.length?`<div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px">${list.map(tile).join('')}</div>`:`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; return; }
     $('[data-ml]',el).innerHTML=list.length?sections.map(([k,t])=>{ const xs=list.filter(x=>grp(x[0])===k); return xs.length?`<div class="eyebrow" style="margin:16px 4px 8px">${t}</div><div class="grid4 tglass" style="grid-template-columns:repeat(3,minmax(0,1fr))">${xs.map(tile).join('')}</div>`:''; }).join(''):`<div class="card note">${L('لا توجد نتيجة. جرّب كلمة أخرى.','Nothing matched. Try another word.')}</div>`; };
-  el.innerHTML=`<div class="scr">${title(T('more'),'','',false)}<input class="field" type="search" data-ms placeholder="${L('ابحث في الأدوات…','Search tools…')}" aria-label="${L('ابحث في الأدوات','Search tools')}" style="margin-bottom:4px"><div data-ml></div></div>`;
+  el.innerHTML=`<div class="scr">${title(T('more'),'','',false)}<input class="field" type="search" data-ms placeholder="${L('ابحث في الأدوات…','Search tools…')}" aria-label="${L('ابحث في الأدوات','Search tools')}" style="margin-bottom:4px">${wuduCard()}${duaMomentCard()}<div data-ml></div></div>`;
   $('[data-ms]',el).oninput=e=>{ if(e.target.value&&simple){ el._all=1; } draw(e.target.value); }; draw('');
   if(simple){ const b=document.createElement('button'); b.className='btn s2'; b.style.cssText='width:100%;margin-top:12px'; b.textContent=L('عرض كل الأدوات','Show all tools'); b.onclick=()=>{ el._all=1; SCREENS.more(el); }; $('[data-ml]',el).after(b); } };
 SCREENS.gallery=el=>{ const A=window.ART||[]; const sec=k=>A.filter(a=>a.kind===k);
@@ -4892,6 +4892,46 @@ function dayTimelineCard(st){ if(!st||!st.L||!st.L.length) return ''; const trk=
   return `<div class="card" data-timeline><div class="eyebrow" style="margin-bottom:6px">${esc(hdr)}</div>
    <div class="dtl">${st.L.map(([k,v])=>{ const isCur=k===curP||(curP==='duha'&&k==='sunrise'), isNxt=k===nxtP, isDone=k!=='sunrise'&&!!trk[k];
      return `<div class="dtl-row ${isCur?'is-now':isNxt?'is-next':''}" data-tl-p="${k}"><span class="dtl-dot">${isDone?'●':isCur?'◉':'○'}</span><span class="dtl-name">${T(k)}</span>${isCur?`<span class="pill dtl-tag">${esc(nowL)}</span>`:isNxt?`<span class="pill dtl-tag">${esc(nxtL)}</span>`:''}<span class="dtl-tm">${hm(v)}</span></div>`; }).join('')}</div><button class="btn s2 sm" data-khushu-open style="width:100%;margin-top:8px;min-height:44px">${ic('moon',15)} ${esc({ar:'وضع الخشوع',en:'Khushu quiet mode',ur:'خشوع خاموش موڈ',id:'Mode tenang Khushu'}[lg]||'Khushu quiet mode')}</button></div>`; }
+/* ── Brief 046: Wudu 7-step checklist & Du'a-by-moment finder ── */
+function wuduCard(){ const lg=S.lang||'en', st=S.wudu||{};
+  const steps={
+    ar:['النية والتسمية (بسم الله)','غسل الكفين ثلاثًا','المضمضة والاستنشاق ثلاثًا','غسل الوجه ثلاثًا','غسل اليدين إلى المرفقين ثلاثًا','مسح الرأس والأذنين','غسل الرجلين إلى الكعبين ثلاثًا'],
+    en:['Intention & say Bismillah','Wash hands three times','Rinse mouth & nose three times','Wash face three times','Wash arms to elbows three times','Wipe head & ears','Wash feet to ankles three times'],
+    ur:['نیت اور بسم اللہ','دونوں ہاتھ تین بار دھونا','کلی کرنا اور ناک میں پانی ڈالنا','چہرہ تین بار دھونا','بازو کہنیوں تک تین بار دھونا','سر اور کانوں کا مسح','پاؤں ٹخنوں تک تین بار دھونا'],
+    id:['Niat & ucap Bismillah','Cuci kedua tangan tiga kali','Kumur & bersihkan hidung tiga kali','Cuci wajah tiga kali','Cuci tangan hingga siku tiga kali','Usap kepala & telinga','Cuci kaki hingga mata kaki tiga kali']
+  }[lg]||['Intention & say Bismillah','Wash hands three times','Rinse mouth & nose three times','Wash face three times','Wash arms to elbows three times','Wipe head & ears','Wash feet to ankles three times'];
+  const hdr={ar:'قائمة الوضوء (٧ خطوات)',en:'Wudu checklist (7 steps)',ur:'وضو کی فہرست (7 مراحل)',id:'Daftar wudu (7 langkah)'}[lg]||'Wudu checklist (7 steps)';
+  const rst={ar:'إعادة',en:'Reset',ur:'ری سیٹ',id:'Ulang'}[lg]||'Reset';
+  const done=steps.filter((_,i)=>st[i]).length;
+  return `<div class="card" data-wudu style="margin:10px 0"><div class="between" style="margin-bottom:6px"><b>${esc(hdr)}</b><div class="row" style="gap:8px;align-items:center"><span class="note">${num(done)} / ${num(7)}</span><button class="chip" data-wudu-reset style="min-height:36px">${esc(rst)}</button></div></div>
+   <div style="display:grid;gap:2px">${steps.map((s,i)=>`<button class="set-row jum-row" data-wudu-step="${i}" aria-pressed="${!!st[i]}"><span class="jum-ck">${st[i]?'✓':num(i+1)}</span><span class="grow" style="text-align:start;${st[i]?'text-decoration:line-through;opacity:.75':''}">${esc(s)}</span></button>`).join('')}</div></div>`; }
+const MOMENT_KEYS=[
+  ['morning',/صباح|morning/i,{ar:'الصباح',en:'Morning',ur:'صبح',id:'Pagi'}],
+  ['evening',/مساء|evening/i,{ar:'المساء',en:'Evening',ur:'شام',id:'Petang'}],
+  ['sleep',/نوم|sleep/i,{ar:'النوم',en:'Sleep',ur:'نیند',id:'Tidur'}],
+  ['travel',/سفر|travel/i,{ar:'السفر',en:'Travel',ur:'سفر',id:'Perjalanan'}],
+  ['rain',/مطر|rain/i,{ar:'المطر',en:'Rain',ur:'بارش',id:'Hujan'}],
+  ['anxiety',/هم|حزن|كرب|anxiety|grief|distress/i,{ar:'الهم والحزن',en:'Anxiety',ur:'پریشانی',id:'Cemas'}]
+];
+function duaMomentMatches(key){ const def=MOMENT_KEYS.find(x=>x[0]===key); if(!def||!Array.isArray(H)||!H.length) return [];
+  const rx=def[1]; const out=[];
+  for(const cat of H){ const t=(cat.title||cat.ar||cat.en||cat.name||''); const arr=Array.isArray(cat.i)?cat.i:Array.isArray(cat.items)?cat.items:null;
+    if(rx.test(t)&&arr) for(const it of arr) out.push({cat:t,it}); }
+  return out; }
+function duaMomentCard(){ const lg=S.lang||'en', sel=S._dmSel||'';
+  const hdr={ar:'دعاء حسب اللحظة',en:"Du'a by moment",ur:'موقع کے مطابق دعا',id:'Doa sesuai momen'}[lg]||"Du'a by moment";
+  const empty={ar:'جارٍ تحميل حصن المسلم أو لا توجد عناصر مطابقة.',en:'No matching sourced items loaded yet.',ur:'ابھی کوئی متعلقہ دعا لوڈ نہیں ہوئی۔',id:'Belum ada doa bersumber yang cocok.'}[lg]||'No matching sourced items loaded yet.';
+  if(!Array.isArray(H)||!H.length){ if(typeof ensureHisn==='function') ensureHisn().then(()=>{ if(cur.r==='more') render(); }).catch(()=>{}); return `<div class="card" data-dua-moment style="margin:10px 0"><b>${esc(hdr)}</b><p class="note" style="margin:6px 0 0">${esc(empty)}</p></div>`; }
+  const chips=MOMENT_KEYS.map(([k,,lb])=>({k,lb:lb[lg]||lb.en,n:duaMomentMatches(k).length})).filter(x=>x.n>0);
+  if(!chips.length) return `<div class="card" data-dua-moment style="margin:10px 0"><b>${esc(hdr)}</b><p class="note" style="margin:6px 0 0">${esc(empty)}</p></div>`;
+  const active=chips.some(x=>x.k===sel)?sel:chips[0].k;
+  const rows=duaMomentMatches(active).slice(0,5);
+  return `<div class="card" data-dua-moment="${active}" style="margin:10px 0"><b style="display:block;margin-bottom:8px">${esc(hdr)}</b>
+   <div class="chips" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${chips.map(c=>`<button class="chip ${c.k===active?'on':''}" data-dm-chip="${c.k}" style="min-height:40px">${esc(c.lb)} · ${num(c.n)}</button>`).join('')}</div>
+   <div class="dm-list">${rows.map(({cat,it})=>{ const txt=Array.isArray(it)?it[0]:(it.ar||it.text||it.en||''); const rep=Array.isArray(it)&&it[1]?` · ${num(it[1])}×`:''; const src=Array.isArray(it)?`${cat} · ${L('حصن المسلم','Hisn al-Muslim')}${rep}`:(it.source||it.src||it.ref||cat||''); return `<div class="dm-item"><div class="ar" style="font-size:16px;line-height:1.7">${esc(txt)}</div>${src?`<div class="note" style="margin-top:4px">${esc(src)}</div>`:''}</div>`; }).join('')}</div></div>`; }
+document.addEventListener('click',e=>{ const ws=e.target.closest&&e.target.closest('[data-wudu-step]'); if(ws){ S.wudu=S.wudu||{}; const i=ws.dataset.wuduStep; S.wudu[i]=!S.wudu[i]; hapt(10); save(); render(); return; }
+  if(e.target.closest&&e.target.closest('[data-wudu-reset]')){ S.wudu={}; hapt(10); save(); render(); return; }
+  const dc=e.target.closest&&e.target.closest('[data-dm-chip]'); if(dc){ S._dmSel=dc.dataset.dmChip; render(); } });
 /* ── Brief 045: Khushu quiet slide-to-log ── */
 function openKhushu(){ if(document.querySelector('[data-khushu]')) return;
   const st=pstate(), rawP=(st&&st.cur&&st.cur[0])||'fajr', pk=rawP==='duha'||rawP==='sunrise'?'fajr':rawP, lg=S.lang||'en';
