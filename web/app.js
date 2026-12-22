@@ -2819,7 +2819,28 @@ SCREENS.printed=(el,p)=>{
     else if(b.hasAttribute('data-hx')){ const c=vs[HZ.rev-1]; tagSheet(c.s,c.v,hzDraw); return; }
     else if(b.hasAttribute('data-hsur')){ const s0=(vs[0]||{}).s||pageSurah(pg), n=D[s0-1][4].length; for(let v=1;v<=n;v++) S.hz.mem[s0+':'+v]=S.hz.mem[s0+':'+v]||Date.now(); save(); toast(T('hz_memd',{n:num(n)})); }
     hzDraw(); };
-  const printedReciteDraw=()=>{ const old=document.getElementById('athar-mp-hl'); if(old) old.remove(); if(!MP.active||cur.r!=='printed'||!img.naturalWidth) return; const vs=pageMarks(pg); if(!vs||!vs.length) return; const m=vs.find(a=>a.s===MP.s&&a.v===MP.v); if(!m) return; const c0=rect(), K=MPCROP[pg]||{x:0,y:0,w:1,h:1,W:1,H:1}, c={x:c0.x-(K.x/K.w)*c0.w,y:c0.y-(K.y/K.h)*c0.h,w:c0.w*K.W/K.w,h:c0.h*K.H/K.h}, lh=(window.MUSHAF_META&&MUSHAF_META.lh)||.049; const hl=document.createElement('div'); hl.id='athar-mp-hl'; hl.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${c.x+Math.max(.02,m.m[0]-.03)*c.w}px;top:${c.y+(m.m[1]-lh*.6)*c.h}px;width:${Math.max(28,c.w*.065)}px;height:${Math.max(24,lh*c.h*1.15)}px;border-radius:999px;background:rgba(218,175,68,.28);border:2px solid rgba(218,175,68,.92);box-shadow:0 0 14px rgba(218,175,68,.55)`; hzl.appendChild(hl); };
+  const printedReciteDraw=()=>{
+    const old=document.getElementById('athar-mp-hl'); if(old) old.remove();
+    const oldB=document.getElementById('athar-mp-badge'); if(oldB) oldB.remove();
+    if(!MP.active||cur.r!=='printed') return;
+    const badge=document.createElement('div'); badge.id='athar-mp-badge';
+    const sn=(D&&D[MP.s-1])?(rtl()?D[MP.s-1][0]:D[MP.s-1][1]):(L('سورة ','Surah ')+num(MP.s));
+    badge.textContent=`▶ ${sn} · ${L('آية','Ayah')} ${num(MP.v)}`;
+    badge.style.cssText='position:fixed;z-index:16;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);padding:5px 14px;border-radius:999px;background:rgba(15,35,28,.9);color:#f3d27a;border:1.5px solid rgba(218,175,68,.85);font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap';
+    hzl.appendChild(badge);
+    if(!window.MUSHAF_META){ meta().then(()=>{ if(MP.active&&cur.r==='printed') printedReciteDraw(); }).catch(()=>{}); return; }
+    if(!img.naturalWidth) return;
+    const vs=pageMarks(pg); if(!vs||!vs.length) return;
+    const m=vs.find(a=>a.s===MP.s&&a.v===MP.v); if(!m) return;
+    const r=img.getBoundingClientRect();
+    const isFill=root.classList.contains('mp-full-frame');
+    let cx=r.left, cy=r.top, cw=r.width, ch=r.height;
+    if(!isFill){ const sc=Math.min(r.width/(img.naturalWidth||1),r.height/(img.naturalHeight||1)); cw=(img.naturalWidth||1)*sc; ch=(img.naturalHeight||1)*sc; cx=r.left+(r.width-cw)/2; cy=r.top+(r.height-ch)/2; }
+    const lh=(window.MUSHAF_META&&MUSHAF_META.lh)||.049;
+    const hl=document.createElement('div'); hl.id='athar-mp-hl';
+    hl.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${cx+Math.max(.02,m.m[0]-.04)*cw}px;top:${cy+(m.m[1]-lh*.65)*ch}px;width:${Math.max(32,cw*.08)}px;height:${Math.max(26,lh*ch*1.2)}px;border-radius:999px;background:rgba(218,175,68,.32);border:2px solid rgba(218,175,68,.95);box-shadow:0 0 16px rgba(218,175,68,.65)`;
+    hzl.appendChild(hl);
+  };
   window.__printedReciteDraw=printedReciteDraw;
   img.onload=()=>{ hzDraw(); printedReciteDraw(); }; window.onresize=()=>{ if(cur.r==='printed'){ hzDraw(); printedReciteDraw(); } };
   const scReadout=n=>{ const s=pageSurah(n), j=pageJuz(n), sLbl=(D&&D[s-1])?(rtl()?D[s-1][0]:D[s-1][1]):(L('سورة ','Surah ')+num(s)); return `${L('ص ','p.')}${num(n)} · ${sLbl} · ${L('ج ','Juz ')}${num(j)}`; };
