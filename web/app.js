@@ -2837,7 +2837,7 @@ SCREENS.printed=(el,p)=>{
     const ab=$('[data-ayah-btn]',el);
     if(ab&&curAyah){ ab.textContent=`${L('آية','Ayah')} ${num(curAyah.s)}:${num(curAyah.v)}`; ab.setAttribute('aria-label',`${L('خيارات الآية','Ayah actions')} ${curAyah.s}:${curAyah.v}`); }
   };
-  const show=(n,dir=0,hint=null)=>{ const prevPg=pg; pg=Math.max(1,Math.min(604,n)); HZ.rev=0; clearTimeout(window.__rdT); const pp=pg; window.__rdT=setTimeout(()=>{ if(cur.r==='printed'&&pg===pp) markRead(pp); },8000); if(window.__mpZ) window.__mpZ(); const ed=mMeta.riw; if(W) S.pageW=pg; else S.page=pg; const pa=resolvePageAyah(pg,hint||(pg===prevPg?curAyah:null)); curAyah=pa; posSet(pa.s,pa.v,ed,pg); S.readView='printed'; S.last={page:pg,s:pa.s,v:pa.v,copy:copyId,view:'printed'}; save();
+  const show=(n,dir=0,hint=null)=>{ const prevPg=pg; pg=Math.max(1,Math.min(604,n)); HZ.rev=0; clearTimeout(window.__rdT); const pp=pg; window.__rdT=setTimeout(()=>{ if(cur.r==='printed'&&pg===pp) markRead(pp); },8000); if(window.__mpZ&&!S.mushafWordsMax) window.__mpZ(); const ed=mMeta.riw; if(W) S.pageW=pg; else S.page=pg; const pa=resolvePageAyah(pg,hint||(pg===prevPg?curAyah:null)); curAyah=pa; posSet(pa.s,pa.v,ed,pg); S.readView='printed'; S.last={page:pg,s:pa.s,v:pa.v,copy:copyId,view:'printed'}; save();
     cur.p=Object.assign({},cur.p,{page:pg,copy:copyId,s:pa.s,v:pa.v}); if(HP) cur.p.pack='hafs-printed'; else delete cur.p.pack;
     try{ history.replaceState({r:'printed',p:cur.p},'',formatHash('printed',cur.p)); }catch(e){}
     const s=pageSurah(pg), j=pageJuz(pg); $('[data-h]',el).textContent=`${(D&&D[s-1])?D[s-1][0]:(L('سورة ','Surah ')+num(s))} · ${L('الجزء ','Juz ')}${num(j)}`; $('[data-s]',el).textContent=`${mMeta.name()} · ${T('page',{n:num(pg)})}`; const rg=$('[data-r]',el); rg.value=pg; rg.setAttribute('aria-label',T('page',{n:num(pg)})); const sci=$('[data-sc-info]',el); if(sci) sci.textContent=scReadout(pg); const gtn=$('[data-gt-num]',el); if(gtn) gtn.value=pg; updateAyahBtn();
@@ -2851,7 +2851,10 @@ SCREENS.printed=(el,p)=>{
   const st=$('[data-stage]',el), Z={s:1,x:0,y:0}, pts=new Map(); let g=null, lastTap=0;
   const applyZ=(anim)=>{ const r=st.getBoundingClientRect(), mx=(Z.s-1)*r.width/2, my=(Z.s-1)*r.height/2; Z.x=Math.max(-mx,Math.min(mx,Z.x)); Z.y=Math.max(-my,Math.min(my,Z.y));
     box.style.transition=anim?'transform .2s':'none'; box.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:''; if(Z.s===1){ Z.x=0; Z.y=0; } };
-  const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; root.classList.remove('mp-words-max'); applyZ(); };
+  const WORDS_MAX_Z=1.32;
+  const applyWordsMax=(on,anim)=>{ S.mushafWordsMax=!!on; save(); if(on){ root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,240); } else { root.classList.remove('mp-words-max'); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); } };
+  const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; S.mushafWordsMax=false; save(); root.classList.remove('mp-words-max'); applyZ(); };
+  if(S.mushafWordsMax) applyWordsMax(true,false);
   st.style.touchAction='none';
   const openPrintedAyah=()=>{
     const pa=resolvePageAyah(pg,curAyah);
@@ -2869,9 +2872,13 @@ SCREENS.printed=(el,p)=>{
   const up=e=>{ clearTimeout(st._lp); if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if(!g) return; if(g.lp){ g=null; return; }
     if(g.pinch){ if(pts.size===0){ if(Z.s<1.05) resetZ(); g=null; setTimeout(hzDraw,60); } return; }
     const dx=e.clientX-g.sx, dy=e.clientY-g.sy, quick=Date.now()-g.t<350; const was=g; g=null;
-    if(Z.s>1){ if(!was.moved&&quick&&Date.now()-lastTap<300){ resetZ(); applyZ(true); lastTap=0; } else lastTap=Date.now(); setTimeout(hzDraw,60); return; }
+    if(Z.s>1){
+      if(S.mushafWordsMax&&Math.abs(Z.s-WORDS_MAX_Z)<0.05&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ hapt(8); show(pg+(dx>0?1:-1),dx>0?1:-1); if(!root.classList.contains('chrome-off')) chrome(false); return; }
+      if(!was.moved&&quick&&Date.now()-lastTap<300){ lastTap=0; applyWordsMax(false,true); } else if(!was.moved&&Date.now()-was.t<500){ lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } else lastTap=Date.now();
+      setTimeout(hzDraw,60); return;
+    }
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){ hapt(8); show(pg+(dx>0?1:-1),dx>0?1:-1); if(!root.classList.contains('chrome-off')) chrome(false); return; }
-    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; chrome(false); root.classList.add('mp-words-max'); Z.s=1.32; Z.x=0; Z.y=0; applyZ(true); setTimeout(hzDraw,240); }
+    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; applyWordsMax(true,true); }
       else { lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } } };
   window.__mpZ=()=>{ if(Z.s>1) resetZ(); };
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); g=null; });
