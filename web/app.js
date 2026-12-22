@@ -4891,7 +4891,33 @@ function dayTimelineCard(st){ if(!st||!st.L||!st.L.length) return ''; const trk=
   const nxtL={ar:'التالي',en:'Next',ur:'اگلا',id:'Berikutnya'}[lg]||'Next';
   return `<div class="card" data-timeline><div class="eyebrow" style="margin-bottom:6px">${esc(hdr)}</div>
    <div class="dtl">${st.L.map(([k,v])=>{ const isCur=k===curP||(curP==='duha'&&k==='sunrise'), isNxt=k===nxtP, isDone=k!=='sunrise'&&!!trk[k];
-     return `<div class="dtl-row ${isCur?'is-now':isNxt?'is-next':''}" data-tl-p="${k}"><span class="dtl-dot">${isDone?'●':isCur?'◉':'○'}</span><span class="dtl-name">${T(k)}</span>${isCur?`<span class="pill dtl-tag">${esc(nowL)}</span>`:isNxt?`<span class="pill dtl-tag">${esc(nxtL)}</span>`:''}<span class="dtl-tm">${hm(v)}</span></div>`; }).join('')}</div></div>`; }
+     return `<div class="dtl-row ${isCur?'is-now':isNxt?'is-next':''}" data-tl-p="${k}"><span class="dtl-dot">${isDone?'●':isCur?'◉':'○'}</span><span class="dtl-name">${T(k)}</span>${isCur?`<span class="pill dtl-tag">${esc(nowL)}</span>`:isNxt?`<span class="pill dtl-tag">${esc(nxtL)}</span>`:''}<span class="dtl-tm">${hm(v)}</span></div>`; }).join('')}</div><button class="btn s2 sm" data-khushu-open style="width:100%;margin-top:8px;min-height:44px">${ic('moon',15)} ${esc({ar:'وضع الخشوع',en:'Khushu quiet mode',ur:'خشوع خاموش موڈ',id:'Mode tenang Khushu'}[lg]||'Khushu quiet mode')}</button></div>`; }
+/* ── Brief 045: Khushu quiet slide-to-log ── */
+function openKhushu(){ if(document.querySelector('[data-khushu]')) return;
+  const st=pstate(), rawP=(st&&st.cur&&st.cur[0])||'fajr', pk=rawP==='duha'||rawP==='sunrise'?'fajr':rawP, lg=S.lang||'en';
+  const trk=S.trk[dayKey()]||{}; let done=!!trk[pk];
+  const tx={
+    ar:{exit:'إغلاق',title:'وضع الخشوع',slide:'اسحب للتسجيل كمصلّاة',confirm:'تأكيد التسجيل',logged:'تم تسجيل الصلاة',tasbih:'افتح التسبيح',note:'أذكار ما بعد الصلاة: استغفر الله ثلاثًا، اللهم أنت السلام ومنك السلام.'},
+    en:{exit:'Exit',title:'Khushu mode',slide:'Slide to log as prayed',confirm:'Confirm logged',logged:'Prayer logged',tasbih:'Open Tasbih',note:'After prayer: Astaghfirullah (3×), Allahumma antas-salam wa minkas-salam.'},
+    ur:{exit:'بند کریں',title:'خشوع موڈ',slide:'نماز درج کرنے کے لیے سلائیڈ کریں',confirm:'تصدیق کریں',logged:'نماز درج ہو گئی',tasbih:'تسبیح کھولیں',note:'نماز کے بعد: استغفر اللہ تین مرتبہ۔'},
+    id:{exit:'Tutup',title:'Mode Khushu',slide:'Geser untuk mencatat salat',confirm:'Konfirmasi selesai',logged:'Salat tercatat',tasbih:'Buka Tasbih',note:'Setelah salat: Astaghfirullah (3×), Allahumma antas-salam wa minkas-salam.'}
+  }[lg]||{exit:'Exit',title:'Khushu mode',slide:'Slide to log as prayed',confirm:'Confirm logged',logged:'Prayer logged',tasbih:'Open Tasbih',note:'After prayer: Astaghfirullah (3×).'};
+  const ov=document.createElement('div'); ov.className='khushu-ov'; ov.setAttribute('data-khushu','1'); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="khushu-in"><div class="between"><span class="note" style="color:rgba(242,239,230,.72)">${esc(tx.title)}</span><button class="btn s2 sm" data-khushu-close style="min-height:44px;padding:0 14px">${esc(tx.exit)}</button></div>
+   <div style="text-align:center;margin:auto 0;padding:24px 0"><div style="font-family:var(--display);font-size:32px;color:#f2efe6">${T(pk)}</div><p style="margin:14px auto 0;max-width:300px;font-size:15px;line-height:1.6;color:rgba(242,239,230,.82)">${esc(tx.note)}</p></div>
+   <div data-khushu-acts>${done?`<div class="khushu-done">${esc(tx.logged)}</div><button class="btn" data-khushu-tasbih style="width:100%;margin-top:10px;min-height:44px">${esc(tx.tasbih)}</button>`:`<label class="khushu-sl-lbl">${esc(tx.slide)}<input type="range" min="0" max="100" value="0" data-khushu-slide aria-label="${esc(tx.slide)}"></label><button class="btn s2 sm" data-khushu-confirm style="width:100%;margin-top:10px;min-height:44px">${esc(tx.confirm)}</button>`}</div></div>`;
+  document.body.appendChild(ov);
+  const finish=()=>{ if(done) return; done=true; const dk=dayKey(); S.trk[dk]=S.trk[dk]||{}; S.trk[dk][pk]=true; hapt(14); save();
+    const acts=ov.querySelector('[data-khushu-acts]'); if(acts) acts.innerHTML=`<div class="khushu-done">${esc(tx.logged)}</div><button class="btn" data-khushu-tasbih style="width:100%;margin-top:10px;min-height:44px">${esc(tx.tasbih)}</button>`;
+    if(cur.r==='today') render(); };
+  const close=()=>{ ov.remove(); document.removeEventListener('keydown',onEsc); };
+  const onEsc=e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown',onEsc);
+  const sl=ov.querySelector('[data-khushu-slide]');
+  if(sl){ sl.addEventListener('input',()=>{ if(+sl.value>=95) finish(); }); sl.addEventListener('change',()=>{ if(+sl.value>=95) finish(); else sl.value=0; }); }
+  ov.addEventListener('click',e=>{ if(e.target.closest('[data-khushu-close]')) close(); else if(e.target.closest('[data-khushu-confirm]')) finish(); else if(e.target.closest('[data-khushu-tasbih]')){ close(); go('tasbih'); } });
+}
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-khushu-open]')) openKhushu(); });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-jum]'); if(!b) return; const fk=b.dataset.jumDate||dayKey(), k=b.dataset.jum; S.jumuah=S.jumuah||{}; S.jumuah[fk]=S.jumuah[fk]||{}; S.jumuah[fk][k]=!S.jumuah[fk][k]; hapt(10); save(); render(); });
 document.addEventListener('change',e=>{ const inp=e.target.closest&&e.target.closest('[data-attach-img]'); if(!inp||!inp.files||!inp.files[0]) return;
   const f=inp.files[0], lg=S.lang||'en';
