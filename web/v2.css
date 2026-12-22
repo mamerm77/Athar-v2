@@ -921,3 +921,12 @@ body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom
 .scr.fs-today .hero.living.full .tdock .btn.s2{background:color-mix(in srgb,var(--sky-card) 32%,rgba(10,18,30,.42))!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;box-shadow:none!important}
 .scr.fs-today .card:not(.skycard){background:color-mix(in srgb,var(--sky-card) 38%,rgba(8,14,26,.46))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important}
 .scr.fs-today .card:not(.skycard) .note,.scr.fs-today .card:not(.skycard) .eyebrow{color:rgba(255,255,255,.86)!important}
+/* ── Brief 042: Iqamah scene silhouettes + honest estimate pill ── */
+.iqamah-pill{font-size:11.5px;line-height:1.3;max-width:100%;white-space:normal;text-align:start;color:#fff;background:rgba(10,18,30,.64);border:1px solid rgba(255,255,255,.24)}
+.scene .walkers{bottom:43%!important;height:44px!important;z-index:2!important;pointer-events:none}
+.scene .walkers .walk{width:15px!important;height:26px!important;color:rgba(8,10,20,.92)!important;filter:drop-shadow(0 0 2px rgba(255,255,255,.45))}
+.scene.is-night .walkers .walk{color:rgba(240,244,255,.90)!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.75))}
+.scene .walkers.is-gathering .walk,.scene .walkers.is-praying .walk{animation:none!important;left:var(--stx,50%)!important;right:auto!important;opacity:.96}
+.scene .walkers.is-praying .walk{opacity:.92;transform:scaleY(.84) translateY(3px)}
+.scene .walkers.is-praying .legs .l1,.scene .walkers.is-praying .legs .l2{animation:none!important}
+@media (prefers-reduced-motion:reduce){.scene .walkers{display:block!important}.scene .walkers .walk{animation:none!important;left:var(--stx,50%)!important;right:auto!important}.scene .walkers .legs .l1,.scene .walkers .legs .l2{animation:none!important}}

@@ -1602,7 +1602,7 @@ function todayLiving(el){ if(pageArt('today')) S.art=pageArt('today'); if(S.scen
      <div style="font-family:var(--display);font-size:20px;margin-top:16px;opacity:.95">${T('in',{p:nextN})}</div><div class="count" style="font-size:74px;margin-top:4px" data-cd>${S.lang==='ar'?arN(cdv):cdv}</div>
      <div style="font-weight:600;margin-top:8px">${st?T('begins',{t:hm(st.next[1])}):''}</div><div style="font-size:13px;opacity:.85;margin-top:2px">${S.locSet?city:L('لم يتم تحديد المدينة (مثال)','City not set (example)')} · <span data-hijri>${hj}</span></div>
      ${S.locSet?'':`<button class="pill" data-goto="place" style="margin-top:8px;align-self:flex-start;background:var(--accent);color:#111;border-color:transparent;font-weight:700">${ic('compass',14)} ${L('حدّد مدينتك لأوقات الصلاة الدقيقة','Set your city for accurate prayer times')}</button>`}
-     <div class="row" style="gap:10px;margin-top:10px;align-items:center">${S.scene==='still'?moonSVG(40):''}<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">${skyPvPill()}${todayWx()}${!_noScene&&nm&&S.scene!=='live'?`<button class="pill" data-goto="mosques" style="color:#fff">${ic('mosque',14)} ${nm}</button>`:''}</div></div>
+     <div class="row" style="gap:10px;margin-top:10px;align-items:center">${S.scene==='still'?moonSVG(40):''}<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">${skyPvPill()}${iqamahPill()}${todayWx()}${!_noScene&&nm&&S.scene!=='live'?`<button class="pill" data-goto="mosques" style="color:#fff">${ic('mosque',14)} ${nm}</button>`:''}</div></div>
      <div style="flex:1"></div>${FULLT?'<div class="heroDock tdock">'+dockC+'</div>':''}</div></div>${FULLT?'':dockH}
    ${ramadanTodayCard()}<div class="card"><div class="eyebrow" style="margin-bottom:4px">${L('ماذا الآن','What to do now')}</div>${nowList(st).map(([i,t,sub,r,p])=>`<button class="set-row" data-goto="${r}" data-p='${esc(JSON.stringify(p))}'><span style="color:var(--accent)">${ic(i,20)}</span><span class="grow"><b>${esc(t)}</b><span class="note">${esc(sub)}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div>
    ${nudges()}${contCard()}${readCard()}${extraTiles()}${atharMini()}${ayahCard()}</div>`;
@@ -1772,12 +1772,32 @@ function skyNow(now=skyT()){ const lat=S.loc?.lat??25.2, lng=S.loc?.lng??55.3, s
   if(!sun.am&&e<8&&e>-12){ c[3]=mixH(c[3],'#f08a5d',.35); c[2]=mixH(c[2],'#c27aa0',.2); } // warmer, pinker evenings
   const phase=e<-18?'night':e<-6?(sun.am?'fajr':'isha'):e<0?(sun.am?'dawn':'dusk'):e<12?(sun.am?'morning':'evening'):'day';
   return {e,am:sun.am,phase,top:c[1],mid:c[2],hor:c[3],far:c[4],mos:c[5],gnd:c[6],card:c[7],dark:e>2}; }
-function walkersNow(at){ const now=at?+at:Date.now(), L2=ptimes(new Date(now)); if(!L2) return false; const st={L:L2}; return st.L.some(([k,t])=>k!=='sunrise'&&now>=+t-10*6e4&&now<=+t+12*6e4); }
+function iqamahOffFor(k){ const v=S.iqamahOff&&S.iqamahOff[k]; return Number.isFinite(+v)?Math.max(0,Math.min(60,Math.round(+v))):(k==='fajr'?20:15); }
+function iqamahState(at){ const now=at?+at:(typeof skyT==='function'?+skyT():Date.now()), L2=ptimes(new Date(now)); if(!L2) return null;
+  for(const [k,t] of L2){ if(k==='sunrise') continue; const ad=+t, off=iqamahOffFor(k)*6e4, iq=ad+off;
+    if(now>=ad-10*6e4&&now<ad) return {state:'arriving',prayer:k,mins:Math.max(1,Math.ceil((iq-now)/6e4))};
+    if(now>=ad&&now<iq) return {state:'gathering',prayer:k,mins:Math.max(0,Math.ceil((iq-now)/6e4))};
+    if(now>=iq&&now<iq+10*6e4) return {state:'praying',prayer:k,mins:0};
+    if(now>=iq+10*6e4&&now<=iq+25*6e4) return {state:'leaving',prayer:k,mins:0};
+  } return null; }
+function iqamahLabel(iq){ if(!iq) return ''; const lg=S.lang||'en', m=num(iq.mins);
+  const T={
+    ar:{arriving:`يتوافدون للصلاة · الإقامة بعد ${m} د (تقدير)`,gathering:`يجتمعون للصلاة · الإقامة بعد ${m} د (تقدير)`,praying:'الصلاة قائمة الآن (تقدير)',leaving:'الانصراف بعد الصلاة (تقدير)'},
+    en:{arriving:`People heading to prayer · Iqamah in ${m}m (estimate)`,gathering:`Gathering for prayer · Iqamah in ${m}m (estimate)`,praying:'Prayer in progress (estimate)',leaving:'Leaving after prayer (estimate)'},
+    ur:{arriving:`نماز کی طرف آ رہے ہیں · اقامت ${m} منٹ میں (تخمینہ)`,gathering:`نماز کے لیے جمع ہو رہے ہیں · اقامت ${m} منٹ میں (تخمینہ)`,praying:'نماز جاری ہے (تخمینہ)',leaving:'نماز کے بعد روانگی (تخمینہ)'},
+    id:{arriving:`Menuju salat · Iqamah ${m}m lagi (perkiraan)`,gathering:`Berkumpul untuk salat · Iqamah ${m}m lagi (perkiraan)`,praying:'Salat sedang berlangsung (perkiraan)',leaving:'Selesai salat (perkiraan)'}
+  };
+  return (T[lg]||T.en)[iq.state]||''; }
+function iqamahPill(){ const iq=iqamahState(skyT()); if(!iq) return ''; return `<div class="pill iqamah-pill" data-iqamah-state="${iq.state}" role="status" aria-live="polite">${esc(iqamahLabel(iq))}</div>`; }
+function walkersNow(at){ return !!iqamahState(at); }
 function birdsHTML(n){ let h=''; for(let i=0;i<n;i++){ const y=8+Math.random()*30, d=18+Math.random()*22, dl=-Math.random()*d, sc=.6+Math.random()*.8; h+=`<svg class="bird" viewBox="0 0 20 8" style="top:${y}%;width:${14*sc}px;animation-duration:${d}s;animation-delay:${dl}s"><path d="M0 4 Q5 0 10 4 Q15 0 20 4" fill="none" stroke="currentColor" stroke-width="1.6"><animate attributeName="d" dur="${.5+Math.random()*.4}s" repeatCount="indefinite" values="M0 4 Q5 0 10 4 Q15 0 20 4;M0 2 Q5 6 10 4 Q15 6 20 2;M0 4 Q5 0 10 4 Q15 0 20 4"/></path></svg>`; } return h; }
 function starsHTML(op){ let h=''; for(let i=0;i<70;i++) h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*55}%;width:${Math.random()<.15?2.4:1.4}px;height:${Math.random()<.15?2.4:1.4}px;animation-delay:${-Math.random()*4}s"></i>`; return `<div class="stars" style="opacity:${op}">${h}</div>`; }
 function walkerSVG(f,dir){ const body=f?'M5 4 Q8 3 11 4 L13 22 L3 22Z':'M5.5 4 L10.5 4 L12 22 L4 22Z', head=f?'<ellipse cx="8" cy="2.4" rx="2.6" ry="2.6"/>':'<circle cx="8" cy="2.2" r="2.1"/><rect x="5.9" y="-.2" width="4.2" height="1.6" rx=".6"/>';
   return `<svg viewBox="0 -1 16 27" class="walker" style="transform:scaleX(${dir})">${head}<path d="${body}"/><g class="legs"><rect x="5.5" y="21" width="1.8" height="5" rx=".8" class="l1"/><rect x="8.7" y="21" width="1.8" height="5" rx=".8" class="l2"/></g></svg>`; }
-function walkersHTML(){ let h=''; for(let i=0;i<9;i++){ const L=i%2===0, d=14+Math.random()*10; h+=`<div class="walk ${L?'fromL':'fromR'}" style="animation-duration:${d}s;animation-delay:${-Math.random()*d}s;bottom:0">${walkerSVG(Math.random()<.45,L?1:-1)}</div>`; } return `<div class="walkers">${h}</div>`; }
+function walkersHTML(at){ const iq=iqamahState(at); const st=iq?iq.state:'arriving'; let h='';
+  for(let i=0;i<9;i++){ const L=i%2===0, d=14+Math.random()*10, px=10+i*9.5;
+    h+=`<div class="walk ${L?'fromL':'fromR'}" style="animation-duration:${d}s;animation-delay:${-Math.random()*d}s;--stx:${px}%;bottom:0">${walkerSVG(Math.random()<.45,st==='leaving'?(L?-1:1):(L?1:-1))}</div>`; }
+  return `<div class="walkers is-${st}" data-iqamah-state="${st}" aria-hidden="true">${h}</div>`; }
 function mosqueSVG(k){ // an original, generic mosque silhouette with a far city, palms and lit windows
   const lit=k.e<-2?1:k.e<4?.5:0, win=`rgba(255,${206-k.e*2|0},140,${.3+lit*.5})`;
   const arches=[...Array(9)].map((_,i)=>`<path d="M${86+i*25} 330 v-22 a8 8 0 0 1 16 0 v22z" fill="${lit?win:'rgba(0,0,0,.14)'}"/>`).join('');
@@ -1815,7 +1835,7 @@ ${art?artGrade(art,k):mosqueSVG(k)+`<div class="ground" style="background:${k.gn
    ${fxOn('stars')?starsHTML((night?1:k.e<-2?.4:0)*(1-.9*wxCover())):''}${skyBodies(at)}${wxLayer(k)}
    ${k.e>-3&&fxOn('clouds')?`<div class="cloud c1"></div><div class="cloud c2"></div>`:''}
    ${k.e>-8&&fxOn('birds')&&!['rain','storm','snow','fog','drizzle'].includes(wxKind())?`<div class="birds" style="color:${k.dark?'rgba(40,40,60,.7)':'rgba(255,255,255,.55)'}">${birdsHTML(k.e>0?7:4)}</div>`:''}
-   ${fxOn('walkers')&&walkersNow(at)?walkersHTML():''}</div>`; }
+   ${fxOn('walkers')&&walkersNow(at)?walkersHTML(at):''}</div>`; }
 setInterval(()=>{ const sc=document.querySelector('[data-scene]'); if(!sc) return; const k=skyNow(); sc.style.setProperty('--sky-top',k.top); sc.style.setProperty('--sky-mid',k.mid); sc.style.setProperty('--sky-hor',k.hor); sc.style.setProperty('--sky-card',k.card);
   const want=walkersNow(), has=!!sc.querySelector('.walkers'); if(want!==has||sc.classList.contains('is-day')!==k.dark) render(); },60000);
 
@@ -4822,15 +4842,21 @@ function wxLayer(k){ const kind=wxKind(); if(!kind) return `<div class="wxlayer"
   setTimeout(start,120);
 })();
 
+function iqamahCard(){ const lg=S.lang||'en';
+  const hdr={ar:'تقدير وقت الإقامة (دقائق بعد الأذان)',en:'Iqamah estimate (minutes after adhan)',ur:'اقامت کا تخمینہ (اذان کے بعد منٹ)',id:'Perkiraan iqamah (menit setelah azan)'}[lg]||'Iqamah estimate (minutes after adhan)';
+  const sub={ar:'قيمة تقديرية فقط لمشهد اليوم — لا تمثل مسجدًا بعينه (0–60 دقيقة).',en:'Estimate only for the Today scene — not for a specific mosque (0–60 min).',ur:'صرف آج کے منظر کے لیے تخمینہ — کسی خاص مسجد کے لیے نہیں (0–60 منٹ)۔',id:'Hanya perkiraan untuk tampilan Hari Ini — bukan masjid tertentu (0–60 mnt).' }[lg]||'Estimate only for the Today scene — not for a specific mosque (0–60 min).';
+  const rows=['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<label class="between" style="min-height:44px;gap:8px"><span>${T(k)}</span><input type="number" min="0" max="60" inputmode="numeric" data-iqoff="${k}" value="${iqamahOffFor(k)}" style="width:68px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center"></label>`).join('');
+  return `<div class="card" data-iqamah-cfg><b>${esc(hdr)}</b><p class="note" style="margin:6px 0 8px">${esc(sub)}</p><div style="display:grid;gap:2px">${rows}</div></div>`; }
 function liveSkyCard(){ const on=wxOn(), c=S.wx&&S.wx.cur, q=skyState();
-  return `<div class="card" data-lsky><div class="between"><b>${L('السماء الحية','Live sky')}</b><button class="chip ${on?'on':''}" data-lwx aria-pressed="${on}">${on?L('الطقس الحي: يعمل','Live weather: on'):L('الطقس الحي: متوقف','Live weather: off')}</button></div>
+  return iqamahCard()+`<div class="card" data-lsky><div class="between"><b>${L('السماء الحية','Live sky')}</b><button class="chip ${on?'on':''}" data-lwx aria-pressed="${on}">${on?L('الطقس الحي: يعمل','Live weather: on'):L('الطقس الحي: متوقف','Live weather: off')}</button></div>
    <p class="note" style="margin:8px 0 0">${L('القمر والشمس في موضعهما الحقيقي لموقعك ووقتك، ويظهر القمر بطوره الصحيح. يُحسب ذلك على جهازك.','The moon and sun sit where they really are for your place and time, and the moon shows its real phase. This is worked out on your device.')}
    ${L(`القمر الآن: ${num(Math.round(q.m.frac*100))}% مضاء، على ارتفاع ${num(Math.round(q.m.alt))}°.`,`Moon now: ${Math.round(q.m.frac*100)}% lit, ${Math.round(q.m.alt)}° above the horizon.`)}</p>
    <p class="note" style="margin:8px 0 0">${L('الطقس الحي يرسم الغيوم والمطر والثلج والضباب فوق المسجد، ويظهر في متابعة الصلاة وفي التنبيهات. يُرسَل موقعك مقرّبًا إلى نحو ١٠ كم إلى Open-Meteo فقط.','Live weather draws cloud, rain, snow and fog over the mosque, and shows in the prayer tracker and alerts. Only your location rounded to about 10 km is sent, to Open-Meteo.')}
    ${on&&c?` ${L('آخر تحديث','Last update')}: ${new Date(S.wx.at).toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'})} · ${num(Math.round(c.temperature_2m))}° ${L(WXC(c.weather_code)[1],WXC(c.weather_code)[2])}.`:''}
    <a href="https://open-meteo.com/" target="_blank" rel="noopener">${L('مصدر بيانات الطقس: Open-Meteo','Weather data: Open-Meteo')}</a></p></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lwx]'); if(!b) return; e.stopPropagation(); S.liveWx=!wxOn(); if(!S.liveWx){ S.wx=null; } save(); if(S.liveWx) wxFetch(true); render(); },true);
-try{ Object.assign(window.__athar2,{wxFetch,skyState,ASTRO}); }catch(e){}
+document.addEventListener('change',e=>{ const inp=e.target.closest&&e.target.closest('[data-iqoff]'); if(!inp) return; const k=inp.dataset.iqoff, v=Math.max(0,Math.min(60,Math.round(+inp.value||0))); inp.value=v; S.iqamahOff=S.iqamahOff||{}; S.iqamahOff[k]=v; save(); if(cur.r==='today') render(); });
+try{ Object.assign(window.__athar2,{wxFetch,skyState,ASTRO,iqamahState,iqamahOffFor}); }catch(e){}
 
 
 /* ═════════ GOLDEN APP SHELL — the Golden Mushaf app's five tabs inside ATHAR (Mushaf · Tools · Alerts · Audio · Library) ═════════ */
