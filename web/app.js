@@ -2819,7 +2819,9 @@ SCREENS.printed=(el,p)=>{
     else if(b.hasAttribute('data-hx')){ const c=vs[HZ.rev-1]; tagSheet(c.s,c.v,hzDraw); return; }
     else if(b.hasAttribute('data-hsur')){ const s0=(vs[0]||{}).s||pageSurah(pg), n=D[s0-1][4].length; for(let v=1;v<=n;v++) S.hz.mem[s0+':'+v]=S.hz.mem[s0+':'+v]||Date.now(); save(); toast(T('hz_memd',{n:num(n)})); }
     hzDraw(); };
-  img.onload=()=>hzDraw(); window.onresize=()=>{ if(cur.r==='printed') hzDraw(); };
+  const printedReciteDraw=()=>{ const old=document.getElementById('athar-mp-hl'); if(old) old.remove(); if(!MP.active||cur.r!=='printed'||!img.naturalWidth) return; const vs=pageMarks(pg); if(!vs||!vs.length) return; const m=vs.find(a=>a.s===MP.s&&a.v===MP.v); if(!m) return; const c0=rect(), K=MPCROP[pg]||{x:0,y:0,w:1,h:1,W:1,H:1}, c={x:c0.x-(K.x/K.w)*c0.w,y:c0.y-(K.y/K.h)*c0.h,w:c0.w*K.W/K.w,h:c0.h*K.H/K.h}, lh=(window.MUSHAF_META&&MUSHAF_META.lh)||.049; const hl=document.createElement('div'); hl.id='athar-mp-hl'; hl.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${c.x+Math.max(.02,m.m[0]-.03)*c.w}px;top:${c.y+(m.m[1]-lh*.6)*c.h}px;width:${Math.max(28,c.w*.065)}px;height:${Math.max(24,lh*c.h*1.15)}px;border-radius:999px;background:rgba(218,175,68,.28);border:2px solid rgba(218,175,68,.92);box-shadow:0 0 14px rgba(218,175,68,.55)`; hzl.appendChild(hl); };
+  window.__printedReciteDraw=printedReciteDraw;
+  img.onload=()=>{ hzDraw(); printedReciteDraw(); }; window.onresize=()=>{ if(cur.r==='printed'){ hzDraw(); printedReciteDraw(); } };
   const scReadout=n=>{ const s=pageSurah(n), j=pageJuz(n), sLbl=(D&&D[s-1])?(rtl()?D[s-1][0]:D[s-1][1]):(L('سورة ','Surah ')+num(s)); return `${L('ص ','p.')}${num(n)} · ${sLbl} · ${L('ج ','Juz ')}${num(j)}`; };
   let curAyah=(p.s>=1&&p.v>=1)?{s:+p.s,v:+p.v}:null;
   const onPageNoMeta=(s,n)=>s>=1&&s<=114&&MP_SURAH[s-1]<=n&&(s===114||MP_SURAH[s]>=n);
@@ -2856,14 +2858,27 @@ SCREENS.printed=(el,p)=>{
   const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; S.mushafWordsMax=false; save(); root.classList.remove('mp-words-max'); applyZ(); };
   if(S.mushafWordsMax) applyWordsMax(true,false);
   st.style.touchAction='none';
-  const openPrintedAyah=()=>{
-    const pa=resolvePageAyah(pg,curAyah);
+  const openPrintedAyah=(clientX,clientY)=>{
+    let pa=resolvePageAyah(pg,curAyah);
+    if(typeof clientX==='number'&&typeof clientY==='number'){
+      try{
+        const vs=pageMarks(pg);
+        if(vs&&vs.length&&img.naturalWidth){
+          const c0=rect(), K=MPCROP[pg]||{x:0,y:0,w:1,h:1,W:1,H:1};
+          const c={x:c0.x-(K.x/K.w)*c0.w,y:c0.y-(K.y/K.h)*c0.h,w:c0.w*K.W/K.w,h:c0.h*K.H/K.h};
+          const nx=(clientX-c.x)/Math.max(1,c.w), ny=(clientY-c.y)/Math.max(1,c.h);
+          let best=null, bestD=1e9;
+          vs.forEach(a=>{ const d=(a.m[0]-nx)**2+(a.m[1]-ny)**2; if(d<bestD){ bestD=d; best=a; } });
+          if(best) pa={s:best.s,v:best.v};
+        }
+      }catch(_){}
+    }
     curAyah=pa;
     ayahSheet(pa.s,pa.v,{fromPrinted:true,pg,copyId,onSelect:(ns,nv)=>{ curAyah={s:ns,v:nv}; posSet(ns,nv,mMeta.riw,pg); S.last={page:pg,s:ns,v:nv,copy:copyId,view:'printed'}; save(); updateAyahBtn(); bmSyncDOM(ns,nv,pg,mMeta.riw); }});
   };
   st.addEventListener('pointerdown',e=>{ try{ st.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(pts.size===2){ const [a,b]=[...pts.values()]; g={pinch:true,d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s0:Z.s,x0:Z.x,y0:Z.y,m0:[(a[0]+b[0])/2,(a[1]+b[1])/2],browseTriggered:false}; }
-    else if(pts.size===1){ g={pinch:false,sx:e.clientX,sy:e.clientY,x0:Z.x,y0:Z.y,t:Date.now(),moved:false}; const gg=g; clearTimeout(st._lp); st._lp=setTimeout(()=>{ if(g!==gg||gg.moved||pts.size!==1) return; gg.lp=true; hapt([15,30,15]); if(HZ.on&&!W){ const pa=resolvePageAyah(pg,curAyah); tagSheet(pa.s,pa.v,hzDraw); } else openPrintedAyah(); },520); } else clearTimeout(st._lp); });
+    else if(pts.size===1){ g={pinch:false,sx:e.clientX,sy:e.clientY,x0:Z.x,y0:Z.y,t:Date.now(),moved:false}; const gg=g; clearTimeout(st._lp); st._lp=setTimeout(()=>{ if(g!==gg||gg.moved||pts.size!==1) return; gg.lp=true; hapt([15,30,15]); if(HZ.on&&!W){ const pa=resolvePageAyah(pg,curAyah); tagSheet(pa.s,pa.v,hzDraw); } else openPrintedAyah(gg.sx,gg.sy); },520); } else clearTimeout(st._lp); });
   st.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)||!g) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(g.pinch&&pts.size>=2){ const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
       if(g.s0<=1.01&&d/g.d0<0.72&&!g.browseTriggered){ g.browseTriggered=true; hapt(10); openPrintedIndex(pg,target=>show(target),{tab:'browse',copyId}); return; }
@@ -3096,7 +3111,7 @@ const ayahURL=(s,v,rec)=>`https://everyayah.com/data/${validReciter(rec||S.recit
 const MP={active:false,playing:false,loading:false,error:null,s:1,v:1,list:[],idx:0,repeat:'off',userScrolled:false,progScroll:0,blobUrl:null};
 function mpSetBtnState(btn,playing){ if(!btn||!btn.isConnected) return; btn.innerHTML=`${ic(playing?'pause':'play',16)} ${playing?L('إيقاف مؤقت','Pause'):T('listen')}`; btn.setAttribute('aria-pressed',String(!!playing)); }
 function mpClearHL(){ $$('.mp-playing').forEach(x=>{ x.classList.remove('mp-playing'); if(x.dataset.mpSel){ x.classList.remove('sel'); delete x.dataset.mpSel; } }); }
-function mpHighlight(scrollIfAllowed){ mpClearHL(); if(!MP.active||cur.r!=='reader'||(cur.p&&cur.p.s||1)!==MP.s) return; const a=document.getElementById('a'+MP.v); if(!a) return; a.classList.add('mp-playing'); if(!a.classList.contains('sel')){ a.classList.add('sel'); a.dataset.mpSel='1'; }
+function mpHighlight(scrollIfAllowed){ mpClearHL(); if(cur.r==='printed'&&typeof window.__printedReciteDraw==='function'){ try{ window.__printedReciteDraw(); }catch(_){} return; } if(!MP.active||cur.r!=='reader'||(cur.p&&cur.p.s||1)!==MP.s) return; const a=document.getElementById('a'+MP.v); if(!a) return; a.classList.add('mp-playing'); if(!a.classList.contains('sel')){ a.classList.add('sel'); a.dataset.mpSel='1'; }
   if(scrollIfAllowed&&!MP.userScrolled){ const appEl=document.getElementById('app'); if(!appEl) return; const r=a.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
     const mpEl=document.getElementById('athar-mp'), mpH=mpEl?mpEl.offsetHeight+28:180, topPad=80, maxBottom=vh-mpH;
     if(r.top<topPad||r.bottom>maxBottom){ MP.progScroll=Date.now(); const avail=Math.max(80,maxBottom-topPad);
