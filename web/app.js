@@ -2965,6 +2965,7 @@ SCREENS.printed=(el,p)=>{
   $('[data-bm]',el).onclick=()=>{ const pa=resolvePageAyah(pg,curAyah); const on=bmToggleUnified({s:pa.s,v:pa.v,pg,riw:mMeta.riw}); toast(on?L('تم حفظ العلامة','Bookmark added'):L('أُزيلت العلامة','Bookmark removed')); };
   const mb=$('[data-mback]',el); mb&&(mb.onclick=()=>{ chrome(true); openMenu(); });
   $('[data-aa]',el).onclick=()=>{ const pa=resolvePageAyah(pg,curAyah); openViewSheet({view:'printed',s:pa.s,v:pa.v,pg,copyId}); };
+  window.__printedAutoNext=()=>{ if(cur.r!=='printed'||pg>=604) return false; show(pg+1,1); meta().then(()=>{ if(cur.r==='printed'&&MP.active){ const vs=pageVerses(pg); if(vs&&vs.length) playList(vs,$('[data-play]',el)); } }).catch(()=>{}); return true; };
   $('[data-play]',el).onclick=()=>{ meta().then(()=>{ const vs=pageVerses(pg); if(!vs.length) return toast(T('err')); const lr=S.lastRecite; const si=lr?vs.findIndex(x=>x[0]===lr.s&&x[1]===lr.v):-1; const list=si>0?vs.slice(si):vs; if(si>0) toast(L(`استكمال من الآية ${num(lr.s)}:${num(lr.v)}`,`Resuming from ${lr.s}:${lr.v}`)); playList(list,$('[data-play]',el)); }); };
   $('[data-more]',el).onclick=()=>{
     const pa=resolvePageAyah(pg,curAyah);
@@ -3171,7 +3172,7 @@ function mpBindScroll(){ if(window.__mpScrollBound) return; window.__mpScrollBou
 function mpLoadAyah(s,v,autoPlay){ MP.s=s; MP.v=v; MP.error=null; MP.loading=true; S.lastRecite={s,v,reciter:S.reciter,at:Date.now()}; save(); AU=AU||new Audio();
   if(MP.blobUrl){ try{ URL.revokeObjectURL(MP.blobUrl); }catch(e){} MP.blobUrl=null; }
   AU.playbackRate=+S.aRate||1;
-  AU.onended=()=>{ if(!MP.active) return; if(MP.repeat==='ayah'){ mpLoadAyah(MP.s,MP.v,true); return; } if(MP.idx+1<MP.list.length){ MP.idx++; const nx=MP.list[MP.idx]; mpLoadAyah(nx[0],nx[1],true); } else { MP.playing=false; MP.loading=false; mpRender(); mpSetBtnState(AUBtn,false); } };
+  AU.onended=()=>{ if(!MP.active) return; if(MP.repeat==='ayah'){ mpLoadAyah(MP.s,MP.v,true); return; } if(MP.idx+1<MP.list.length){ MP.idx++; const nx=MP.list[MP.idx]; mpLoadAyah(nx[0],nx[1],true); } else if(cur.r==='printed'&&typeof window.__printedAutoNext==='function'&&window.__printedAutoNext()){ return; } else { MP.playing=false; MP.loading=false; mpRender(); mpSetBtnState(AUBtn,false); } };
   AU.onerror=()=>{ if(!MP.active) return; const u2=ayahURL2(S.reciter,s,v); if(u2&&AU.src!==u2){ AU.src=u2; AU.play().catch(()=>mpFail(s,v)); return; } mpFail(s,v); };
   mpRender(); mpHighlight(true);
   audioSrc(s,v).then(u=>{ if(!MP.active||MP.s!==s||MP.v!==v) return; if(u&&u.startsWith('blob:')) MP.blobUrl=u; AU.src=u; AU.playbackRate=+S.aRate||1;
