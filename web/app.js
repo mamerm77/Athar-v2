@@ -1604,7 +1604,7 @@ function todayLiving(el){ if(pageArt('today')) S.art=pageArt('today'); if(S.scen
      ${S.locSet?'':`<button class="pill" data-goto="place" style="margin-top:8px;align-self:flex-start;background:var(--accent);color:#111;border-color:transparent;font-weight:700">${ic('compass',14)} ${L('حدّد مدينتك لأوقات الصلاة الدقيقة','Set your city for accurate prayer times')}</button>`}
      <div class="row" style="gap:10px;margin-top:10px;align-items:center">${S.scene==='still'?moonSVG(40):''}<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">${skyPvPill()}${iqamahPill()}${todayWx()}${!_noScene&&nm&&S.scene!=='live'?`<button class="pill" data-goto="mosques" style="color:#fff">${ic('mosque',14)} ${nm}</button>`:''}</div></div>
      <div style="flex:1"></div>${FULLT?'<div class="heroDock tdock">'+dockC+'</div>':''}</div></div>${FULLT?'':dockH}
-   ${ramadanTodayCard()}<div class="card"><div class="eyebrow" style="margin-bottom:4px">${L('ماذا الآن','What to do now')}</div>${nowList(st).map(([i,t,sub,r,p])=>`<button class="set-row" data-goto="${r}" data-p='${esc(JSON.stringify(p))}'><span style="color:var(--accent)">${ic(i,20)}</span><span class="grow"><b>${esc(t)}</b><span class="note">${esc(sub)}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div>
+   ${ramadanTodayCard()}${jumuahCard()}${dayTimelineCard(st)}<div class="card"><div class="eyebrow" style="margin-bottom:4px">${L('ماذا الآن','What to do now')}</div>${nowList(st).map(([i,t,sub,r,p])=>`<button class="set-row" data-goto="${r}" data-p='${esc(JSON.stringify(p))}'><span style="color:var(--accent)">${ic(i,20)}</span><span class="grow"><b>${esc(t)}</b><span class="note">${esc(sub)}</span></span><span class="flip">${ic('chev',18)}</span></button>`).join('')}</div>
    ${nudges()}${contCard()}${readCard()}${extraTiles()}${atharMini()}${ayahCard()}</div>`;
   el.onclick=e=>{ const b=e.target.closest('[data-trk]'); if(b){ const k=dayKey(); S.trk[k]=S.trk[k]||{}; const _on=!S.trk[k][b.dataset.trk]; S.trk[k][b.dataset.trk]=_on; hapt(12); save(); const _pn=T(b.dataset.trk); toast(_on?({ar:`${_pn}: مُحدَّدة كمصلّاة`,en:`${_pn} marked prayed`,ur:`${_pn}: پڑھی گئی`,id:`${_pn} ditandai sudah salat`}[S.lang]||`${_pn} marked prayed`):({ar:`${_pn}: أُلغي تحديدها`,en:`${_pn} unmarked`,ur:`${_pn}: نشان ہٹا دیا گیا`,id:`${_pn} dibatalkan`}[S.lang]||`${_pn} unmarked`)); render(); } }; }
 /* Mosque carousel: swipe the world's mosques and choose the one on Today */
@@ -4870,6 +4870,29 @@ function liveSkyCard(){ const on=wxOn(), c=S.wx&&S.wx.cur, q=skyState();
    ${on&&c?` ${L('آخر تحديث','Last update')}: ${new Date(S.wx.at).toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'})} · ${num(Math.round(c.temperature_2m))}° ${L(WXC(c.weather_code)[1],WXC(c.weather_code)[2])}.`:''}
    <a href="https://open-meteo.com/" target="_blank" rel="noopener">${L('مصدر بيانات الطقس: Open-Meteo','Weather data: Open-Meteo')}</a></p></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lwx]'); if(!b) return; e.stopPropagation(); S.liveWx=!wxOn(); if(!S.liveWx){ S.wx=null; } save(); if(S.liveWx) wxFetch(true); render(); },true);
+function jumuahCard(){ const d=typeof skyT==='function'?new Date(+skyT()):new Date(); if(d.getDay()!==5) return '';
+  const fk=dayKey(d), st=(S.jumuah&&S.jumuah[fk])||{}, lg=S.lang||'en';
+  const T={
+    ar:{h:'استعداد الجمعة',ghusl:'الاغتسال',kahf1:'سورة الكهف (١–٢٥)',kahf2:'سورة الكهف (٢٦–١١٠)',salawat:'الصلاة على النبي ﷺ',early:'التبكير إلى المسجد',open:'اقرأ سورة الكهف',dua:'تحرّوا ساعة الاستجابة يوم الجمعة، لا سيما آخر ساعة قبل المغرب (على قول جماعة من أهل العلم).'},
+    en:{h:"Jumu'ah preparation",ghusl:'Ghusl (purification bath)',kahf1:'Surah Al-Kahf (1–25)',kahf2:'Surah Al-Kahf (26–110)',salawat:'Salawat upon the Prophet ﷺ',early:'Go early to the mosque',open:'Open Surah Al-Kahf',dua:"Seek the accepted hour of du'a on Friday, especially the final hour before Maghrib (widely held scholarly view)."},
+    ur:{h:'جمعہ کی تیاری',ghusl:'غسل',kahf1:'سورۃ الکہف (1–25)',kahf2:'سورۃ الکہف (26–110)',salawat:'درود شریف',early:'مسجد جلدی پہنچنا',open:'سورۃ الکہف کھولیں',dua:'جمعہ کے دن قبولیت کی گھڑی تلاش کریں، خاص طور پر مغرب سے پہلے آخری گھڑی (اہل علم کے نزدیک معروف قول)۔'},
+    id:{h:'Persiapan Jumat',ghusl:'Mandi sunah (ghusl)',kahf1:'Surah Al-Kahf (1–25)',kahf2:'Surah Al-Kahf (26–110)',salawat:'Salawat kepada Nabi ﷺ',early:'Datang lebih awal ke masjid',open:'Buka Surah Al-Kahf',dua:'Carilah waktu mustajab doa pada hari Jumat, terutama jam terakhir sebelum Maghrib (pendapat yang dikenal di kalangan ulama).'}
+  }[lg]||null;
+  const Lc=T||{h:"Jumu'ah preparation",ghusl:'Ghusl',kahf1:'Surah Al-Kahf (1–25)',kahf2:'Surah Al-Kahf (26–110)',salawat:'Salawat upon the Prophet ﷺ',early:'Go early to the mosque',open:'Open Surah Al-Kahf',dua:"Seek the accepted hour of du'a on Friday, especially the final hour before Maghrib."};
+  const items=[['ghusl',Lc.ghusl],['kahf1',Lc.kahf1],['kahf2',Lc.kahf2],['salawat',Lc.salawat],['early',Lc.early]];
+  const done=items.filter(([k])=>st[k]).length;
+  return `<div class="card" data-jumuah="${fk}"><div class="between" style="margin-bottom:6px"><b>${esc(Lc.h)}</b><span class="note">${num(done)} / ${num(items.length)}</span></div>
+   <div style="display:grid;gap:2px">${items.map(([k,lbl])=>`<button class="set-row jum-row" data-jum="${k}" data-jum-date="${fk}" aria-pressed="${!!st[k]}"><span class="jum-ck">${st[k]?'✓':'○'}</span><span class="grow" style="text-align:start;${st[k]?'text-decoration:line-through;opacity:.75':''}">${esc(lbl)}</span></button>`).join('')}</div>
+   <button class="btn s2 sm" data-goto="reader" data-p='{"s":18,"a":1}' style="width:100%;margin-top:8px;min-height:44px">${ic('book',16)} ${esc(Lc.open)}</button>
+   <p class="note" style="margin:8px 0 0;line-height:1.45">${esc(Lc.dua)}</p></div>`; }
+function dayTimelineCard(st){ if(!st||!st.L||!st.L.length) return ''; const trk=S.trk[dayKey()]||{}, curP=st.cur?st.cur[0]:'', nxtP=st.next?st.next[0]:'', lg=S.lang||'en';
+  const hdr={ar:'خط اليوم',en:'Day timeline',ur:'دن کی ترتیب',id:'Linimasa hari'}[lg]||'Day timeline';
+  const nowL={ar:'الآن',en:'Now',ur:'ابھی',id:'Sekarang'}[lg]||'Now';
+  const nxtL={ar:'التالي',en:'Next',ur:'اگلا',id:'Berikutnya'}[lg]||'Next';
+  return `<div class="card" data-timeline><div class="eyebrow" style="margin-bottom:6px">${esc(hdr)}</div>
+   <div class="dtl">${st.L.map(([k,v])=>{ const isCur=k===curP||(curP==='duha'&&k==='sunrise'), isNxt=k===nxtP, isDone=k!=='sunrise'&&!!trk[k];
+     return `<div class="dtl-row ${isCur?'is-now':isNxt?'is-next':''}" data-tl-p="${k}"><span class="dtl-dot">${isDone?'●':isCur?'◉':'○'}</span><span class="dtl-name">${T(k)}</span>${isCur?`<span class="pill dtl-tag">${esc(nowL)}</span>`:isNxt?`<span class="pill dtl-tag">${esc(nxtL)}</span>`:''}<span class="dtl-tm">${hm(v)}</span></div>`; }).join('')}</div></div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-jum]'); if(!b) return; const fk=b.dataset.jumDate||dayKey(), k=b.dataset.jum; S.jumuah=S.jumuah||{}; S.jumuah[fk]=S.jumuah[fk]||{}; S.jumuah[fk][k]=!S.jumuah[fk][k]; hapt(10); save(); render(); });
 document.addEventListener('change',e=>{ const inp=e.target.closest&&e.target.closest('[data-attach-img]'); if(!inp||!inp.files||!inp.files[0]) return;
   const f=inp.files[0], lg=S.lang||'en';
   if(!/^image\/(jpeg|png|webp|gif)$/i.test(f.type)){ toast(({ar:'يرجى اختيار ملف صورة (JPG/PNG/WebP/GIF)',en:'Please choose an image file (JPG/PNG/WebP/GIF)',ur:'براہ کرم تصویری فائل منتخب کریں',id:'Silakan pilih file gambar (JPG/PNG/WebP/GIF)'}[lg]||'Please choose an image file')); inp.value=''; return; }
