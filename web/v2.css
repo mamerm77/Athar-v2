@@ -910,3 +910,14 @@ body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom
 .psnd-btn.on{background:var(--accent);color:var(--accentInk);border-color:transparent}
 [data-notif-status]{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.5;background:var(--soft);color:var(--ink2);overflow-wrap:anywhere}
 [data-notif-status="denied"]{color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+
+/* ── Brief 041: Full-bleed sky + frosted table + gold CTAs (Today on fiveskies theme only) ── */
+.scr.fs-today{min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 96px);background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 36%,var(--sky-hor) 66%,var(--sky-gnd) 100%)!important;color:#fff}
+.scr.fs-today .hero.living.full{background:transparent!important}
+.scr.fs-today .hero.living.full .scene::after{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sky-gnd) 65%,transparent) 70%)!important;opacity:.75!important}
+.scr.fs-today .hero.living.full .tdock .card,.scr.fs-today .card.skycard{background:color-mix(in srgb,var(--sky-card) 48%,rgba(8,14,26,.44))!important;backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important;box-shadow:0 8px 28px rgba(0,0,0,.18)!important}
+.scr.fs-today .hero.living.full .tdock .card .note,.scr.fs-today .hero.living.full .tdock .card .mut,.scr.fs-today .card.skycard .note,.scr.fs-today .card.skycard .mut{color:rgba(255,255,255,.90)!important}
+.scr.fs-today .hero.living.full .tdock .btn:not(.s2),.scr.fs-today .hero.living.full .tdock .btn.fs-pill{background:linear-gradient(180deg,#f3d078 0%,#dfb14d 100%)!important;color:#16181f!important;border:1px solid rgba(255,244,200,.62)!important;border-radius:999px!important;font-weight:700!important;box-shadow:0 4px 14px rgba(0,0,0,.20)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.scr.fs-today .hero.living.full .tdock .btn.s2{background:color-mix(in srgb,var(--sky-card) 32%,rgba(10,18,30,.42))!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;box-shadow:none!important}
+.scr.fs-today .card:not(.skycard){background:color-mix(in srgb,var(--sky-card) 38%,rgba(8,14,26,.46))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important}
+.scr.fs-today .card:not(.skycard) .note,.scr.fs-today .card:not(.skycard) .eyebrow{color:rgba(255,255,255,.86)!important}
