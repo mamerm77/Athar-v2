@@ -953,3 +953,7 @@ body.has-mp.mp-in-reader #athar-mp{bottom:calc(88px + env(safe-area-inset-bottom
 /* ── Brief 046: Du'a-by-moment finder ── */
 .dm-list{display:grid;gap:8px}
 .dm-item{padding:10px;border-radius:12px;background:var(--soft);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+/* ── Brief 047: Sakinah soft mode ── */
+body.sakinah .hero.living .scene{filter:saturate(.55) brightness(.94);transition:filter .6s ease}
+body.sakinah .scene .cloud,body.sakinah .scene .bird,body.sakinah .scene .stars i{animation-duration:18s!important}
+@media (prefers-reduced-motion:reduce){body.sakinah .hero.living .scene{transition:none}body.sakinah .scene .cloud,body.sakinah .scene .bird,body.sakinah .scene .stars i{animation:none!important}}
