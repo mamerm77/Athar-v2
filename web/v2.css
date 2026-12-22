@@ -216,6 +216,10 @@ body.kidsmode #nav{display:none!important}
 body.kidsmode [data-back]{visibility:hidden}
 /* ── Living scene ── */
 .scene{position:absolute;inset:0;overflow:hidden}
+.scene .lsky-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.scene .moonw,.scene .sun{z-index:2}
+.hero.living .in{position:relative;z-index:3}
+@media (prefers-reduced-motion:reduce){.scene .stars i,.scene .cloud,.scene .bird,.scene .walk{animation:none!important}}
 .scene .skyg{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 48%,var(--sky-hor) 78%);transition:background 2s}
 .scene .img{position:absolute;inset:0;background-size:cover;background-position:center bottom}
 .scene .tint{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top),transparent 55%,var(--sky-hor));mix-blend-mode:soft-light;opacity:.9}

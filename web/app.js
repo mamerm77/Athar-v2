@@ -1807,6 +1807,7 @@ function sceneHTML(aid,at){ const _t=th(); if(_t.id==='noor_contrast'||!_t.dark)
   return `<div class="scene ${k.dark?'is-day':'is-night'}" data-scene style="--sky-top:${k.top};--sky-mid:${k.mid};--sky-hor:${k.hor};--sky-card:${k.card}">
    <div class="skyg"></div>
 ${art?artGrade(art,k):mosqueSVG(k)+`<div class="ground" style="background:${k.gnd}"></div>`}
+   <canvas class="lsky-cv" data-lsky-cv aria-hidden="true"></canvas>
    ${fxOn('stars')?starsHTML((night?1:k.e<-2?.4:0)*(1-.9*wxCover())):''}${skyBodies(at)}${wxLayer(k)}
    ${k.e>-3&&fxOn('clouds')?`<div class="cloud c1"></div><div class="cloud c2"></div>`:''}
    ${k.e>-8&&fxOn('birds')&&!['rain','storm','snow','fog','drizzle'].includes(wxKind())?`<div class="birds" style="color:${k.dark?'rgba(40,40,60,.7)':'rgba(255,255,255,.55)'}">${birdsHTML(k.e>0?7:4)}</div>`:''}
@@ -4622,7 +4623,7 @@ const ASTRO=(()=>{ const R=Math.PI/180, E=R*23.4397, toD=d=>d.valueOf()/864e5-0.
       const ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
       return {...P, frac:(1+Math.cos(inc))/2, phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI}; } }; })();
 /* sky dome → screen: the viewer faces the equator (south in the northern hemisphere); horizon sits behind the skyline */
-const skyXY=(az,alt)=>{ const face=(S.loc&&S.loc.lat<0)?0:180, R=Math.PI/180; return {x:Math.max(10,Math.min(88,50+42*Math.sin((az-face)*R))), y:Math.max(5,56-alt*0.56)}; };
+const skyXY=(az,alt)=>{ const face=(S.loc&&S.loc.lat<0)?0:180, R=Math.PI/180, u=(Math.sin((az-face)*R)+1)*0.5; const rtl=document.documentElement.dir==='rtl'; const x=rtl?(8+u*28):(64+u*28); const y=Math.max(6,Math.min(22,22-Math.max(-6,alt)*0.24)); return {x,y}; };
 function moonDisc(sz,frac,rot){ const fr=Math.max(0,Math.min(1,Number.isFinite(frac)?frac:0.5)), rt=Number.isFinite(rot)?rot:0, r=sz/2-2, c=sz/2, k=(1-2*fr)*r, rx=Math.max(0.01,Math.abs(k)); // terminator ellipse; lit part drawn on the right, then rotated toward the sun
   const lit=`M${c} ${c-r} A${r} ${r} 0 0 1 ${c} ${c+r} A${rx} ${r} 0 0 ${k>0?0:1} ${c} ${c-r}Z`;
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><defs><radialGradient id="mg${sz}" cx="38%" cy="35%"><stop offset="0" stop-color="#fffef6"/><stop offset="0.72" stop-color="#f2e6c8"/><stop offset="1" stop-color="#d8c8a2"/></radialGradient><clipPath id="ml${sz}"><path d="${lit}"/></clipPath></defs><circle cx="${c}" cy="${c}" r="${r}" fill="rgba(180,192,218,.16)" stroke="rgba(255,250,235,.14)" stroke-width="0.6"/><g transform="rotate(${rt.toFixed(1)} ${c} ${c})"><g clip-path="url(#ml${sz})"><circle cx="${c}" cy="${c}" r="${r}" fill="url(#mg${sz})"/><circle cx="${(c-r*.2).toFixed(1)}" cy="${(c-r*.16).toFixed(1)}" r="${(r*.24).toFixed(1)}" fill="rgba(130,118,96,.18)"/><circle cx="${(c+r*.25).toFixed(1)}" cy="${(c+r*.1).toFixed(1)}" r="${(r*.18).toFixed(1)}" fill="rgba(130,118,96,.15)"/><circle cx="${(c-r*.06).toFixed(1)}" cy="${(c+r*.32).toFixed(1)}" r="${(r*.16).toFixed(1)}" fill="rgba(130,118,96,.13)"/></g></g></svg>`; }
@@ -4679,6 +4680,143 @@ function wxLayer(k){ const kind=wxKind(); if(!kind) return `<div class="wxlayer"
     if(!raf) raf=requestAnimationFrame(tick); };
   new MutationObserver(()=>{ if(document.querySelector('[data-wxfx]')!==cv) start(); }).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) start(); }); })();
+
+/* ── living-sky canvas layer (Brief 040) ── */
+(()=>{
+  let raf=0, cv=null, last=0, t0=performance.now();
+  let stars=[], clouds=[], birds=[], winds=[];
+  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const activeToday=()=>typeof cur==='undefined'||cur.r==='today'||!!(cv&&cv.closest('[data-pv]'));
+  const seed=(w,h)=>{
+    stars=[]; for(let i=0;i<54;i++) stars.push({x:Math.random(),y:Math.random()*0.62,r:0.6+Math.random()*1.4,ph:Math.random()*6.283,sp:0.8+Math.random()*1.8});
+    clouds=[]; for(let i=0;i<6;i++) clouds.push({x:Math.random(),y:0.08+Math.random()*0.26,s:0.65+Math.random()*0.9,v:0.008+Math.random()*0.012});
+    birds=[]; for(let i=0;i<7;i++) birds.push({x:Math.random(),y:0.12+Math.random()*0.28,v:0.025+Math.random()*0.025,ph:Math.random()*6.283,s:0.7+Math.random()*0.55});
+    winds=[]; for(let i=0;i<14;i++) winds.push({x:Math.random(),y:0.08+Math.random()*0.72,l:24+Math.random()*38,v:0.18+Math.random()*0.2});
+  };
+  const drawPalm=(c,x,baseY,h,sway,col)=>{
+    const topX=x+sway, topY=baseY-h;
+    c.strokeStyle=col; c.lineWidth=Math.max(1.5,h*0.06); c.lineCap='round';
+    c.beginPath(); c.moveTo(x,baseY); c.quadraticCurveTo(x+sway*0.45,baseY-h*0.55,topX,topY); c.stroke();
+    c.lineWidth=Math.max(1.1,h*0.032);
+    for(let i=-2;i<=2;i++){
+      const ang=-Math.PI/2+i*0.58+sway*0.018;
+      const fl=h*(i===0?0.30:0.42);
+      const ex=topX+Math.cos(ang)*fl, ey=topY+Math.sin(ang)*fl+fl*0.28;
+      c.beginPath(); c.moveTo(topX,topY); c.quadraticCurveTo(topX+Math.cos(ang)*fl*0.55,topY+Math.sin(ang)*fl*0.42,ex,ey); c.stroke();
+    }
+  };
+  const drawFrame=(nowMs)=>{
+    if(!cv||!cv.isConnected) return;
+    const c=cv.getContext('2d'); if(!c) return;
+    const W=cv.width, H=cv.height, dpr=Math.min(2,devicePixelRatio||1), t=(nowMs-t0)/1000;
+    c.clearRect(0,0,W,H);
+    let q; try{ q=skyState(); }catch(e){ return; }
+    let cov=0, kind=null, wind=10;
+    try{ cov=wxCover(); kind=wxKind(); wind=Math.max(0,(S.wx&&S.wx.cur&&S.wx.cur.wind_speed_10m)||10); }catch(e){}
+    const alt=q.s.alt, night=Math.max(0,Math.min(1,(-alt+2)/14)), day=Math.max(0,Math.min(1,(alt+4)/16));
+    const vis=1-0.78*cov;
+    // twinkling stars
+    if(night>0.04&&vis>0.08){
+      for(const st of stars){
+        const tw=0.45+0.55*Math.sin(t*st.sp+st.ph);
+        c.fillStyle=`rgba(255,252,240,${(night*vis*tw*0.85).toFixed(3)})`;
+        c.beginPath(); c.arc(st.x*W,st.y*H,st.r*dpr,0,6.283); c.fill();
+      }
+    }
+    // sun glow + disc along safe upper arc (canvas complements DOM disc)
+    if(alt>-4&&fxOn('sun')){
+      const sx=(q.sp.x/100)*W, sy=(q.sp.y/100)*H, sr=22*dpr;
+      const g=c.createRadialGradient(sx,sy,sr*0.2,sx,sy,sr*3.2);
+      g.addColorStop(0,`rgba(255,242,190,${(0.45*vis).toFixed(3)})`);
+      g.addColorStop(0.45,`rgba(255,204,120,${(0.18*vis).toFixed(3)})`);
+      g.addColorStop(1,'rgba(255,190,100,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(sx,sy,sr*3.2,0,6.283); c.fill();
+    }
+    // moon glow along safe upper arc
+    if(q.m.alt>-3&&q.m.frac>0.02&&fxOn('stars')){
+      const mx=(q.mp.x/100)*W, my=(q.mp.y/100)*H, mr=18*dpr;
+      const g=c.createRadialGradient(mx,my,mr*0.2,mx,my,mr*3.0);
+      g.addColorStop(0,`rgba(235,240,255,${(0.32*vis).toFixed(3)})`);
+      g.addColorStop(1,'rgba(190,210,255,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(mx,my,mr*3.0,0,6.283); c.fill();
+    }
+    // drifting clouds
+    const cloudAlpha=Math.max(0.08,Math.min(0.42,0.08+cov*0.34));
+    const windMul=Math.max(0.5,Math.min(2.6,wind/12));
+    c.fillStyle=day>0.25?`rgba(255,250,242,${cloudAlpha.toFixed(3)})`:`rgba(180,196,225,${(cloudAlpha*0.55).toFixed(3)})`;
+    for(const cl of clouds){
+      const cx=((cl.x+t*cl.v*windMul)%1.35-0.18)*W, cy=cl.y*H, cw=52*cl.s*dpr, ch=14*cl.s*dpr;
+      c.beginPath();
+      c.ellipse(cx,cy,cw*0.55,ch*0.72,0,0,6.283);
+      c.ellipse(cx-cw*0.28,cy+ch*0.18,cw*0.36,ch*0.55,0,0,6.283);
+      c.ellipse(cx+cw*0.30,cy+ch*0.15,cw*0.38,ch*0.52,0,0,6.283);
+      c.fill();
+    }
+    // birds (direction sensible: eastward/right around sunrise, westward/left around maghrib)
+    if(alt>-8&&fxOn('birds')&&!['rain','storm','snow','fog','drizzle'].includes(kind)){
+      const dir=(q.s.az<180)?1:-1;
+      c.strokeStyle=day>0.25?'rgba(38,34,48,0.58)':'rgba(240,244,255,0.42)';
+      c.lineWidth=1.4*dpr; c.lineCap='round';
+      for(const b of birds){
+        const raw=(b.x+dir*t*b.v)%1;
+        const bx=(raw<0?raw+1:raw)*W, by=b.y*H+Math.sin(t*1.2+b.ph)*4*dpr;
+        const flap=Math.sin(t*7.2+b.ph)*4.5*dpr*b.s, span=7*dpr*b.s;
+        c.beginPath();
+        c.moveTo(bx-span,by+flap);
+        c.quadraticCurveTo(bx-span*0.45,by-Math.abs(flap)*0.45,bx,by);
+        c.quadraticCurveTo(bx+span*0.45,by-Math.abs(flap)*0.45,bx+span,by+flap);
+        c.stroke();
+      }
+    }
+    // wind streaks when windy
+    if(wind>=18){
+      const wa=Math.min(0.32,(wind-14)/40);
+      c.strokeStyle=`rgba(235,242,255,${wa.toFixed(3)})`; c.lineWidth=dpr;
+      for(const w of winds){
+        const wx=((w.x+t*w.v*windMul)%1.2-0.1)*W, wy=w.y*H;
+        c.beginPath(); c.moveTo(wx,wy); c.lineTo(wx+w.l*dpr,wy-3*dpr); c.stroke();
+      }
+    }
+    // subtle biome hills + swaying palms silhouette at hero base
+    const hy=H*0.92, sil=day>0.35?'rgba(20,24,34,0.28)':'rgba(6,8,18,0.42)';
+    c.fillStyle=sil;
+    c.beginPath(); c.moveTo(0,H); c.lineTo(0,hy);
+    c.quadraticCurveTo(W*0.22,hy-18*dpr,W*0.46,hy+4*dpr);
+    c.quadraticCurveTo(W*0.76,hy-22*dpr,W,hy-4*dpr);
+    c.lineTo(W,H); c.closePath(); c.fill();
+    const swayAmp=(2.5+Math.min(8,wind*0.28))*dpr;
+    drawPalm(c,W*0.10,H-2*dpr,38*dpr,Math.sin(t*1.1)*swayAmp,sil);
+    drawPalm(c,W*0.16,H-1*dpr,28*dpr,Math.sin(t*1.3+1.2)*swayAmp*0.8,sil);
+    drawPalm(c,W*0.87,H-2*dpr,40*dpr,Math.sin(t*0.95+2.1)*swayAmp,sil);
+    drawPalm(c,W*0.93,H-1*dpr,26*dpr,Math.sin(t*1.25+0.6)*swayAmp*0.75,sil);
+  };
+  const tick=ts=>{
+    raf=0;
+    if(!cv||!cv.isConnected||document.hidden||!activeToday()){ cv=null; return; }
+    raf=requestAnimationFrame(tick);
+    if(ts-last<33) return;
+    last=ts;
+    drawFrame(ts);
+  };
+  const size=()=>{
+    if(!cv) return;
+    const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+    const w=Math.max(1,r.width*dpr|0), h=Math.max(1,r.height*dpr|0);
+    if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
+  };
+  const start=()=>{
+    const el=document.querySelector('[data-lsky-cv]');
+    if(!el){ cv=null; return; }
+    if(el===cv&&raf) return;
+    cv=el; size(); if(!stars.length) seed(cv.width,cv.height);
+    if(reduce()){ drawFrame(t0); return; }
+    if(!raf&&!document.hidden&&activeToday()) raf=requestAnimationFrame(tick);
+  };
+  new MutationObserver(()=>{ if(document.querySelector('[data-lsky-cv]')!==cv) start(); }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) start(); });
+  window.addEventListener('resize',()=>{ if(cv&&cv.isConnected){ size(); if(reduce()) drawFrame(t0); } });
+  setTimeout(start,120);
+})();
 
 function liveSkyCard(){ const on=wxOn(), c=S.wx&&S.wx.cur, q=skyState();
   return `<div class="card" data-lsky><div class="between"><b>${L('السماء الحية','Live sky')}</b><button class="chip ${on?'on':''}" data-lwx aria-pressed="${on}">${on?L('الطقس الحي: يعمل','Live weather: on'):L('الطقس الحي: متوقف','Live weather: off')}</button></div>
