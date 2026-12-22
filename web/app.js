@@ -2854,9 +2854,19 @@ SCREENS.printed=(el,p)=>{
   const applyZ=(anim)=>{ const r=st.getBoundingClientRect(), mx=(Z.s-1)*r.width/2, my=(Z.s-1)*r.height/2; Z.x=Math.max(-mx,Math.min(mx,Z.x)); Z.y=Math.max(-my,Math.min(my,Z.y));
     box.style.transition=anim?'transform .2s':'none'; box.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:''; if(Z.s===1){ Z.x=0; Z.y=0; } };
   const WORDS_MAX_Z=1.32;
-  const applyWordsMax=(on,anim)=>{ S.mushafWordsMax=!!on; save(); if(on){ root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,240); } else { root.classList.remove('mp-words-max'); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); } };
-  const resetZ=()=>{ Z.s=1; Z.x=0; Z.y=0; S.mushafWordsMax=false; save(); root.classList.remove('mp-words-max'); applyZ(); };
-  if(S.mushafWordsMax) applyWordsMax(true,false);
+  const getZoomMode=()=>[0,1,2].includes(S.mushafZoomMode)?S.mushafZoomMode:(S.mushafWordsMax?2:0);
+  const applyZoomMode=(mode,anim)=>{
+    mode=((mode%3)+3)%3;
+    S.mushafZoomMode=mode;
+    S.mushafWordsMax=(mode===2);
+    save();
+    if(mode===0){ root.classList.remove('mp-words-max'); chrome(true); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
+    else if(mode===1){ root.classList.remove('mp-words-max'); chrome(false); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
+    else { root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,240); }
+  };
+  const applyWordsMax=(on,anim)=>applyZoomMode(on?2:0,anim);
+  const resetZ=()=>{ applyZoomMode(0,false); };
+  applyZoomMode(getZoomMode(),false);
   st.style.touchAction='none';
   const openPrintedAyah=(clientX,clientY)=>{
     let pa=resolvePageAyah(pg,curAyah);
@@ -2892,14 +2902,14 @@ SCREENS.printed=(el,p)=>{
       const swiped=isVert?(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)):(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy));
       const swipeDir=isVert?(dy<0?1:-1):(dx>0?1:-1);
       if(S.mushafWordsMax&&Math.abs(Z.s-WORDS_MAX_Z)<0.05&&swiped){ hapt(8); show(pg+swipeDir,swipeDir); if(!root.classList.contains('chrome-off')) chrome(false); return; }
-      if(!was.moved&&quick&&Date.now()-lastTap<300){ lastTap=0; applyWordsMax(false,true); } else if(!was.moved&&Date.now()-was.t<500){ lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } else lastTap=Date.now();
+      if(!was.moved&&quick&&Date.now()-lastTap<300){ lastTap=0; applyZoomMode((getZoomMode()+1)%3,true); } else if(!was.moved&&Date.now()-was.t<500){ lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } else lastTap=Date.now();
       setTimeout(hzDraw,60); return;
     }
     const isVert=S.pageSwipeDir==='v';
     const swiped=isVert?(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)):(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy));
     const swipeDir=isVert?(dy<0?1:-1):(dx>0?1:-1);
     if(swiped){ hapt(8); show(pg+swipeDir,swipeDir); if(!root.classList.contains('chrome-off')) chrome(false); return; }
-    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; applyWordsMax(true,true); }
+    if(!was.moved&&Date.now()-was.t<500){ if(Date.now()-lastTap<300){ lastTap=0; applyZoomMode((getZoomMode()+1)%3,true); }
       else { lastTap=Date.now(); st._wasOn=!root.classList.contains('chrome-off'); chrome(!st._wasOn); } } };
   window.__mpZ=()=>{ if(Z.s>1) resetZ(); };
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); g=null; });
