@@ -2831,15 +2831,32 @@ SCREENS.printed=(el,p)=>{
     if(!window.MUSHAF_META){ meta().then(()=>{ if(MP.active&&cur.r==='printed') printedReciteDraw(); }).catch(()=>{}); return; }
     if(!img.naturalWidth) return;
     const vs=pageMarks(pg); if(!vs||!vs.length) return;
-    const m=vs.find(a=>a.s===MP.s&&a.v===MP.v); if(!m) return;
+    const idx=vs.findIndex(a=>a.s===MP.s&&a.v===MP.v); if(idx<0) return;
+    const m=vs[idx], prev=idx>0?vs[idx-1]:null;
     const r=img.getBoundingClientRect();
     const isFill=root.classList.contains('mp-full-frame');
     let cx=r.left, cy=r.top, cw=r.width, ch=r.height;
     if(!isFill){ const sc=Math.min(r.width/(img.naturalWidth||1),r.height/(img.naturalHeight||1)); cw=(img.naturalWidth||1)*sc; ch=(img.naturalHeight||1)*sc; cx=r.left+(r.width-cw)/2; cy=r.top+(r.height-ch)/2; }
     const lh=(window.MUSHAF_META&&MUSHAF_META.lh)||.049;
-    const hl=document.createElement('div'); hl.id='athar-mp-hl';
-    hl.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${cx+Math.max(.02,m.m[0]-.04)*cw}px;top:${cy+(m.m[1]-lh*.65)*ch}px;width:${Math.max(32,cw*.08)}px;height:${Math.max(26,lh*ch*1.2)}px;border-radius:999px;background:rgba(218,175,68,.32);border:2px solid rgba(218,175,68,.95);box-shadow:0 0 16px rgba(218,175,68,.65)`;
-    hzl.appendChild(hl);
+    const Lx=0.10, Rx=0.90;
+    const addBox=(x0,y0,x1,y1)=>{
+      if(x1<=x0||y1<=y0) return;
+      const d=document.createElement('div'); d.setAttribute('data-amp-hl','1');
+      d.style.cssText=`position:fixed;z-index:12;pointer-events:none;left:${cx+x0*cw}px;top:${cy+y0*ch}px;width:${(x1-x0)*cw}px;height:${(y1-y0)*ch}px;border-radius:6px;background:rgba(218,175,68,.26);box-shadow:inset 0 0 0 1px rgba(218,175,68,.55)`;
+      hzl.appendChild(d);
+    };
+    const oldAll=hzl.querySelectorAll('[data-amp-hl]'); oldAll.forEach(n=>n.remove());
+    const ey=m.m[1], ex=m.m[0];
+    const sy=prev?prev.m[1]:Math.max(0.08,ey-lh);
+    const sx=prev?prev.m[0]:Rx;
+    const sameLine=Math.abs(ey-sy)<lh*0.65;
+    if(sameLine){
+      addBox(Math.max(Lx,Math.min(ex,sx)),ey-lh*0.55,Math.min(Rx,Math.max(ex,sx)),ey+lh*0.52);
+    } else {
+      addBox(Lx,sy-lh*0.55,Math.min(Rx,sx),sy+lh*0.52);
+      if(ey-sy>lh*1.55) addBox(Lx,sy+lh*0.52,Rx,ey-lh*0.55);
+      addBox(Math.max(Lx,ex),ey-lh*0.55,Rx,ey+lh*0.52);
+    }
   };
   window.__printedReciteDraw=printedReciteDraw;
   img.onload=()=>{ hzDraw(); printedReciteDraw(); }; window.onresize=()=>{ if(cur.r==='printed'){ hzDraw(); printedReciteDraw(); } };
