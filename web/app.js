@@ -2851,8 +2851,8 @@ SCREENS.printed=(el,p)=>{
   meta().then(()=>{ if(cur.r==='printed'&&el.isConnected){ const pa=resolvePageAyah(pg,curAyah); curAyah=pa; posSet(pa.s,pa.v,mMeta.riw,pg); S.last={page:pg,s:pa.s,v:pa.v,copy:copyId,view:'printed'}; save(); updateAyahBtn(); bmSyncDOM(pa.s,pa.v,pg,mMeta.riw); hzDraw(); } }); show(pg,0,curAyah);
   /* gestures: swipe = turn page (RTL), tap = toggle bars, pinch / double-tap = zoom, drag = pan when zoomed */
   const st=$('[data-stage]',el), Z={s:1,x:0,y:0}, pts=new Map(); let g=null, lastTap=0;
-  const applyZ=(anim)=>{ const r=st.getBoundingClientRect(), mx=(Z.s-1)*r.width/2, my=(Z.s-1)*r.height/2; Z.x=Math.max(-mx,Math.min(mx,Z.x)); Z.y=Math.max(-my,Math.min(my,Z.y));
-    box.style.transition=anim?'transform .2s':'none'; box.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:''; if(Z.s===1){ Z.x=0; Z.y=0; } };
+  const applyZ=(anim)=>{ const r=st.getBoundingClientRect(), mx=Math.max(0,(Z.s-1)*r.width/2), my=Math.max(0,(Z.s-1)*r.height/2); Z.x=Math.max(-mx,Math.min(mx,Z.x)); Z.y=Math.max(-my,Math.min(my,Z.y));
+    box.style.transition=anim?'transform .2s':'none'; box.style.transform=Z.s!==1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:''; if(Z.s<=1){ Z.x=0; Z.y=0; } };
   const WORDS_MAX_Z=1.32;
   const getZoomMode=()=>[0,1,2].includes(S.mushafZoomMode)?S.mushafZoomMode:(S.mushafWordsMax?2:0);
   const applyZoomMode=(mode,anim)=>{
@@ -2860,7 +2860,7 @@ SCREENS.printed=(el,p)=>{
     S.mushafZoomMode=mode;
     S.mushafWordsMax=(mode===2);
     save();
-    if(mode===0){ root.classList.remove('mp-words-max'); chrome(true); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
+    if(mode===0){ root.classList.remove('mp-words-max'); chrome(true); Z.s=0.90; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
     else if(mode===1){ root.classList.remove('mp-words-max'); chrome(false); Z.s=1; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,60); }
     else { root.classList.add('mp-words-max'); chrome(false); Z.s=WORDS_MAX_Z; Z.x=0; Z.y=0; applyZ(anim); setTimeout(hzDraw,240); }
   };
